@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章实验室：写入 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+  --bad-text: #b42318; --bad-wash: rgba(220, 38, 38, 0.09);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+    --bad-text: #f87171; --bad-wash: rgba(248, 113, 113, 0.13);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+  --bad-text: #b42318; --bad-wash: rgba(220, 38, 38, 0.09);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+  --bad-text: #f87171; --bad-wash: rgba(248, 113, 113, 0.13);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px; line-height: 1.65;
+}
+/* 站点导航 */
+.site-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--border); font-size: 0.9rem;
+}
+.site-nav a { color: var(--text); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.site-nav a:hover { color: var(--s1); }
+.site-nav span { color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 480px) { .site-nav span { display: none; } .site-nav { padding: 0 10px; } }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .grid2, .gridEven { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted, .ctl > .lbl .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; min-width: 0; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], input[type="text"], select, textarea {
+  font: inherit; font-size: 0.92rem; padding: 5px 8px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+}
+input[type="number"] { width: 5.6em; font-variant-numeric: tabular-nums; padding: 4px 6px; }
+input[type="text"] { width: 100%; min-width: 0; font-size: 1rem; padding: 7px 10px; }
+select { max-width: 100%; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--axis);
+  border-radius: 999px; cursor: pointer; font-size: 0.88rem; user-select: none; position: relative;
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.btn.primary { border-color: var(--s1); background: var(--s1); color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.presets .btn { font-size: 0.84rem; padding: 4px 10px; border-radius: 999px; }
+.qlabel { font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); flex: none; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout.bad { border-left-color: var(--bad-text); background: var(--bad-wash); }
+.callout.good { border-left-color: var(--good-text); background: var(--good-wash); }
+.callout strong { font-weight: 650; }
+.callout ul { margin: 4px 0 0; padding-left: 1.2em; }
+.callout li { margin: 2px 0; }
+.flag { display: inline-block; font-size: 0.78rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 9em; }
+tr.hl td { background: var(--s1-wash); }
+tr.dim td { color: var(--text2); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--axis); font-size: 0.86rem; line-height: 1.75; max-width: 100%; overflow-wrap: anywhere; }
+.chip.hit { border-color: var(--s1); background: var(--s1-wash); }
+.chip.seed { border-color: var(--s2); background: var(--s2-wash); }
+.chip.miss { border-style: dashed; color: var(--text2); }
+mark { background: var(--s1-wash); color: inherit; border-bottom: 2px solid var(--s1); padding: 0 1px; border-radius: 2px; }
+.rl { display: flex; flex-direction: column; }
+.rl-row { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; gap: 4px 8px; padding: 7px 4px 7px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.rl-row:last-child { border-bottom: 0; }
+.rl-rank { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text2); text-align: right; }
+.rl-body { min-width: 0; font-size: 0.9rem; }
+.rl-body .mid { color: var(--text2); font-size: 0.8rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rl-score { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.88rem; text-align: right; white-space: nowrap; }
+.rl-row.cut { opacity: 0.55; }
+.rl-row.target { box-shadow: inset 3px 0 0 var(--good-text); background: var(--good-wash); }
+.rl-row.distract { box-shadow: inset 3px 0 0 var(--s2); background: var(--s2-wash); }
+.bar { height: 6px; border-radius: 0 3px 3px 0; background: var(--s1); margin-top: 4px; min-width: 2px; }
+.bar.alt { background: var(--s2); }
+.badge { display: inline-block; font-size: 0.74rem; font-weight: 650; padding: 0 6px; border-radius: 999px; line-height: 1.6; margin-left: 4px; white-space: nowrap; vertical-align: 1px; border: 1px solid var(--axis); color: var(--text2); }
+.badge.target, .badge.good { color: var(--good-text); border-color: var(--good-text); }
+.badge.distract, .badge.warn { color: var(--s2-text); border-color: var(--s2); }
+.badge.bad { color: var(--bad-text); border-color: var(--bad-text); }
+.badge.blue { color: var(--s1); border-color: var(--s1); }
+.empty { color: var(--text2); font-size: 0.9rem; padding: 10px 0; }
+.sub { font-size: 0.8rem; color: var(--text2); margin-top: 2px; overflow-wrap: anywhere; }
+.hdr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 4px; }
+.hdr h3 { margin: 0; }
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 8px 7px; font-size: 0.86rem; }
+  .tab .num { min-width: 1.1em; }
+}
+@media (forced-colors: active) { .bar { forced-color-adjust: none; } }
+
+/* ---- 第 6 章专用 ---- */
+.stepper { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stepper .pos { font-variant-numeric: tabular-nums; color: var(--text2); font-size: 0.88rem; margin-left: auto; }
+.script { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.88rem; }
+.script li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 6px; padding: 5px 6px; border-radius: 6px; }
+.script li .no { color: var(--text2); font-variant-numeric: tabular-nums; text-align: right; }
+.script li.done { color: var(--text); }
+.script li.todo { color: var(--text2); opacity: 0.6; }
+.script li.cur { background: var(--s1-wash); font-weight: 600; }
+.script li.rb { font-size: 0.8rem; color: var(--s2-text); }
+.op { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem; font-weight: 700; padding: 0 6px; border-radius: 4px; border: 1px solid; line-height: 1.6; white-space: nowrap; }
+.op.ADD { color: var(--good-text); border-color: var(--good-text); background: var(--good-wash); }
+.op.UPDATE { color: var(--s1); border-color: var(--s1); background: var(--s1-wash); }
+.op.DELETE { color: var(--bad-text); border-color: var(--bad-text); background: var(--bad-wash); }
+.op.NOOP { color: var(--text2); border-color: var(--axis); }
+.op.ROLLBACK { color: var(--s2-text); border-color: var(--s2); background: var(--s2-wash); }
+.dec { border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 0.88rem; }
+.dec .cand { font-weight: 650; }
+.dec .sim { font-size: 0.8rem; color: var(--text2); margin: 2px 0 4px; overflow-wrap: anywhere; }
+.dec .row { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 6px; padding: 3px 0; align-items: baseline; }
+.dec .row .md { font-size: 0.8rem; color: var(--text2); }
+.mem { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
+.mem li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--grid); align-items: baseline; }
+.mem li:last-child { border-bottom: 0; }
+.mem .fid { color: var(--text2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.mem .src { color: var(--text2); font-size: 0.78rem; white-space: nowrap; }
+.mem li.new { background: var(--good-wash); }
+.mem li.upd { background: var(--s1-wash); }
+.mem li.conflict { box-shadow: inset 3px 0 0 var(--s2); padding-left: 8px; }
+.mem li.new, .mem li.upd { padding-left: 4px; }
+.mem .hist { grid-column: 2 / -1; font-size: 0.78rem; color: var(--text2); }
+.mem .hist s { color: var(--bad-text); }
+.oplog { list-style: none; margin: 0; padding: 0; font-size: 0.84rem; }
+.oplog li { display: grid; grid-template-columns: 2.2em auto minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--grid); align-items: baseline; }
+.oplog li:last-child { border-bottom: 0; }
+.oplog .seq { color: var(--text2); font-size: 0.78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.oplog .pre { font-size: 0.78rem; color: var(--text2); }
+.oplog .btn { font-size: 0.78rem; padding: 2px 8px; }
+.oplog li.undone { opacity: 0.55; }
+.raw { list-style: none; margin: 0; padding: 0; font-size: 0.86rem; }
+.raw li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--grid); }
+.raw li:last-child { border-bottom: 0; }
+.raw .no { color: var(--text2); font-size: 0.8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 560px) { .qa { grid-template-columns: minmax(0, 1fr); } }
+.qa .box { border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; min-width: 0; }
+.qa .box h4 { margin: 0 0 4px; font-size: 0.84rem; color: var(--text2); font-weight: 600; }
+.qa ol { margin: 0; padding-left: 1.4em; }
+.qa li.stale { color: var(--text2); text-decoration: line-through; text-decoration-color: var(--axis); }
+.add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 10px; }
+/* state table */
+.st-table td.val { text-align: left; white-space: normal; }
+.st-table tr.chg td { background: var(--s1-wash); }
+.st-table tr.chg td.val { font-weight: 650; }
+.st-table .was { color: var(--text2); font-weight: 400; font-size: 0.78rem; text-decoration: line-through; margin-left: 4px; }
+.turns { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
+.turns li { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.turns li:last-child { border-bottom: 0; }
+.turns li .no { color: var(--text2); font-size: 0.8rem; }
+.turns li.cur { background: var(--s1-wash); }
+.turns li.future { opacity: 0.4; }
+.diff { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; background: var(--code-bg); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.summary { font-size: 0.9rem; }
+.drift { background: var(--bad-wash); border-bottom: 2px solid var(--bad-text); padding: 0 2px; border-radius: 2px; }
+.ans { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 0.88rem; align-items: baseline; }
+.ans:last-child { border-bottom: 0; }
+.ans .src { color: var(--text2); font-weight: 600; font-size: 0.84rem; }
+.chart { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 4px 8px; align-items: center; font-size: 0.8rem; }
+.chart .lbl { color: var(--text2); text-align: right; font-variant-numeric: tabular-nums; }
+.chart .bars { display: flex; flex-direction: column; gap: 2px; }
+.chart .b { height: 9px; border-radius: 0 3px 3px 0; min-width: 2px; }
+.chart .b.raw { background: var(--s2); }
+.chart .b.tab { background: var(--s1); }
+.chart .row.future { opacity: 0.3; }
+.keyline { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--text2); margin-top: 8px; }
+.keyline i { display: inline-block; width: 12px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 6 章 · 写入</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 6 章实验室：写入</h1>
+  <p>两个小实验，配合「第 6 章 写入：从原文到提炼」使用。写入要决定什么值得记、以什么形态记。先看 Mem0 式的“事实抽取 + CRUD”怎样处理改口和矛盾，再看状态表怎样对抗漂移。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-crud" aria-controls="panel-crud" aria-selected="true" data-hash="crud"><span class="num">1</span>CRUD 写入</button>
+  <button class="tab" role="tab" id="tab-state" aria-controls="panel-state" aria-selected="false" tabindex="-1" data-hash="state"><span class="num">2</span>状态表 vs 原文</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-crud" role="tabpanel" aria-labelledby="tab-crud">
+  <div class="intro">
+    <h2>事实抽取 + CRUD：每句话进来，选 ADD / UPDATE / DELETE / NOOP</h2>
+    <p>Mem0 的写入流程：从新对话里抽出候选事实，去库里找相似的旧事实（k = 5），再让 LLM 在四个操作里选一个。原文另外只追加进日志，每条事实都带上来源指针。下面一句一句地喂进去，对比两种写法：<strong>CRUD</strong> 会改写和删除；<strong>只追加（ADD-only）</strong> 不再 UPDATE / DELETE，只能靠排序压低旧事实（Mem0 README 写明 2026 年 4 月的 v3 新算法就是这样）。</p>
+  </div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card">
+        <div class="hdr"><h3>对话脚本 <span class="flag demo">示例数据</span></h3></div>
+        <div class="stepper">
+          <button type="button" class="btn" id="st-prev">← 上一句</button>
+          <button type="button" class="btn primary" id="st-next">下一句 →</button>
+          <button type="button" class="btn" id="st-end">全部写入</button>
+          <span class="pos" id="st-pos"></span>
+        </div>
+        <ol class="script" id="script"></ol>
+        <div class="add-row">
+          <input type="text" id="u-input" autocomplete="off" placeholder="自己说一句，比如：我在望京上班。" aria-label="自定义一句话">
+          <button type="button" class="btn" id="u-send">插入</button>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">规则抽取器认得这些句式：我住在 / 搬到 X；养了 / 领养了一只猫 / 狗，叫 X；我不吃 X；我现在能吃 X 了；我在 X 上班 / 工作；我叫 X。</p>
+        <div class="row-btns"><button type="button" class="btn" id="st-reset">重置</button></div>
+      </div>
+      <div class="card">
+        <fieldset>
+          <legend>显示</legend>
+          <div class="seg" id="view-seg">
+            <label><input type="radio" name="view" value="crud">CRUD 模式</label>
+            <label><input type="radio" name="view" value="add">只追加（ADD-only）模式</label>
+            <label><input type="radio" name="view" value="both">并排对比</label>
+          </div>
+        </fieldset>
+        <label class="chk"><input type="checkbox" id="pre-on">CRUD 记录前像（preimage），可以回滚</label>
+        <label class="chk" style="margin-bottom:0"><input type="checkbox" id="naive-on">模拟“只靠提示词”的决策误判</label>
+        <p class="small muted" style="margin:4px 0 0 24px">Memory-R1 指出：只靠提示词，模型常把“又领养了一只狗”误判为和旧事实矛盾，发出 DELETE + ADD，把记忆拆碎。</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="hdr"><h3>这一句的写入决策</h3><span class="small muted" id="dec-cost"></span></div>
+        <div id="dec-box"></div>
+      </div>
+      <div class="callout" id="crud-explain"></div>
+      <div class="gridEven" id="tables">
+        <div class="card" id="crud-card">
+          <div class="hdr"><h3>CRUD 记忆表</h3><span class="small muted" id="crud-count"></span></div>
+          <ul class="mem" id="crud-mem"></ul>
+          <details open>
+            <summary>操作日志（含前像）</summary>
+            <ul class="oplog" id="oplog"></ul>
+          </details>
+        </div>
+        <div class="card" id="add-card">
+          <div class="hdr"><h3>ADD-only 记忆表</h3><span class="small muted" id="add-count"></span></div>
+          <ul class="mem" id="add-mem"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>读回来试试：同一个问题，两张表各答什么</h3>
+        <div class="seg" id="read-seg"></div>
+        <div class="qa" id="read-box" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="hdr"><h3>原文日志（只追加，永远先写）</h3><span class="small muted">事实里的 #n 指向这里</span></div>
+        <ul class="raw" id="raw-log"></ul>
+      </div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px">简化假设：句子是虚构的示例；“抽取器”是几条正则规则，代替 LLM 抽取；“找相似”用“同一属性”代替向量相似度；“决策”是写死的规则（单值属性换值 → UPDATE，多值属性新值 → ADD，否定已有事实 → DELETE，完全相同 → NOOP），代替 LLM 判断。ADD-only 模式下完全相同的事实本页不重复写入，这一点是本页的简化。调用次数按第 6 章“每次写入至少一次抽取，加一次检索和一次决策”示意计数。</p>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+  <div class="intro">
+    <h2>状态表：只改变化的格子，整张表每轮注入</h2>
+    <p>中文酒馆社区用<strong>离散字段</strong>记录“当前状态”：时间、地点、服装、持有物、关系、承诺。模型只更新变化的格子，整张表每轮注入；Horae 这类扩展还专门记录时间锚点和待履行的承诺，并且只在有变化时输出。表格的意义是<strong>抗漂移</strong>：年龄、持有物这种值不该被模型“改写”。下面把同一段角色扮演分别存成原文日志、状态表和“每轮重写的自由摘要”。</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="ctl" style="max-width:560px;margin-bottom:6px">
+        <label for="turn-r">看到第几轮 <span class="muted small">（拖动，看表格怎样一格一格地变）</span></label>
+        <input type="range" id="turn-r" min="1" max="6" step="1" aria-label="轮次滑块">
+        <output id="turn-o" class="mono small" style="min-width:4.5em;text-align:right"></output>
+      </div>
+    </div>
+    <div class="gridEven">
+      <div class="card">
+        <div class="hdr"><h3>原文日志 <span class="flag demo">示例数据</span></h3><span class="small muted" id="raw-size"></span></div>
+        <ul class="turns" id="turns"></ul>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="hdr"><h3>状态表</h3><span class="small muted" id="tab-size"></span></div>
+          <div class="tbl-wrap"><table class="st-table" id="st-table"></table></div>
+          <div class="small muted" style="margin:8px 0 4px">本轮模型输出（只输出变化）：</div>
+          <div class="diff" id="st-diff"></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>自由摘要（每轮整段重写）</h3><span class="flag demo">示意，非实测</span></div>
+          <p class="summary" id="sum-text" style="margin:0"></p>
+          <p class="small muted" style="margin:6px 0 0">红色 = 和原文对不上的地方。这是为了说明“漂移”手写的例子，不是某个模型的真实输出。</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>问一句：三种形态各答什么</h3>
+      <div class="seg" id="sq-seg"></div>
+      <div id="sq-box" style="margin-top:8px"></div>
+    </div>
+    <div class="callout" id="st-explain"></div>
+    <div class="card">
+      <div class="hdr"><h3>每轮要注入多少字</h3><span class="small muted">原文全量 vs 整张状态表</span></div>
+      <div class="chart" id="st-chart"></div>
+      <div class="keyline"><span><i style="background:var(--s2)"></i>原文全量（越聊越长）</span><span><i style="background:var(--s1)"></i>状态表（大小几乎不变）</span></div>
+      <p class="small" id="st-cross" style="margin:8px 0 0"></p>
+      <p class="small muted" style="margin:6px 0 0">这是第 6 章“写侧付钱，读侧省钱”的一个侧面：状态表要持续维护（写的时候多花一点），读的时候直接注入，不用检索、不调模型。字数 ≈ token 只是示意。</p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px">简化假设：剧情、表格、摘要都是虚构示例；表格每轮的更新是手写的“正确更新”，真实系统里模型也可能更新错格子。原文日志的“回答”是指 agent 要自己从全部原文里找到最新的相关一轮。</p>
+</section>
+
+<footer>Agent 记忆原理系列 · 第 6 章 · 示例数据，简化模型</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 通用工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function txt(parent, s) { parent.appendChild(document.createTextNode(s)); }
+  function len(s) { return Array.from(s).length; }
+  function opEl(op, parent) { return H('span', 'op ' + op, op, parent); }
+
+  /* =====================================================================
+     实验 1：事实抽取 + CRUD
+     ===================================================================== */
+  var SCRIPT = [
+    '我养了一只猫，叫橘子。',
+    '我住在长青路，离公司有点远。',
+    '我不吃香菜。',
+    '上周我搬到望京了。',
+    '我又领养了一只狗，叫豆豆。',
+    '我还是不吃香菜。',
+    '其实我现在能吃香菜了。',
+    '我住在望京。'
+  ];
+  var ATTR_KIND = { '住址': 'single', '工作单位': 'single', '姓名': 'single', '宠物': 'multi', '忌口': 'multi' };
+  var STOP = '[^，。,！!？?\\s了]';
+  var RULES = [
+    { re: new RegExp('(?:住在|搬到了?|搬去了?|搬回了?)(' + STOP + '+)'), mk: function (m) { return { attr: '住址', value: m[1], label: '住在' + m[1] }; } },
+    { re: /(?:养了|领养了|养着|收养了)一只(猫|狗|兔子|鹦鹉|仓鼠)[，,]?\s*(?:名字)?叫([^，。,！!？?\s]+)/, mk: function (m) { return { attr: '宠物', value: m[1] + '「' + m[2] + '」', label: '养了' + m[1] + '「' + m[2] + '」' }; } },
+    { re: new RegExp('(?:能|可以|开始)吃(' + STOP + '+)了'), mk: function (m) { return { attr: '忌口', value: m[1], neg: true, label: '现在能吃' + m[1] }; } },
+    { re: new RegExp('不吃(' + STOP + '+)'), mk: function (m) { return { attr: '忌口', value: m[1], label: '不吃' + m[1] }; } },
+    { re: /在([^，。,！!？?\s]+?)(?:上班|工作)/, mk: function (m) { return { attr: '工作单位', value: m[1], label: '在' + m[1] + '上班' }; } },
+    { re: /我叫([^，。,！!？?\s]+)/, mk: function (m) { return { attr: '姓名', value: m[1], label: '叫' + m[1] }; } }
+  ];
+  function extract(text) {
+    var out = [];
+    RULES.forEach(function (r) {
+      var m = text.match(r.re);
+      if (!m) return;
+      var c = r.mk(m); c.neg = !!c.neg;
+      if (c.attr === '忌口' && !c.neg && /(?:能|可以|开始)吃/.test(text)) return;
+      if (!out.some(function (o) { return o.attr === c.attr && o.value === c.value && o.neg === c.neg; })) out.push(c);
+    });
+    return out;
+  }
+
+  // 时间线：话语事件 + 回滚事件；cursor = 已应用的事件数
+  var DEF = { view: 'both', pre: true, naive: false };
+  var s1 = { tl: SCRIPT.map(function (t) { return { type: 'utt', text: t }; }), cursor: 0, view: DEF.view, pre: DEF.pre, naive: DEF.naive };
+
+  function newStore() { return { facts: [], next: 1, log: [], seq: 1, changed: {} }; }
+  function factCopy(f) { return { value: f.value, label: f.label, src: f.src }; }
+
+  function applyCRUD(st, c, srcNo, step) {
+    var sim = st.facts.filter(function (f) { return f.attr === c.attr; }).slice(0, 5);
+    var kind = ATTR_KIND[c.attr];
+    var ops = [];
+    function add(note) {
+      var f = { id: 'F' + st.next++, attr: c.attr, value: c.value, label: c.label, src: srcNo };
+      st.facts.push(f); st.changed[f.id] = 'new';
+      ops.push({ op: 'ADD', fid: f.id, after: factCopy(f), note: note });
+    }
+    function del(f, note) {
+      st.facts.splice(st.facts.indexOf(f), 1);
+      ops.push({ op: 'DELETE', fid: f.id, attr: f.attr, before: s1.pre ? factCopy(f) : null, lostLabel: f.label, note: note });
+    }
+    if (c.neg) {
+      var hit = sim.filter(function (f) { return f.value === c.value; })[0];
+      if (hit) del(hit, '新说法否定了旧事实“' + hit.label + '”');
+      else ops.push({ op: 'NOOP', note: '库里没有可以否定的事实' });
+    } else if (kind === 'single') {
+      if (!sim.length) add('库里还没有“' + c.attr + '”');
+      else if (sim[0].value === c.value) ops.push({ op: 'NOOP', fid: sim[0].id, note: '和 ' + sim[0].id + ' 完全相同' });
+      else {
+        var f = sim[0], before = factCopy(f);
+        f.value = c.value; f.label = c.label; f.src = srcNo; st.changed[f.id] = 'upd';
+        ops.push({ op: 'UPDATE', fid: f.id, before: s1.pre ? before : null, lostLabel: before.label, after: factCopy(f), note: '“' + c.attr + '”只能有一个值，新值替换旧值' });
+      }
+    } else {
+      var same = sim.filter(function (f) { return f.value === c.value; })[0];
+      if (same) ops.push({ op: 'NOOP', fid: same.id, note: '和 ' + same.id + ' 完全相同' });
+      else if (s1.naive && sim.length) {
+        sim.forEach(function (f) { del(f, '误判：以为“' + c.label + '”和“' + f.label + '”矛盾'); });
+        add('误判后重新写入');
+        ops.naive = true;
+      } else add(sim.length ? '“' + c.attr + '”可以有多个值，和已有的并存' : '库里还没有“' + c.attr + '”');
+    }
+    ops.forEach(function (o) { o.seq = st.seq++; o.step = step; o.src = srcNo; st.log.push(o); });
+    return { sim: sim, ops: ops };
+  }
+  function applyAdd(st, c, srcNo) {
+    var sim = st.facts.filter(function (f) { return f.attr === c.attr; }).slice(-5).reverse();
+    var same = st.facts.filter(function (f) { return f.attr === c.attr && f.value === c.value && !!f.neg === c.neg; })[0];
+    if (same) return { sim: sim, ops: [{ op: 'NOOP', fid: same.id, note: '和 ' + same.id + ' 完全相同（本页简化）' }] };
+    var f = { id: 'A' + st.next++, attr: c.attr, value: c.value, neg: c.neg, label: c.label, src: srcNo };
+    st.facts.push(f); st.changed[f.id] = 'new';
+    var conflict = sim.filter(function (g) { return isConflict(g, f); });
+    return { sim: sim, ops: [{ op: 'ADD', fid: f.id, note: conflict.length ? '只追加：不改旧事实，和 ' + conflict.map(function (g) { return g.id; }).join('、') + ' 并存' : '只追加' }] };
+  }
+  function isConflict(a, b) {
+    if (a.attr !== b.attr || a === b) return false;
+    if (ATTR_KIND[a.attr] === 'single') return a.value !== b.value;
+    return a.value === b.value && !!a.neg !== !!b.neg;
+  }
+  function rollback(st, seq, step) {
+    var e = st.log.filter(function (o) { return o.seq === seq; })[0];
+    if (!e || e.undone) return { ok: false, msg: '这条操作已经回滚过了' };
+    if (!e.before) return { ok: false, msg: '没有记录前像，旧值已经丢了，无法回滚' };
+    if (e.op === 'UPDATE') {
+      var f = st.facts.filter(function (x) { return x.id === e.fid; })[0];
+      if (!f) return { ok: false, msg: e.fid + ' 已经不在表里' };
+      f.value = e.before.value; f.label = e.before.label; f.src = e.before.src; st.changed[f.id] = 'upd';
+    } else if (e.op === 'DELETE') {
+      var g = { id: e.fid, attr: e.attr, value: e.before.value, label: e.before.label, src: e.before.src };
+      st.facts.push(g); st.facts.sort(function (a, b) { return +a.id.slice(1) - +b.id.slice(1); }); st.changed[g.id] = 'new';
+    }
+    e.undone = true;
+    var o = { op: 'ROLLBACK', ref: seq, fid: e.fid, seq: st.seq++, step: step, note: '用 #' + seq + ' 的前像恢复 ' + e.fid + '：“' + e.before.label + '”' };
+    st.log.push(o);
+    return { ok: true, msg: o.note, op: o };
+  }
+
+  function replay() {
+    var crud = newStore(), add = newStore(), raw = [], last = null, calls = { ext: 0, search: 0, dec: 0 };
+    for (var i = 0; i < s1.cursor; i++) {
+      var ev = s1.tl[i];
+      crud.changed = {}; add.changed = {};
+      if (ev.type === 'utt') {
+        raw.push(ev.text);
+        var srcNo = raw.length;
+        var cands = extract(ev.text);
+        calls.ext++; calls.search += cands.length; calls.dec += cands.length;
+        var rows = cands.map(function (c) { return { c: c, crud: applyCRUD(crud, c, srcNo, i), add: applyAdd(add, c, srcNo) }; });
+        last = { type: 'utt', text: ev.text, src: srcNo, rows: rows, i: i };
+      } else {
+        var r = rollback(crud, ev.seq, i);
+        last = { type: 'rb', seq: ev.seq, res: r, i: i };
+      }
+    }
+    return { crud: crud, add: add, raw: raw, last: last, calls: calls };
+  }
+
+  function showCrud() { return s1.view !== 'add'; }
+  function showAdd() { return s1.view !== 'crud'; }
+
+  function renderScript() {
+    var ol = $('script'); clear(ol);
+    var uttNo = 0;
+    s1.tl.forEach(function (ev, i) {
+      var cls = i < s1.cursor - 1 ? 'done' : (i === s1.cursor - 1 ? 'cur' : 'todo');
+      var li = H('li', cls + (ev.type === 'rb' ? ' rb' : ''), null, ol);
+      if (ev.type === 'utt') { uttNo++; H('span', 'no', '#' + uttNo, li); H('span', null, ev.text, li); }
+      else { H('span', 'no', '↺', li); H('span', null, '回滚操作 #' + ev.seq, li); }
+    });
+    var nUtt = s1.tl.filter(function (e) { return e.type === 'utt'; }).length;
+    var done = s1.tl.slice(0, s1.cursor).filter(function (e) { return e.type === 'utt'; }).length;
+    $('st-pos').textContent = '已写入 ' + done + ' / ' + nUtt + ' 句';
+    $('st-prev').disabled = s1.cursor === 0;
+    $('st-next').disabled = $('st-end').disabled = s1.cursor >= s1.tl.length;
+  }
+
+  function renderDecision(R) {
+    var box = $('dec-box'); clear(box);
+    var L = R.last;
+    $('dec-cost').textContent = '累计（CRUD，示意）：LLM 调用 ' + (R.calls.ext + R.calls.dec) + ' 次（抽取 ' + R.calls.ext + ' + 决策 ' + R.calls.dec + '），检索 ' + R.calls.search + ' 次';
+    if (!L) { H('p', 'muted small', '点“下一句”，把第一句话写进记忆。', box).style.margin = '0'; return; }
+    if (L.type === 'rb') {
+      var d = H('div', 'dec', null, box);
+      var t = H('div', null, null, d); opEl('ROLLBACK', t); txt(t, ' 回滚操作 #' + L.seq);
+      H('div', 'sim', L.res.msg, d).style.color = L.res.ok ? '' : 'var(--bad-text)';
+      H('div', 'small muted', '回滚只作用于 CRUD 表；ADD-only 从来不改旧事实，也就没什么可回滚的。', d);
+      return;
+    }
+    var h = H('div', 'small', null, box);
+    H('span', 'muted', '#' + L.src + ' 原文：', h); H('strong', null, L.text, h);
+    H('div', 'small muted', '抽取 1 次' + (L.rows.length ? ' → 候选事实 ' + L.rows.length + ' 条，每条检索 1 次、决策 1 次' : ' → 没抽到事实（规则抽取器不认识这个句式），什么都不写'), box);
+    L.rows.forEach(function (row) {
+      var d = H('div', 'dec', null, box);
+      var c = H('div', 'cand', null, d);
+      txt(c, '候选：' + row.c.attr + ' = ' + (row.c.neg ? '（否定）' : '') + row.c.value);
+      var simList = showCrud() ? row.crud.sim : row.add.sim;
+      H('div', 'sim', '找相似（k = 5，' + (showCrud() ? 'CRUD 表' : 'ADD-only 表') + '）：' + (simList.length ? simList.map(function (f) { return f.id + ' ' + f.label; }).join('；') : '没有相似的旧事实'), d);
+      if (showCrud()) {
+        var r1 = H('div', 'row', null, d); H('span', 'md', 'CRUD', r1);
+        var b1 = H('div', null, null, r1);
+        row.crud.ops.forEach(function (o, j) {
+          if (j) H('br', null, null, b1);
+          opEl(o.op, b1); txt(b1, ' ' + (o.fid ? o.fid + ' ' : '') + '· ' + o.note);
+        });
+      }
+      if (showAdd()) {
+        var r2 = H('div', 'row', null, d); H('span', 'md', 'ADD-only', r2);
+        var b2 = H('div', null, null, r2);
+        row.add.ops.forEach(function (o) { opEl(o.op, b2); txt(b2, ' ' + (o.fid ? o.fid + ' ' : '') + '· ' + o.note); });
+      }
+    });
+  }
+
+  function renderExplain(R) {
+    var ex = $('crud-explain'); clear(ex); ex.className = 'callout';
+    var L = R.last;
+    function line(strong, rest) { var d = H('div', null, null, ex); if (ex.childNodes.length > 1) d.style.marginTop = '4px'; if (strong) H('strong', null, strong, d); txt(d, rest); }
+    if (!L) { line('', '脚本里藏着一次改口（第 4 句搬家）、一次多值（第 5 句又领养一只狗）和一次矛盾（第 7 句又能吃香菜了）。一句一句往下点。'); return; }
+    if (L.type === 'rb') {
+      ex.className = L.res.ok ? 'callout good' : 'callout bad';
+      line(L.res.ok ? '回滚成功：' : '回滚失败：', L.res.msg + (L.res.ok ? '。前像让“改错了还能改回来”成为可能。' : '。这就是覆盖写的代价——好在原文日志还在，可以从原话重新抽取。'));
+      return;
+    }
+    if (!L.rows.length) { line('没抽到事实：', '这句话不在规则抽取器认识的句式里，什么都没写。真实系统里，这也是“静默丢写”的一种——失败只体现在下次想不起来。'); return; }
+    L.rows.forEach(function (row) {
+      var ops = row.crud.ops.map(function (o) { return o.op; });
+      if (ops.indexOf('UPDATE') >= 0) {
+        var u = row.crud.ops.filter(function (o) { return o.op === 'UPDATE'; })[0];
+        ex.className = 'callout';
+        line('改口：', 'CRUD 把 ' + u.fid + ' 从“' + u.lostLabel + '”改成“' + u.after.label + '”。' + (s1.pre ? '旧值留在操作日志的前像里，可以一键回滚。' : '没有记录前像，旧值在记忆表里彻底没了，只能回原文日志重新抽取。'));
+        line('ADD-only：', '两个“' + row.c.attr + '”并存，读的时候只能靠新近度把新的排在前面。');
+      } else if (row.crud.ops.naive) {
+        ex.className = 'callout bad';
+        line('决策误判：', '“' + row.c.label + '”本来可以和已有的事实并存，却被当成矛盾：先 DELETE 旧事实，再 ADD 新事实。橘子从记忆里消失了' + (s1.pre ? '（好在前像还在，可以回滚）' : '，而且没有前像') + '。这正是 Memory-R1 用强化学习训练这一步的原因。');
+      } else if (ops.indexOf('DELETE') >= 0) {
+        ex.className = 'callout warn';
+        var dl = row.crud.ops.filter(function (o) { return o.op === 'DELETE'; })[0];
+        line('矛盾：', 'CRUD 删掉了 ' + dl.fid + '“' + dl.lostLabel + '”，表里干净了' + (s1.pre ? '，删除前的内容留在前像里' : '，但删掉的内容没留痕迹') + '。第 6 章的建议是更新用“失效”代替“删除”（第 7 章展开）。');
+        line('ADD-only：', '“不吃香菜”和“现在能吃香菜”同时在库里，矛盾在累积；读的时候两条都可能被检索出来。');
+      } else if (ops.indexOf('ADD') >= 0) {
+        line('新事实：', '两种模式都 ADD。' + (row.c.attr === '宠物' && row.crud.sim.length ? '“宠物”可以有多个值，正确的决策是和已有的并存。打开“模拟决策误判”再看这一句。' : ''));
+      } else {
+        line('重复：', '“' + row.c.label + '”库里已经有了，两种模式都 NOOP。');
+      }
+    });
+  }
+
+  function memRow(ul, f, changed, extra) {
+    var li = H('li', changed === 'new' ? 'new' : (changed === 'upd' ? 'upd' : null), null, ul);
+    H('span', 'fid', f.id, li);
+    var b = H('span', null, f.label, li);
+    if (extra) extra(li, b);
+    H('span', 'src', '来源 #' + f.src, li);
+    return li;
+  }
+  function renderTables(R) {
+    $('crud-card').hidden = !showCrud();
+    $('add-card').hidden = !showAdd();
+    $('tables').className = s1.view === 'both' ? 'gridEven' : '';
+    // CRUD
+    var cm = $('crud-mem'); clear(cm);
+    $('crud-count').textContent = R.crud.facts.length + ' 条';
+    if (!R.crud.facts.length) H('li', 'empty', '（空）', cm).style.display = 'block';
+    R.crud.facts.forEach(function (f) {
+      var li = memRow(cm, f, R.crud.changed[f.id]);
+      var ups = R.crud.log.filter(function (o) { return o.op === 'UPDATE' && o.fid === f.id && !o.undone; });
+      if (!ups.length) return;
+      var hd = H('div', 'hist', null, li);
+      if (s1.pre) { txt(hd, '历史：'); ups.forEach(function (o) { H('s', null, o.before.label, hd); txt(hd, '（#' + o.before.src + '）→ '); }); txt(hd, '现值'); }
+      else txt(hd, '被改写过 ' + ups.length + ' 次，旧值没有留下');
+    });
+    // 操作日志
+    var ol = $('oplog'); clear(ol);
+    if (!R.crud.log.length) H('li', 'empty', '（还没有操作）', ol).style.display = 'block';
+    R.crud.log.slice().reverse().forEach(function (o) {
+      var li = H('li', o.undone ? 'undone' : null, null, ol);
+      H('span', 'seq', '#' + o.seq, li);
+      opEl(o.op, li);
+      var body = H('span', null, null, li);
+      if (o.op === 'ROLLBACK') txt(body, o.note);
+      else {
+        txt(body, (o.fid || '') + (o.after ? ' “' + o.after.label + '”' : (o.lostLabel ? ' “' + o.lostLabel + '”' : '')) + ' · 原文 #' + o.src);
+        if (o.op === 'UPDATE' || o.op === 'DELETE') {
+          var pre = H('div', 'pre', null, body);
+          if (o.before) txt(pre, '前像：“' + o.before.label + '”（来源 #' + o.before.src + '）');
+          else { var sp = H('span', null, '前像：未记录，旧值已丢失', pre); sp.style.color = 'var(--bad-text)'; }
+        }
+        if (o.op === 'NOOP') txt(body, '（无变化）');
+      }
+      var act = H('span', null, null, li);
+      if ((o.op === 'UPDATE' || o.op === 'DELETE') && !o.undone) {
+        var bt = H('button', 'btn', '回滚', act); bt.type = 'button';
+        if (!o.before) { bt.disabled = true; bt.title = '没有前像，无法回滚'; }
+        bt.addEventListener('click', function () { s1.tl.splice(s1.cursor, 0, { type: 'rb', seq: o.seq }); s1.cursor++; render1(); });
+      } else if (o.undone) H('span', 'small muted', '已回滚', act);
+    });
+    // ADD-only
+    var am = $('add-mem'); clear(am);
+    $('add-count').textContent = R.add.facts.length + ' 条';
+    if (!R.add.facts.length) H('li', 'empty', '（空）', am).style.display = 'block';
+    R.add.facts.forEach(function (f) {
+      var conf = R.add.facts.filter(function (g) { return isConflict(g, f); });
+      var li = memRow(am, f, R.add.changed[f.id], function (li2, b) {
+        if (conf.length) H('span', 'badge warn', '与 ' + conf.map(function (g) { return g.id; }).join('、') + ' 冲突', b);
+      });
+      if (conf.length) li.className += ' conflict';
+    });
+  }
+
+  var READQ = [
+    { q: '用户住在哪？', attr: '住址' },
+    { q: '用户不吃什么？', attr: '忌口' },
+    { q: '用户养了什么宠物？', attr: '宠物' }
+  ];
+  var readSel = 0;
+  function renderRead(R) {
+    var seg = $('read-seg');
+    if (!seg.childNodes.length) {
+      READQ.forEach(function (x, i) {
+        var lb = H('label', null, null, seg); var inp = H('input', null, null, lb);
+        inp.type = 'radio'; inp.name = 'readq'; inp.value = String(i); inp.checked = i === 0;
+        txt(lb, x.q);
+        inp.addEventListener('change', function () { readSel = i; render1(); });
+      });
+    }
+    var q = READQ[readSel];
+    var box = $('read-box'); clear(box);
+    box.className = s1.view === 'both' ? 'qa' : '';
+    if (showCrud()) {
+      var b1 = H('div', 'box', null, box); H('h4', null, 'CRUD 表返回', b1);
+      var fs = R.crud.facts.filter(function (f) { return f.attr === q.attr; });
+      if (!fs.length) H('div', 'muted', '（没有）', b1);
+      var ul = H('ol', null, null, b1);
+      fs.forEach(function (f) { H('li', null, f.label + '（#' + f.src + '）', ul); });
+      if (fs.length) H('div', 'small muted', fs.length > 1 ? '多值属性，几条都对。' : '只有一条，干净；但被覆盖或删除的旧值，这里看不到。', b1);
+    }
+    if (showAdd()) {
+      var b2 = H('div', 'box', null, box); H('h4', null, 'ADD-only 表返回（按新近度排序）', b2);
+      var gs = R.add.facts.filter(function (f) { return f.attr === q.attr; }).slice().sort(function (a, b) { return b.src - a.src; });
+      if (!gs.length) H('div', 'muted', '（没有）', b2);
+      var ol = H('ol', null, null, b2);
+      var stale = 0;
+      gs.forEach(function (f, i) {
+        var isStale = gs.slice(0, i).some(function (g) { return isConflict(g, f); });
+        if (isStale) stale++;
+        var li = H('li', isStale ? 'stale' : null, f.label + '（#' + f.src + '）', ol);
+        if (isStale) li.title = '已经过时，但仍会被检索出来';
+      });
+      if (stale) H('div', 'small', '划线的 ' + stale + ' 条已经过时，但仍在库里、仍会被检索出来；只能靠排序把它们压到后面，由读的一方自己判断。', b2).style.color = 'var(--s2-text)';
+    }
+  }
+  function renderRaw(R) {
+    var ul = $('raw-log'); clear(ul);
+    if (!R.raw.length) H('li', 'empty', '（空）', ul).style.display = 'block';
+    R.raw.forEach(function (t, i) { var li = H('li', null, null, ul); H('span', 'no', '#' + (i + 1), li); H('span', null, t, li); });
+  }
+  function render1() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="view"]'), function (r) { r.checked = r.value === s1.view; });
+    $('pre-on').checked = s1.pre; $('naive-on').checked = s1.naive;
+    var R = replay();
+    renderScript(); renderDecision(R); renderExplain(R); renderTables(R); renderRead(R); renderRaw(R);
+  }
+  (function init1() {
+    $('st-next').addEventListener('click', function () { if (s1.cursor < s1.tl.length) { s1.cursor++; render1(); } });
+    $('st-prev').addEventListener('click', function () {
+      if (s1.cursor <= 0) return;
+      s1.cursor--;
+      // 退回时丢掉刚才插入的回滚事件，保持时间线干净
+      if (s1.tl[s1.cursor] && s1.tl[s1.cursor].type === 'rb') s1.tl.splice(s1.cursor, 1);
+      render1();
+    });
+    $('st-end').addEventListener('click', function () { s1.cursor = s1.tl.length; render1(); });
+    $('st-reset').addEventListener('click', function () { s1.tl = SCRIPT.map(function (t) { return { type: 'utt', text: t }; }); s1.cursor = 0; s1.pre = DEF.pre; s1.naive = DEF.naive; render1(); });
+    function send() {
+      var t = $('u-input').value.trim(); if (!t) return;
+      s1.tl.splice(s1.cursor, 0, { type: 'utt', text: t.slice(0, 60) }); s1.cursor++;
+      $('u-input').value = ''; render1();
+    }
+    $('u-send').addEventListener('click', send);
+    $('u-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="view"]'), function (r) { r.addEventListener('change', function () { if (r.checked) { s1.view = r.value; render1(); } }); });
+    $('pre-on').addEventListener('change', function () { s1.pre = $('pre-on').checked; render1(); });
+    $('naive-on').addEventListener('change', function () { s1.naive = $('naive-on').checked; render1(); });
+  })();
+
+  /* =====================================================================
+     实验 2：状态表 vs 原文日志 vs 自由摘要
+     ===================================================================== */
+  var FIELDS = ['时间', '地点', '阿岚 · 年龄', '阿岚 · 服装', '短刀在谁手里', '关系', '待履行承诺'];
+  var TURNS = [
+    { t: '傍晚，你在青石镇的客栈遇到阿岚。她二十三岁，穿着灰色斗篷，腰间挂着一把短刀。她答应明早带你去码头找船。',
+      set: { '时间': '第 1 天 · 傍晚', '地点': '青石镇 · 客栈', '阿岚 · 年龄': '23 岁', '阿岚 · 服装': '灰色斗篷', '短刀在谁手里': '阿岚', '关系': '初识', '待履行承诺': '阿岚：第 2 天早上带你去码头找船' } },
+    { t: '你们在客栈吃了面。阿岚说起十九岁那年第一次出海，差点被浪卷走。', set: {} },
+    { t: '第二天清晨，阿岚把短刀送给了你，让你路上防身。',
+      set: { '时间': '第 2 天 · 清晨', '短刀在谁手里': '你（阿岚送的）', '关系': '信任' } },
+    { t: '你们来到码头。阿岚履行了承诺，替你找到一条去南岛的船。',
+      set: { '时间': '第 2 天 · 上午', '地点': '青石镇 · 码头', '待履行承诺': '（无）' } },
+    { t: '开船前下起了雨，阿岚换上蓑衣。她说三天后在南岛的灯塔下等你。',
+      set: { '阿岚 · 服装': '蓑衣', '待履行承诺': '阿岚：第 5 天在南岛灯塔下等你' } },
+    { t: '船离开了码头。你站在甲板上回头，阿岚还在岸边挥手。',
+      set: { '地点': '去南岛的船上' } }
+  ];
+  // 自由摘要：每轮整段重写（手写的漂移示例）；[文本, 是否漂移]
+  var SUMS = [
+    { s: [['阿岚，23 岁，穿灰色斗篷，带着短刀；她答应明早带你去码头找船。', 0]], miss: '' },
+    { s: [['阿岚，', 0], ['十九岁', 1], ['出过海，穿灰色斗篷，带着短刀；她答应明早带你去码头找船。', 0]], miss: '' },
+    { s: [['第二天清晨。阿岚（', 0], ['十九岁', 1], ['）穿灰色斗篷，', 0], ['腰间挂着短刀', 1], ['，你们关系变好了。', 0]], miss: '漏了：还没兑现的“带你去码头”承诺' },
+    { s: [['你们到了码头，阿岚帮你找到了船。阿岚', 0], ['十九岁', 1], ['，', 0], ['带着短刀', 1], ['。', 0]], miss: '' },
+    { s: [['下雨了，阿岚换上蓑衣。她', 0], ['十九岁', 1], ['，', 0], ['带着短刀', 1], ['，说', 0], ['之后会在南岛见你', 1], ['。', 0]], miss: '丢了时间锚点：“三天后”“灯塔下”' },
+    { s: [['你在船上，阿岚在岸边挥手。她', 0], ['十九岁', 1], ['，', 0], ['有一把短刀', 1], ['。', 0]], miss: '漏了：第 5 天在南岛灯塔下见面的承诺' }
+  ];
+  var SQ = [
+    { q: '阿岚多大？', f: '阿岚 · 年龄', rel: [1], trap: 2,
+      sum: [['23 岁', 1], ['十九岁', 0], ['十九岁', 0], ['十九岁', 0], ['十九岁', 0], ['十九岁', 0]] },
+    { q: '短刀在谁手里？', f: '短刀在谁手里', rel: [1, 3],
+      sum: [['阿岚', 1], ['阿岚', 1], ['阿岚（腰间挂着）', 0], ['阿岚（带着）', 0], ['阿岚（带着）', 0], ['阿岚（有一把）', 0]] },
+    { q: '阿岚还欠你什么承诺？', f: '待履行承诺', rel: [1, 4, 5],
+      sum: [['明早带你去码头', 1], ['明早带你去码头', 1], ['摘要里没提', 0], ['没有（已经找到船）', 1], ['之后会在南岛见你（没有时间、地点）', 0], ['摘要里没提', 0]] },
+    { q: '阿岚现在穿什么？', f: '阿岚 · 服装', rel: [1, 5],
+      sum: [['灰色斗篷', 1], ['灰色斗篷', 1], ['灰色斗篷', 1], ['摘要里没提', 0], ['蓑衣', 1], ['摘要里没提', 0]] }
+  ];
+  var s2 = { turn: 3, q: 0 };
+  function stateAt(t) {
+    var st = {}, prev = {};
+    for (var i = 0; i < t; i++) {
+      if (i === t - 1) FIELDS.forEach(function (f) { prev[f] = st[f]; });
+      Object.keys(TURNS[i].set).forEach(function (k) { st[k] = TURNS[i].set[k]; });
+    }
+    return { st: st, prev: prev, changed: Object.keys(TURNS[t - 1].set) };
+  }
+  function tableSize(st) { return FIELDS.reduce(function (a, f) { return a + len(f) + len(st[f] || '') + 2; }, 0); }
+  function rawSize(t) { var n = 0; for (var i = 0; i < t; i++) n += len(TURNS[i].t); return n; }
+
+  function render2() {
+    var t = s2.turn;
+    $('turn-r').value = t; $('turn-o').textContent = '第 ' + t + ' 轮';
+    // 原文
+    var ul = $('turns'); clear(ul);
+    TURNS.forEach(function (x, i) {
+      var li = H('li', i === t - 1 ? 'cur' : (i >= t ? 'future' : null), null, ul);
+      H('span', 'no', '第 ' + (i + 1) + ' 轮', li); H('span', null, x.t, li);
+    });
+    $('raw-size').textContent = '累计 ' + rawSize(t) + ' 字';
+    // 状态表
+    var S = stateAt(t);
+    var tb = $('st-table'); clear(tb);
+    var hr = H('tr', null, null, H('thead', null, null, tb));
+    H('th', null, '字段', hr).scope = 'col'; H('th', 'txt', '当前值', hr).scope = 'col';
+    var body = H('tbody', null, null, tb);
+    FIELDS.forEach(function (f) {
+      var chg = S.changed.indexOf(f) >= 0;
+      var r = H('tr', chg ? 'chg' : null, null, body);
+      H('td', null, f, r);
+      var v = H('td', 'val', S.st[f] || '—', r);
+      if (chg && S.prev[f] != null) H('span', 'was', S.prev[f], v);
+    });
+    $('tab-size').textContent = '整表约 ' + tableSize(S.st) + ' 字';
+    var diff = S.changed.map(function (f) { return (S.prev[f] == null ? '<新建> ' + f + '：' : '<更新> ' + f + '：' + S.prev[f] + ' → ') + S.st[f]; });
+    $('st-diff').textContent = diff.length ? diff.join('\n') : '（本轮没有状态变化，不输出）';
+    // 摘要
+    var sp = $('sum-text'); clear(sp);
+    SUMS[t - 1].s.forEach(function (seg) { if (seg[1]) H('span', 'drift', seg[0], sp); else txt(sp, seg[0]); });
+    if (SUMS[t - 1].miss) { var m = H('span', 'small', '　［' + SUMS[t - 1].miss + '］', sp); m.style.color = 'var(--bad-text)'; }
+    // 问答
+    var seg = $('sq-seg');
+    if (!seg.childNodes.length) {
+      SQ.forEach(function (x, i) {
+        var lb = H('label', null, null, seg); var inp = H('input', null, null, lb);
+        inp.type = 'radio'; inp.name = 'sq'; inp.value = String(i); inp.checked = i === s2.q;
+        txt(lb, x.q);
+        inp.addEventListener('change', function () { s2.q = i; render2(); });
+      });
+    }
+    var Q = SQ[s2.q];
+    var box = $('sq-box'); clear(box);
+    var a1 = H('div', 'ans', null, box); H('span', 'src', '状态表', a1);
+    var v1 = H('span', null, null, a1); H('strong', null, S.st[Q.f], v1); txt(v1, '　直接读格子，不用检索，也不调模型'); H('span', 'badge good', '对', v1);
+    var a2 = H('div', 'ans', null, box); H('span', 'src', '原文日志', a2);
+    var rel = Q.rel.filter(function (k) { return k <= t; });
+    var latest = rel[rel.length - 1];
+    var v2 = H('span', null, null, a2);
+    txt(v2, '要在 ' + rawSize(t) + ' 字原文里找：相关的是第 ' + rel.join('、') + ' 轮，最新的是第 ' + latest + ' 轮。');
+    if (Q.trap && t >= Q.trap) txt(v2, '第 ' + Q.trap + ' 轮的“十九岁那年”是回忆，读的时候得分清。');
+    H('span', 'badge', '对，但要读全文', v2);
+    var a3 = H('div', 'ans', null, box); H('span', 'src', '自由摘要', a3);
+    var sa = Q.sum[t - 1];
+    var v3 = H('span', null, null, a3); H('strong', null, sa[0], v3);
+    H('span', 'badge ' + (sa[1] ? 'good' : 'bad'), sa[1] ? '对' : '漂移了', v3);
+    // 解读
+    var ex = $('st-explain'); clear(ex); ex.className = 'callout';
+    var nd = SUMS[t - 1].s.filter(function (x) { return x[1]; }).length + (SUMS[t - 1].miss ? 1 : 0);
+    var d1 = H('div', null, null, ex);
+    H('strong', null, '第 ' + t + ' 轮：', d1);
+    txt(d1, S.changed.length ? '状态表只改了 ' + S.changed.length + ' 格（' + S.changed.join('、') + '），其余格子原样保留。' : '状态没有变化，表一格都没动，模型也不输出任何东西。');
+    var d2 = H('div', null, null, ex); d2.style.marginTop = '4px';
+    if (nd) { H('strong', null, '自由摘要有 ' + nd + ' 处对不上：', d2); txt(d2, '每轮整段重写时，“十九岁那年”的回忆被当成了年龄，短刀换手、承诺这类细节也容易在重写中丢掉。表格把这些值钉在格子里，不让模型随手“改写”——这就是抗漂移。'); }
+    else txt(d2, '目前摘要还对得上。往后拖几轮看看。');
+    // 图表
+    var ch = $('st-chart'); clear(ch);
+    var maxV = rawSize(TURNS.length);
+    TURNS.forEach(function (x, i) {
+      var st = stateAt(i + 1).st;
+      H('span', 'lbl', '第 ' + (i + 1) + ' 轮', ch).style.opacity = i >= t ? '0.35' : '';
+      var bars = H('div', 'bars', null, ch); if (i >= t) bars.style.opacity = '0.35';
+      var rv = rawSize(i + 1), tv = tableSize(st);
+      var b1 = H('div', 'b raw', null, bars); b1.style.width = (100 * rv / maxV).toFixed(1) + '%'; b1.title = '原文全量 ' + rv + ' 字';
+      var b2 = H('div', 'b tab', null, bars); b2.style.width = (100 * tv / maxV).toFixed(1) + '%'; b2.title = '状态表 ' + tv + ' 字';
+    });
+  }
+  (function () {
+    var k = 0;
+    for (var i = 1; i <= TURNS.length; i++) if (rawSize(i) > tableSize(stateAt(i).st)) { k = i; break; }
+    $('st-cross').textContent = k > 1 ? '前 ' + (k - 1) + ' 轮原文还短，整张表反而更大；从第 ' + k + ' 轮起原文超过表格，之后越聊差距越大，表格大小几乎不变。' : '原文全量越聊越长，表格大小几乎不变。';
+  })();
+  $('turn-r').addEventListener('input', function () { s2.turn = +$('turn-r').value; render2(); });
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(i, focus, updateHash) {
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    if (updateHash !== false) { try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 下忽略 */ } }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var HASH = {}; tabs.forEach(function (t, i) { HASH['#' + t.dataset.hash] = i; });
+  window.addEventListener('hashchange', function () { var h = HASH[location.hash]; if (h != null) selectTab(h, false, false); });
+
+  render1();
+  render2();
+  var h0 = HASH[location.hash];
+  selectTab(h0 == null ? 0 : h0, false, h0 != null);
+})();
+
+</script>
+</body>
+</html>

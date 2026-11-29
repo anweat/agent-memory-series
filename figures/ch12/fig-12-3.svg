@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="910" viewBox="0 0 1200 910" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="910" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >十二章的方法，都是在三个轴上选位置</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >主线始终是“记忆 = 压缩 + 索引”：压缩到哪里 × 为什么压缩 × 读写闭环由谁控制</text>
+<rect x="200" y="170" width="952" height="480" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<line x1="517.3" y1="172" x2="517.3" y2="648" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="834.7" y1="172" x2="834.7" y2="648" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="202" y1="410.0" x2="1150" y2="410.0" stroke="#e5e7eb" stroke-width="1" />
+<text x="358.7" y="684" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="700" >文本 / 结构</text>
+<text x="358.7" y="710" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >第 3–9 章</text>
+<text x="676.0" y="684" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="700" >KV 缓存</text>
+<text x="676.0" y="710" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >第 1–2 章</text>
+<text x="993.3" y="684" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="700" >权重</text>
+<text x="993.3" y="710" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >第 10 章</text>
+<line x1="200" y1="732" x2="1148" y2="732" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="200" y="760" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >压缩到哪里（载体）：越往右越贴近模型内部</text>
+<line x1="150" y1="650" x2="150" y2="174" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="138" y="190" font-size="20" fill="#1f2328" text-anchor="end" font-weight="700" >预测</text>
+<text x="138" y="216" font-size="20" fill="#1f2328" text-anchor="end" font-weight="700" >未来</text>
+<text x="138" y="620" font-size="20" fill="#1f2328" text-anchor="end" font-weight="700" >忠实</text>
+<text x="138" y="646" font-size="20" fill="#1f2328" text-anchor="end" font-weight="700" >还原</text>
+<text x="66" y="410.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" transform="rotate(-90 66 410.0)">为什么而压缩</text>
+<circle cx="219.0" cy="616.4" r="10" fill="#ffffff" stroke="#6b7280" stroke-width="3"/>
+<text x="241.0" y="623.4" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >BM25 / 向量检索</text>
+<circle cx="219.0" cy="544.4" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="241.0" y="551.4" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >摘要 / compaction</text>
+<circle cx="219.0" cy="458.0" r="10" fill="#ffffff" stroke="#6b7280" stroke-width="3"/>
+<text x="241.0" y="465.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >HippoRAG / GraphRAG</text>
+<circle cx="219.0" cy="386.0" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="241.0" y="393.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >Mem0（抽取 + 更新）</text>
+<polygon points="219.0,291.4 232.0,304.4 219.0,317.4 206.0,304.4" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="241.0" y="311.4" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >Memory-R1</text>
+<circle cx="219.0" cy="218.0" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="241.0" y="225.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >做梦 / sleep-time compute</text>
+<circle cx="561.8" cy="602.0" r="10" fill="#ffffff" stroke="#6b7280" stroke-width="3"/>
+<text x="583.8" y="609.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >Gist / ICAE</text>
+<circle cx="561.8" cy="486.8" r="10" fill="#ffffff" stroke="#6b7280" stroke-width="3"/>
+<text x="583.8" y="493.8" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >KV 淘汰 H2O / SnapKV</text>
+<circle cx="872.7" cy="381.2" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="894.7" y="388.2" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >TTT / Titans</text>
+<circle cx="872.7" cy="467.6" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="894.7" y="474.6" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >每用户 adapter</text>
+<polygon points="872.7,224.2 885.7,237.2 872.7,250.2 859.7,237.2" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="894.7" y="244.2" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >可学习召回 / 重排</text>
+<text x="48" y="813" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >读写闭环：</text>
+<circle cx="192" cy="806" r="10" fill="#ffffff" stroke="#6b7280" stroke-width="3"/>
+<text x="212" y="813" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >静态：外部给定，系统只读</text>
+<circle cx="532" cy="806" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="552" y="813" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >自写自读：系统写入后再读回</text>
+<polygon points="872,793 885,806 872,819 859,806" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="892" y="813" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >学会读写：读写策略被训练</text>
+<text x="48" y="874" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意（位置为定性归类），非实测数据；方法见本系列第 1–11 章</text>
+<text x="1152" y="874" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 12 章</text>
+</svg>

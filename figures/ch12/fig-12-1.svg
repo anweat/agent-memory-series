@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="640" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >评测设置一变，分数就动</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >同一个记忆方案，一行不改：只换判官或只换答题提示，LoCoMo 分数就会移动</text>
+<text x="360" y="176" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >LoCoMo 分数最多移动（点）</text>
+<line x1="360" y1="196" x2="360" y2="430" stroke="#9ca3af" stroke-width="2" />
+<text x="360" y="460" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >0</text>
+<line x1="500" y1="196" x2="500" y2="430" stroke="#e5e7eb" stroke-width="1" />
+<text x="500" y="460" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >2</text>
+<line x1="640" y1="196" x2="640" y2="430" stroke="#e5e7eb" stroke-width="1" />
+<text x="640" y="460" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >4</text>
+<line x1="780" y1="196" x2="780" y2="430" stroke="#e5e7eb" stroke-width="1" />
+<text x="780" y="460" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >6</text>
+<line x1="920" y1="196" x2="920" y2="430" stroke="#e5e7eb" stroke-width="1" />
+<text x="920" y="460" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >8</text>
+<line x1="1060" y1="196" x2="1060" y2="430" stroke="#e5e7eb" stroke-width="1" />
+<text x="1060" y="460" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >10</text>
+<text x="48" y="256" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >只换判官</text>
+<text x="48" y="286" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >判“答对没有”的模型换一个</text>
+<rect x="360" y="232" width="504" height="60" rx="8" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<text x="848" y="271" font-size="24" fill="#ffffff" text-anchor="end" font-weight="700" >最多 7.2 点</text>
+<text x="48" y="360" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >只换答题提示</text>
+<text x="48" y="390" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >读完记忆后问模型的提示换一版</text>
+<rect x="360" y="336" width="651" height="60" rx="8" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<text x="995" y="375" font-size="24" fill="#ffffff" text-anchor="end" font-weight="700" >最多 9.3 点</text>
+<rect x="48" y="496" width="1104" height="64" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="72" y="536" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >读法：比较两个方案的分数前，先确认判官和答题提示相同——否则差距里混着评测设置的影响。</text>
+<text x="48" y="604" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >数据：What Moves a LoCoMo Score?（arXiv 2611.19199）报告的最大变化量</text>
+<text x="1152" y="604" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 12 章</text>
+</svg>

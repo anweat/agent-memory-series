@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章实验室：模型内的压缩 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #191919;
+  --text2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --s1: #257de0;
+  --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12);
+  --muted-bar: #c2c2c2;
+  --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3;
+  --good-text: #006c10;
+  --good: #0aac23;
+  --bad: #dc3c3d;
+  --bad-text: #c4302f;
+  --div-neg: #ec4647;
+  --div-mid: #efefef;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --card: #191919;
+    --text: #efefef;
+    --text2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #338ced;
+    --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18);
+    --muted-bar: #4a4a4a;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323;
+    --good-text: #53c556;
+    --good: #0aac23;
+    --bad: #dc3c3d;
+    --bad-text: #eb6263;
+    --div-neg: #eb6263;
+    --div-mid: #383838;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good: #0aac23; --bad: #dc3c3d; --bad-text: #c4302f;
+  --div-neg: #ec4647; --div-mid: #efefef;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good: #0aac23; --bad: #dc3c3d; --bad-text: #eb6263;
+  --div-neg: #eb6263; --div-mid: #383838;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+.badge { display: inline-block; font-size: 0.76rem; font-weight: 600; color: var(--text2); border: 1px dashed var(--axis); border-radius: 999px; padding: 0 8px; vertical-align: 2px; margin-left: 6px; white-space: nowrap; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+
+/* controls */
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted, .ctl > .lbl .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; }
+.ctl .val { font-variant-numeric: tabular-nums; font-size: 0.92rem; min-width: 4.2em; text-align: right; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], select {
+  width: 7.2em; font: inherit; font-size: 0.92rem; padding: 4px 6px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+select { width: auto; max-width: 100%; }
+input[type="number"].narrow { width: 5.6em; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--axis);
+  border-radius: 999px; cursor: pointer; font-size: 0.88rem; user-select: none; position: relative;
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.seg label:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.btn.primary { border-color: var(--s1); color: var(--text); font-weight: 600; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.layout-opt { display: block; padding: 8px 10px; border: 1px solid var(--axis); border-radius: 8px; cursor: pointer; margin-bottom: 6px; font-size: 0.9rem; }
+.layout-opt:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); }
+.layout-opt:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.layout-opt input { margin: 0 6px 0 0; accent-color: var(--s1); vertical-align: -2px; }
+.layout-opt .order { display: block; color: var(--text2); font-size: 0.78rem; margin-left: 22px; line-height: 1.45; }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.tile .label { font-size: 0.82rem; color: var(--text2); }
+.tile .value { font-size: 1.35rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 0.8rem; color: var(--text2); overflow-wrap: anywhere; }
+
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 1.02rem; font-weight: 600; margin-bottom: 6px; }
+
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout strong { font-weight: 650; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.lesson { font-size: 1.05rem; font-weight: 650; }
+.ok { color: var(--good-text); font-weight: 650; }
+.lost { color: var(--bad-text); font-weight: 650; }
+
+/* charts */
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap svg { display: block; width: 100%; overflow: visible; }
+.chart-wrap canvas { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+.chart-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 6px; }
+.chart-title h3 { margin: 0; }
+svg text { font-family: inherit; }
+.g-grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.g-axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.t-tick { fill: var(--text2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.t-title { fill: var(--text2); font-size: 11.5px; }
+.t-label { fill: var(--text); font-size: 12px; font-weight: 600; }
+.t-label2 { fill: var(--text2); font-size: 12px; }
+.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.ln-s1 { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-s2 { fill: none; stroke: var(--s2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-ref { fill: none; stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ln-sel { fill: none; stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 3; }
+.f-s1 { fill: var(--s1); }
+.f-s2 { fill: var(--s2); }
+.f-wash { fill: var(--s1); fill-opacity: 0.10; }
+.f-zone { fill: var(--hover-wash); }
+.f-text2 { fill: var(--text2); }
+.f-good { fill: var(--good); stroke: var(--card); stroke-width: 2; }
+.f-bad { fill: var(--bad); stroke: var(--card); stroke-width: 2; }
+.dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
+.dot2 { fill: var(--s2); stroke: var(--card); stroke-width: 2; }
+.crosshair { stroke: var(--axis); stroke-width: 1; }
+.hit { fill: transparent; cursor: pointer; }
+
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5; background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); min-width: 140px; max-width: 250px;
+}
+.tooltip[hidden] { display: none; }
+.tooltip .tt-head { color: var(--text2); margin-bottom: 2px; }
+.tooltip .tt-row { display: flex; align-items: center; gap: 6px; }
+.tooltip .tt-row b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tooltip .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; flex: none; }
+.tooltip .tt-note { color: var(--text2); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; color: var(--text2); margin: 4px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.s1 { background: var(--s1); }
+.sw.s2 { background: var(--s2); }
+.sw.evc { background: var(--s2); opacity: 0.4; }
+.sw.fut { background: var(--card); border: 1px solid var(--axis); }
+.sw.line { height: 3px; border-radius: 2px; }
+.sw.ref { height: 0; border-top: 2px dashed var(--text2); border-radius: 0; }
+.sw.good, .sw.bad { width: 10px; height: 10px; border-radius: 50%; }
+.sw.good { background: var(--good); }
+.sw.bad { background: var(--bad); }
+.sw.tri { width: 0; height: 0; border-radius: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid var(--text2); }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+tr.hl td { background: var(--s1-wash); }
+
+/* bars */
+.cbars { display: flex; flex-direction: column; gap: 8px; }
+.cbar-group { font-size: 0.8rem; color: var(--text2); font-weight: 600; margin-top: 4px; }
+.cbar-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 2px 10px; align-items: center; font-size: 0.86rem; }
+@media (max-width: 520px) { .cbar-row { grid-template-columns: minmax(0, 1fr); } }
+.cbar-track { position: relative; height: 18px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cbar { height: 16px; border-radius: 0 4px 4px 0; background: var(--muted-bar); flex: none; min-width: 2px; }
+.cbar.cur { background: var(--s1); }
+.cbar-val { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); font-size: 0.84rem; }
+.cbar-val .tag { color: var(--text2); margin-left: 4px; }
+.cbar-name.cur { font-weight: 650; }
+.cbar-name { overflow-wrap: anywhere; }
+
+/* panel 3 */
+.kvbox { display: flex; flex-wrap: wrap; gap: 4px; min-height: 120px; align-content: flex-start; }
+.kvb {
+  appearance: none; font: inherit; font-size: 0.8rem; line-height: 1.2; color: var(--text);
+  border: 1px solid var(--axis); background: var(--s1-wash); border-radius: 6px; padding: 4px 6px 3px; cursor: pointer;
+  display: inline-flex; flex-direction: column; align-items: center; min-width: 40px;
+}
+.kvb .ix { font-size: 0.66rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+.kvb:hover { border-color: var(--s1); }
+.kvb.newest { border-color: var(--s1); border-width: 2px; padding: 3px 5px 2px; }
+.kvb.sel { background: var(--s1); color: #ffffff; border-color: var(--s1); }
+.kvb.sel .ix { color: rgba(255, 255, 255, 0.85); }
+.kvb.pop { animation: pop 0.35s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.92); } to { opacity: 1; transform: none; } }
+.stream { display: flex; flex-wrap: wrap; gap: 3px 4px; font-size: 0.88rem; margin: 2px 0 10px; }
+.stream span { padding: 0 2px; border-radius: 3px; color: var(--text2); }
+.stream span.done { color: var(--text); }
+.stream span.cur { background: var(--s1-wash); color: var(--text); font-weight: 650; }
+.stream span.trk { text-decoration: underline; text-decoration-color: var(--s2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.mat { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; max-width: 200px; }
+.mat div { aspect-ratio: 1 / 1; border-radius: 3px; background: var(--div-mid); }
+.mat-cap { font-size: 0.8rem; color: var(--text2); margin-top: 4px; line-height: 1.4; }
+.ramp { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text2); margin-top: 6px; }
+.ramp i { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--s1)); }
+.status-line { font-size: 0.9rem; min-height: 1.6em; }
+.pane-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; }
+.pane-h h3 { margin: 0; }
+
+ul.tight { margin: 4px 0 0; padding-left: 1.2em; }
+ul.tight li { margin: 3px 0; }
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .tile .value { font-size: 1.18rem; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kvb.pop { animation: none; }
+}
+@media (forced-colors: active) {
+  .cbar, .sw, .mat div, .kvb.sel { forced-color-adjust: none; }
+}
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 2 章 · 模型内的压缩</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 2 章实验室：模型内的压缩</h1>
+  <p>三个小实验，配合「第 2 章 模型内的压缩」使用：KV 缓存装不下时扔掉谁、怎样让每个 token 存得更少，以及“精确回看”的注意力和“固定大小”的状态模型在记忆方式上的根本区别。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-evict" aria-controls="panel-evict" aria-selected="true" data-hash="evict"><span class="num">1</span>KV 淘汰模拟</button>
+  <button class="tab" role="tab" id="tab-share" aria-controls="panel-share" aria-selected="false" tabindex="-1" data-hash="share"><span class="num">2</span>KV 共享与量化计算器</button>
+  <button class="tab" role="tab" id="tab-state" aria-controls="panel-state" aria-selected="false" tabindex="-1" data-hash="state"><span class="num">3</span>两种记忆形态</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-evict" role="tabpanel" aria-labelledby="tab-evict">
+  <div class="intro">
+    <h2>KV 淘汰模拟 <span class="badge">示意 · 合成数据，非真实模型</span></h2>
+    <p>KV 缓存只给 <span class="mono">B</span> 个位置，序列却有 <span class="mono">N</span> 个 token：每来一个新 token，就得决定扔掉哪个旧 token 的 K/V。扔掉的就<strong>永远回不来</strong>。下面用一个人造的注意力模式比较四种策略：注意力大头落在<strong>开头 4 个“汇聚点”</strong>、<strong>最近的 token</strong> 和少数几个<strong>“重磅 token”</strong>上；偶尔还会有一次 <strong>needle 查询</strong>，需要回头找某个很早的 token。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <fieldset>
+        <legend>序列长度 <span class="mono">N</span></legend>
+        <div class="seg" id="ev-N">
+          <label><input type="radio" name="ev-N" value="64">64</label>
+          <label><input type="radio" name="ev-N" value="128">128</label>
+          <label><input type="radio" name="ev-N" value="256">256</label>
+          <label><input type="radio" name="ev-N" value="512">512</label>
+        </div>
+      </fieldset>
+      <div class="ctl">
+        <label for="ev-B">KV 预算 <span class="mono">B</span> <span class="muted small">（缓存最多保留几个旧 token）</span></label>
+        <input type="range" id="ev-B" min="8" max="256" step="1">
+        <span class="val" id="ev-B-val"></span>
+      </div>
+      <fieldset>
+        <legend>淘汰策略</legend>
+        <label class="layout-opt"><input type="radio" name="ev-pol" value="full">① 全部保留
+          <span class="order">不淘汰，作为对照（显存随长度线性增长）</span></label>
+        <label class="layout-opt"><input type="radio" name="ev-pol" value="window">② 纯滑动窗口
+          <span class="order">只保留最近 B 个 token</span></label>
+        <label class="layout-opt"><input type="radio" name="ev-pol" value="sink">③ 汇聚点 + 滑窗
+          <span class="order">前 4 个 + 最近 B−4 个（参考 StreamingLLM）</span></label>
+        <label class="layout-opt"><input type="radio" name="ev-pol" value="h2o">④ 重磅 token + 最近
+          <span class="order">一半预算给最近的 token，另一半按累计注意力留“重磅”（参考 H2O）</span></label>
+      </fieldset>
+      <div class="btnrow">
+        <button type="button" class="btn" id="ev-regen">重新生成</button>
+        <span class="small muted">随机种子 <span class="mono" id="ev-seed"></span></span>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">所有策略都假设当前 token 本身总在缓存里；预算 B 只限制“旧 token”的数量。</p>
+    </div>
+
+    <div class="stack">
+      <div class="tiles" aria-live="polite">
+        <div class="tile"><div class="label">保留的注意力质量</div><div class="value" id="ev-t-mass"></div><div class="sub" id="ev-t-mass-sub"></div></div>
+        <div class="tile"><div class="label">needle 查询可回答</div><div class="value" id="ev-t-needle"></div><div class="sub" id="ev-t-needle-sub"></div></div>
+        <div class="tile"><div class="label">最差一步的质量</div><div class="value" id="ev-t-min"></div><div class="sub" id="ev-t-min-sub"></div></div>
+        <div class="tile"><div class="label">缓存占用</div><div class="value" id="ev-t-mem"></div><div class="sub" id="ev-t-mem-sub"></div></div>
+      </div>
+
+      <div class="callout" id="ev-lesson"></div>
+
+      <div class="card">
+        <div class="chart-title">
+          <h3>每一步缓存里留着哪些位置</h3>
+          <span class="small muted">纵轴：生成到第 t 步 · 横轴：token 位置 · 点击选中某一步</span>
+        </div>
+        <div class="legend">
+          <span><i class="sw s1"></i>仍在缓存</span>
+          <span><i class="sw evc"></i>已被淘汰</span>
+          <span><i class="sw fut"></i>尚未生成</span>
+          <span><i class="sw tri"></i>重磅 token</span>
+          <span><i class="sw good"></i>needle 可回答 ✓</span>
+          <span><i class="sw bad"></i>needle 已丢失 ✗</span>
+        </div>
+        <div class="chart-wrap" id="ev-heat">
+          <canvas id="ev-canvas" tabindex="0" role="img" aria-label="热力图：每一步保留在缓存中的 token 位置"></canvas>
+          <div class="tooltip" id="ev-heat-tt" hidden></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-title">
+          <h3>每一步保留的注意力质量</h3>
+          <span class="small muted">落在缓存内 token 上的注意力占比 · 点击选中某一步</span>
+        </div>
+        <div class="legend">
+          <span><i class="sw s1 line"></i>当前策略</span>
+          <span><i class="sw ref"></i>全部保留 = 100%</span>
+          <span><i class="sw good"></i><i class="sw bad"></i>needle 查询所在步</span>
+        </div>
+        <div class="chart-wrap" id="ev-line">
+          <svg id="ev-line-svg" role="img" aria-label="折线图：每一步保留的注意力质量"></svg>
+          <div class="tooltip" id="ev-line-tt" hidden></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-title">
+          <h3>第 <span id="ev-step-label"></span> 步：新 token 的注意力落在哪</h3>
+          <span class="small muted">纵轴为平方根刻度，小权重也看得见</span>
+        </div>
+        <div class="ctl" style="margin-bottom:4px">
+          <label for="ev-step">选择步数 t</label>
+          <input type="range" id="ev-step" min="1" max="255" step="1">
+          <span class="val" id="ev-step-val"></span>
+        </div>
+        <div class="btnrow small" style="margin-bottom:6px" id="ev-needle-jump"></div>
+        <div class="legend">
+          <span><i class="sw s1"></i>落在缓存内（保留）</span>
+          <span><i class="sw s2"></i>落在已淘汰 token 上（丢失）</span>
+        </div>
+        <div class="chart-wrap" id="ev-att">
+          <svg id="ev-att-svg" role="img" aria-label="柱状图：选中步的注意力分布"></svg>
+          <div class="tooltip" id="ev-att-tt" hidden></div>
+        </div>
+        <p class="small" id="ev-step-note" style="margin:6px 0 0"></p>
+      </div>
+
+      <div class="card">
+        <div class="chart-title"><h3>四种策略对比（同一预算、同一份数据）</h3><span class="small muted">柱长 = 保留的注意力质量</span></div>
+        <div class="cbars" id="ev-bars"></div>
+      </div>
+
+      <p class="small muted">简化假设（示意，非实测）：注意力分布是人造的，按“汇聚点约 40% + 最近 token 指数衰减约 33% + 重磅 token 约 15% + 其余均匀噪声约 10%”合成；needle 查询那一步把约 40% 的注意力压到目标 token 上，目标一半是重磅 token、一半是普通早期 token（交替指定）。“保留的注意力质量”= 缓存装满后（t &gt; B）每一步落在缓存内 token 上的注意力之和的平均。真实模型里被淘汰部分的注意力会被 softmax 重新分配到剩下的 token 上，这正是纯滑动窗口扔掉汇聚点后输出崩坏的原因；本页只统计“丢了多少”，不模拟困惑度。H2O 的累计分数按每步在剩余缓存上重新归一化的注意力累加。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-share" role="tabpanel" aria-labelledby="tab-share" hidden>
+  <div class="intro">
+    <h2>KV 共享与量化计算器</h2>
+    <p>不扔 token，也能让 KV 缓存变小：一是让多个查询头<strong>共享</strong>同一组 K/V（GQA、MQA），二是把每个数<strong>存得更粗</strong>（FP8、INT4，乃至 KIVI 一类的 2-bit 量化）。两者相乘，效果很可观。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ctl">
+        <label for="sh-L">层数 <span class="mono">L</span></label>
+        <input type="range" id="sh-L-r" min="1" max="128" step="1" aria-label="层数 L 滑块">
+        <input type="number" id="sh-L" min="1" max="1024" step="1">
+      </div>
+      <div class="ctl">
+        <label for="sh-Hq">查询头数 <span class="mono">H_q</span></label>
+        <input type="range" id="sh-Hq-r" min="1" max="128" step="1" aria-label="查询头数滑块">
+        <input type="number" id="sh-Hq" min="1" max="256" step="1">
+      </div>
+      <fieldset>
+        <legend>KV 头怎么配</legend>
+        <div class="seg" id="sh-mode">
+          <label><input type="radio" name="sh-mode" value="mha">MHA（H_kv = H_q）</label>
+          <label><input type="radio" name="sh-mode" value="gqa">GQA（g 组）</label>
+          <label><input type="radio" name="sh-mode" value="mqa">MQA（H_kv = 1）</label>
+        </div>
+        <div class="ctl" style="margin:8px 0 0" id="sh-g-row">
+          <label for="sh-g">GQA 组数 <span class="mono">g</span> <span class="muted small">（= KV 头数，须整除 H_q）</span></label>
+          <select id="sh-g"></select>
+        </div>
+        <p class="small muted" id="sh-g-note" style="margin:4px 0 0"></p>
+      </fieldset>
+      <div class="ctl">
+        <label for="sh-d">每头维度 <span class="mono">d</span></label>
+        <input type="range" id="sh-d-r" min="16" max="256" step="8" aria-label="每头维度滑块">
+        <input type="number" id="sh-d" min="1" max="1024" step="1">
+      </div>
+      <div class="ctl">
+        <label for="sh-n">上下文长度 <span class="mono">n</span> <span class="muted small">（对数滑块，1K = 1024）</span></label>
+        <input type="range" id="sh-n-r" min="0" max="100" step="1" aria-label="上下文长度滑块">
+        <input type="number" id="sh-n" min="1" max="10485760" step="1">
+        <div class="small muted" id="sh-n-human" style="grid-column:1/-1"></div>
+      </div>
+      <fieldset style="margin-bottom:0">
+        <legend>KV 精度 <span class="mono">b</span>（每个数占几个字节）</legend>
+        <div class="seg" id="sh-prec">
+          <label><input type="radio" name="sh-prec" value="2">FP16/BF16 · 2</label>
+          <label><input type="radio" name="sh-prec" value="1">FP8 · 1</label>
+          <label><input type="radio" name="sh-prec" value="0.5">INT4 · 0.5</label>
+          <label><input type="radio" name="sh-prec" value="0.25">2-bit（KIVI 类）· 0.25</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="stack">
+      <div class="card formula" aria-live="polite">
+        <div class="eq big">KV = 2 × L × H_kv × d × n × b</div>
+        <div class="eq" id="sh-eq-tok"></div>
+        <div class="eq" id="sh-eq-total"></div>
+        <p class="small muted" style="margin:8px 0 0">系数 2：K 和 V 各一份。按单条序列（batch = 1）计算。量化只算数据本身，没算缩放因子/零点等额外开销（通常每组几十个数共用一个，额外几个百分点）。</p>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="label">每个 token 的 KV</div><div class="value" id="sh-t-tok"></div><div class="sub" id="sh-t-tok-sub"></div></div>
+        <div class="tile"><div class="label" id="sh-t-total-label">KV 总量</div><div class="value" id="sh-t-total"></div><div class="sub" id="sh-t-total-sub"></div></div>
+        <div class="tile"><div class="label">相对 MHA + FP16</div><div class="value" id="sh-t-ratio"></div><div class="sub" id="sh-t-ratio-sub"></div></div>
+        <div class="tile"><div class="label">KV 头数 H_kv</div><div class="value" id="sh-t-hkv"></div><div class="sub" id="sh-t-hkv-sub"></div></div>
+      </div>
+      <div class="callout small" id="sh-insight"></div>
+      <div class="card">
+        <div class="chart-title"><h3>共享 × 量化：12 种组合的 KV 总量</h3><span class="small muted" id="sh-bars-sub"></span></div>
+        <div class="cbars" id="sh-bars"></div>
+      </div>
+      <div class="card">
+        <h3>另一条路：MLA（DeepSeek-V2）</h3>
+        <p class="small" style="margin:0 0 6px">MLA（多头潜在注意力）不是减少 KV 头，而是把每个 token 的 K/V <strong>压缩成一个低秩的潜向量</strong>存进缓存，用到时再投影回各个头。DeepSeek-V2 论文报告：相对 DeepSeek 67B，KV 缓存减少 <strong>93.3%</strong>。</p>
+        <p class="small muted" style="margin:0">MLA 的缓存结构和上面的公式不同（缓存的是潜向量加一小段位置编码用的键，而不是每头的 K/V），所以这里只作文字说明，不放进计算器。</p>
+      </div>
+      <p class="small muted">参考：MQA（Shazeer, 2019）；GQA（Ainslie et al., 2023）；KIVI（Liu et al., 2024，2-bit 非对称量化，Key 按通道、Value 按 token 分组，最近一小段保留全精度——这里忽略那一小段）；MLA（DeepSeek-AI, 2024, DeepSeek-V2）。GQA/MQA 一般需要在训练（或继续训练）时就采用，不能在推理时随意切换；量化越狠，精度风险越大。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 3 ======================= -->
+<section id="panel-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+  <div class="intro">
+    <h2>两种记忆形态 <span class="badge">示意 · 玩具向量，非真实模型</span></h2>
+    <p>注意力把每个 token 的 K/V <strong>原样存下来</strong>，想回看谁都能精确找到，代价是缓存随长度线性增长。线性注意力和状态空间模型（SSM）反过来：把所有历史<strong>不断揉进一个固定大小的状态</strong>里，内存恒定，但早先的内容会被衰减和后来的写入冲淡。</p>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="btnrow" style="margin-bottom:8px">
+      <button type="button" class="btn primary" id="st-next">读入下一个 token</button>
+      <button type="button" class="btn" id="st-prev">后退一步</button>
+      <button type="button" class="btn" id="st-play" aria-pressed="false">自动播放</button>
+      <button type="button" class="btn" id="st-reset">重置</button>
+      <span class="small muted" id="st-count"></span>
+    </div>
+    <div class="stream" id="st-stream" aria-label="输入序列"></div>
+    <div class="ctl" style="margin-bottom:0">
+      <label for="st-lam">衰减系数 <span class="mono">λ</span> <span class="muted small">（只影响右侧固定状态；λ = 1 表示不衰减）</span></label>
+      <input type="range" id="st-lam" min="0.7" max="1" step="0.01">
+      <span class="val" id="st-lam-val"></span>
+    </div>
+    <p class="small muted" id="st-motion-note" style="margin:4px 0 0"></p>
+  </div>
+
+  <div class="duo">
+    <div class="card">
+      <div class="pane-h"><h3>注意力：KV 缓存</h3><span class="small muted" id="st-kv-size"></span></div>
+      <p class="small muted" style="margin:0 0 8px">每读入一个 token 就多存一块。点击任意一块旧 token，即可精确回看它。</p>
+      <div class="kvbox" id="st-kv" role="group" aria-label="KV 缓存块"></div>
+      <div class="status-line" id="st-kv-status" aria-live="polite" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="pane-h"><h3>固定状态（线性注意力 / SSM）</h3><span class="small muted">永远 8 × 8 = 64 个数</span></div>
+      <p class="small muted" style="margin:0 0 8px">每个 token 写入 <span class="mono">k_t v_tᵀ</span>，旧状态先乘 λ 衰减。</p>
+      <div class="mats">
+        <div>
+          <div class="mat" id="st-matS" aria-hidden="true"></div>
+          <div class="mat-cap">整体状态 <span class="mono">S_t</span></div>
+        </div>
+        <div>
+          <div class="mat" id="st-matJ" aria-hidden="true"></div>
+          <div class="mat-cap" id="st-matJ-cap">被追踪 token 的残留贡献</div>
+        </div>
+      </div>
+      <div class="ramp"><span>负</span><i></i><span>正</span></div>
+      <div class="status-line" id="st-ss-status" aria-live="polite" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="chart-title">
+      <h3 id="st-chart-title">被追踪 token 的“可召回程度”</h3>
+      <span class="small muted">在左侧点一块旧 token 可换追踪对象</span>
+    </div>
+    <div class="legend">
+      <span><i class="sw ref"></i>KV 缓存：始终可精确回看（1.0）</span>
+      <span><i class="sw s1 line"></i>固定状态：残留权重 λ^Δ</span>
+      <span><i class="sw s2"></i>固定状态：实际读出相似度</span>
+    </div>
+    <div class="chart-wrap" id="st-chart">
+      <svg id="st-svg" role="img" aria-label="折线图：被追踪 token 在两种记忆中的可召回程度随步数变化"></svg>
+      <div class="tooltip" id="st-tt" hidden></div>
+    </div>
+    <p class="small muted" style="margin:6px 0 0">Δ = 写入该 token 之后又读入了多少个 token。“残留权重”只看衰减：它写进状态的那一份 k_j v_jᵀ 现在还剩 λ^Δ 倍。“实际读出相似度”：用该 token 的 k_j 去查询状态，读出 <span class="mono">o = S_tᵀ k_j</span>，再看 o 和原来的 v_j 的余弦相似度。即使 λ = 1（不衰减），8 维状态也装不下 24 个 token 互不干扰的内容，读出会被后来的写入“串扰”。</p>
+  </div>
+
+  <div class="card formula" style="margin-top:14px">
+    <h3>公式</h3>
+    <div class="eq big">线性注意力：S_t = S_{t−1} + φ(k_t) v_tᵀ，&nbsp; o_t = S_tᵀ φ(q_t)</div>
+    <div class="eq big">带衰减（本演示）：S_t = λ · S_{t−1} + k_t v_tᵀ</div>
+    <div class="eq big">SSM（如 Mamba）：h_t = Ā_t h_{t−1} + B̄_t x_t，&nbsp; y_t = C_t h_t</div>
+    <p class="small muted" style="margin:8px 0 0">三者形式相同：一个固定大小的状态，每步“旧状态 × 衰减 + 新写入”。λ 对应 Ā_t 的作用；在 Mamba 这类选择性模型里 Ā_t、B̄_t 随输入变化，模型可以学会“这一步多记一点 / 多忘一点”，比本页固定的 λ 灵活。本演示：8 维随机单位向量作 k、v，φ 取恒等映射，种子固定。</p>
+  </div>
+</section>
+
+<footer>本页为单文件离线页面，不加载任何外部资源，也不发起网络请求。Agent 记忆原理系列 · 第 2 章。</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 通用工具 ---------------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function $(id) { return document.getElementById(id); }
+  function S(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) { for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); } }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function T(parent, attrs, text) { var t = S('text', attrs, parent); t.textContent = text; return t; }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function fmtInt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function fmtNum(x) {
+    if (x >= 100) return x.toFixed(0);
+    if (x >= 10) return x.toFixed(1);
+    return x.toFixed(2);
+  }
+  function fmtBytes(x) {
+    var u = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
+    var i = 0;
+    while (x >= 1024 && i < u.length - 1) { x /= 1024; i++; }
+    if (i === 0) return (Number.isInteger(x) ? String(x) : x.toFixed(1)) + ' B';
+    var s = fmtNum(x);
+    if (s.indexOf('.') >= 0) s = s.replace(/\.?0+$/, '');
+    return s + ' ' + u[i];
+  }
+  function fmtTok(n) {
+    if (n >= 1048576 && n % 1048576 === 0) return (n / 1048576) + 'M';
+    if (n >= 1024 && n % 1024 === 0) return (n / 1024) + 'K';
+    if (n >= 1024) return (n / 1024).toFixed(1) + 'K';
+    return fmtInt(n);
+  }
+  function fmtPct(p) {
+    var v = p * 100;
+    if (v >= 99.95) return '100%';
+    return (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + '%';
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function showTip(tt, wrap, x, y, build) {
+    clear(tt);
+    build(tt);
+    tt.hidden = false;
+    var W = wrap.clientWidth;
+    var tw = tt.offsetWidth, th = tt.offsetHeight;
+    var left = x + 14;
+    if (left + tw > W) left = x - tw - 14;
+    if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
+    var top = y - th - 10;
+    if (top < 0) top = y + 14;
+    tt.style.left = left + 'px';
+    tt.style.top = top + 'px';
+  }
+  function hideTip(tt) { tt.hidden = true; }
+  function ttRow(parent, colorVar, value, label) {
+    var r = H('div', 'tt-row', null, parent);
+    if (colorVar) { var k = H('span', 'key', null, r); k.style.background = 'var(' + colorVar + ')'; }
+    H('b', null, value, r);
+    H('span', 'tt-note', label, r);
+    return r;
+  }
+  function sizeSvg(svgEl, W, Hh) {
+    clear(svgEl);
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+    svgEl.setAttribute('width', W);
+    svgEl.setAttribute('height', Hh);
+  }
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function hexRgb(h) {
+    h = h.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rgbStr(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+
+  // 带种子的伪随机数（mulberry32）
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(rng) {
+    var u = 1 - rng(), v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var current = 0;
+  function selectTab(i, focus) {
+    current = i;
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    if (location.hash !== '#' + tabs[i].dataset.hash) {
+      try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 等环境下忽略 */ }
+    }
+    if (i !== 2) stopPlay();
+    drawVisible();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var HASHES = { '#evict': 0, '#share': 1, '#state': 2 };
+  window.addEventListener('hashchange', function () {
+    var i = HASHES[location.hash];
+    if (i != null && i !== current) selectTab(i, false);
+  });
+
+  /* =========================================================
+     面板 1：KV 淘汰模拟（示意）
+     ========================================================= */
+  var SINKS = 4;
+  var POLICIES = ['full', 'window', 'sink', 'h2o'];
+  var POL_NAMES = { full: '① 全部保留', window: '② 纯滑动窗口', sink: '③ 汇聚点 + 滑窗', h2o: '④ 重磅 + 最近（H2O）' };
+  var ev = { N: 256, B: 64, policy: 'window', seed: 20251, step: 0 };
+  var scn = null, sims = {}, simCur = null;
+
+  // 生成合成注意力：att[t][j]，j = 0..t（含自身），每行和为 1
+  function genScenario(N, seed) {
+    var rng = mulberry32(seed);
+    var nHH = Math.max(3, Math.round(N / 40));
+    var isHH = new Uint8Array(N), hh = [], hhImp = new Float32Array(N);
+    var guard = 0;
+    while (hh.length < nHH && guard++ < 10000) {
+      var p = 6 + Math.floor(rng() * (N - 14));
+      if (!isHH[p]) { isHH[p] = 1; hh.push(p); hhImp[p] = 0.6 + 0.8 * rng(); }
+    }
+    hh.sort(function (a, b) { return a - b; });
+
+    var nNeedle = Math.max(3, Math.round(N / 48));
+    var needleAt = {}, needles = [];
+    var lo = Math.floor(N * 0.45), span = N - 1 - lo;
+    guard = 0;
+    while (needles.length < nNeedle && guard++ < 10000) {
+      var t = lo + Math.floor(rng() * (span + 1));
+      if (needleAt[t] != null) continue;
+      var maxTarget = Math.floor(t * 0.5);
+      var cands = hh.filter(function (h) { return h < maxTarget; });
+      var target;
+      // 一半 needle 的目标是重磅 token，另一半是从没被特别关注过的普通早期 token
+      if (cands.length && needles.length % 2 === 0) target = cands[Math.floor(rng() * cands.length)];
+      else {
+        var tries = 0;
+        do { target = Math.floor(t * (0.2 + 0.4 * rng())); } while ((isHH[target] || target < SINKS + 2) && tries++ < 50);
+      }
+      needleAt[t] = needles.length;
+      needles.push({ t: t, target: target, hh: !!isHH[target] });
+    }
+    needles.sort(function (a, b) { return a.t - b.t; });
+    needleAt = {};
+    needles.forEach(function (nd, i) { needleAt[nd.t] = i; });
+
+    var att = new Array(N);
+    var sinkShape = [0.55, 0.15, 0.15, 0.15];
+    var tau = 5;
+    for (var t2 = 0; t2 < N; t2++) {
+      var n = t2 + 1;
+      var w = new Float32Array(n);
+      var pS = 0.40 + 0.08 * (rng() - 0.5), pR = 0.33 + 0.06 * (rng() - 0.5), pH = 0.15, pB = 0.10;
+      // 汇聚点
+      var ns = Math.min(SINKS, n), zs = 0, j;
+      for (j = 0; j < ns; j++) zs += sinkShape[j];
+      for (j = 0; j < ns; j++) w[j] += pS * sinkShape[j] / zs;
+      // 最近 token（指数衰减）
+      var zr = 0;
+      for (j = Math.max(0, t2 - 60); j <= t2; j++) zr += Math.exp(-(t2 - j) / tau);
+      for (j = Math.max(0, t2 - 60); j <= t2; j++) w[j] += pR * Math.exp(-(t2 - j) / tau) / zr;
+      // 重磅 token
+      var zh = 0, hw = [];
+      for (var k = 0; k < hh.length && hh[k] < t2; k++) { var x = hhImp[hh[k]] * (0.7 + 0.6 * rng()); hw.push(x); zh += x; }
+      if (zh > 0) { for (k = 0; k < hw.length; k++) w[hh[k]] += pH * hw[k] / zh; } else { pH = 0; }
+      // 背景噪声
+      var zb = 0, bw = new Float32Array(n);
+      for (j = 0; j < n; j++) { bw[j] = 0.3 + rng(); zb += bw[j]; }
+      for (j = 0; j < n; j++) w[j] += pB * bw[j] / zb;
+      // needle 查询：把约 40% 的注意力压到目标上
+      var ni = needleAt[t2];
+      if (ni != null) {
+        var sum0 = 0;
+        for (j = 0; j < n; j++) { w[j] *= 0.6; sum0 += w[j]; }
+        w[needles[ni].target] += 0.4 * sum0 / 0.6;
+      }
+      var z = 0;
+      for (j = 0; j < n; j++) z += w[j];
+      for (j = 0; j < n; j++) w[j] /= z;
+      att[t2] = w;
+    }
+    return { N: N, seed: seed, att: att, hh: hh, isHH: isHH, needles: needles, needleAt: needleAt };
+  }
+
+  // 运行一种策略。缓存 = 旧 token 下标数组（升序）；第 t 步查询 = token t，注意力看 缓存 ∪ {t}
+  function simulate(sc, policy, B) {
+    var N = sc.N, att = sc.att;
+    var kept = new Uint8Array(N * N);
+    var mass = new Float32Array(N);
+    var needleOk = sc.needles.map(function () { return false; });
+    var cache = [];
+    var score = new Float64Array(N);
+    var R = Math.floor(B / 2);
+    var sumM = 0, cntM = 0, minM = 1, minT = -1;
+    for (var t = 0; t < N; t++) {
+      var a = att[t], m = a[t], i;
+      for (i = 0; i < cache.length; i++) { m += a[cache[i]]; kept[t * N + cache[i]] = 1; }
+      kept[t * N + t] = 1;
+      mass[t] = m;
+      if (t > B) { sumM += m; cntM++; if (m < minM) { minM = m; minT = t; } }
+      var ni = sc.needleAt[t];
+      if (ni != null) needleOk[ni] = cache.indexOf(sc.needles[ni].target) >= 0;
+      if (policy === 'h2o') {
+        for (i = 0; i < cache.length; i++) score[cache[i]] += a[cache[i]] / m;
+        score[t] += a[t] / m;
+      }
+      // 当前 token 进入缓存，超预算就淘汰
+      cache.push(t);
+      if (policy !== 'full' && cache.length > B) {
+        if (policy === 'window') cache.shift();
+        else if (policy === 'sink') {
+          var idx = 0;
+          while (idx < cache.length && cache[idx] < SINKS) idx++;
+          cache.splice(idx, 1);
+        } else if (policy === 'h2o') {
+          var lim = cache.length - R, best = 0, bs = Infinity;
+          for (i = 0; i < lim; i++) { if (score[cache[i]] < bs) { bs = score[cache[i]]; best = i; } }
+          cache.splice(best, 1);
+        }
+      }
+    }
+    var okCount = needleOk.filter(Boolean).length;
+    return {
+      policy: policy, kept: kept, mass: mass, needleOk: needleOk, okCount: okCount,
+      avgMass: cntM ? sumM / cntM : 1, evictSteps: cntM, minMass: cntM ? minM : 1, minT: minT
+    };
+  }
+
+  function evRegenerate(newSeed) {
+    if (newSeed) ev.seed = Math.floor(Math.random() * 90000) + 10000;
+    scn = genScenario(ev.N, ev.seed);
+    evRun();
+  }
+  function evRun() {
+    POLICIES.forEach(function (p) { sims[p] = simulate(scn, p, ev.B); });
+    simCur = sims[ev.policy];
+    updateEvict();
+  }
+
+  // 控件
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="ev-N"]'), function (r) {
+    r.checked = parseInt(r.value, 10) === ev.N;
+    r.addEventListener('change', function () {
+      if (!r.checked) return;
+      var oldN = ev.N;
+      ev.N = parseInt(r.value, 10);
+      ev.B = clamp(Math.round(ev.B * ev.N / oldN), 8, ev.N);
+      ev.step = 0;
+      syncEvCtl();
+      evRegenerate(false);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="ev-pol"]'), function (r) {
+    r.checked = r.value === ev.policy;
+    r.addEventListener('change', function () { if (r.checked) { ev.policy = r.value; simCur = sims[ev.policy]; updateEvict(); } });
+  });
+  $('ev-B').addEventListener('input', function () { ev.B = parseInt($('ev-B').value, 10); $('ev-B-val').textContent = ev.B; evRun(); });
+  $('ev-regen').addEventListener('click', function () { ev.step = 0; evRegenerate(true); });
+  $('ev-step').addEventListener('input', function () { setEvStep(parseInt($('ev-step').value, 10)); });
+  function syncEvCtl() {
+    $('ev-B').max = ev.N; $('ev-B').value = ev.B; $('ev-B-val').textContent = ev.B;
+    $('ev-step').max = ev.N - 1;
+  }
+  function setEvStep(t) {
+    ev.step = clamp(t, 1, ev.N - 1);
+    $('ev-step').value = ev.step;
+    drawEvictCharts();
+  }
+  function defaultStep() {
+    // 默认选中：第一个“已丢失”的 needle 步；没有就选最后一个 needle 步
+    var s = simCur;
+    for (var i = 0; i < scn.needles.length; i++) if (!s.needleOk[i]) return scn.needles[i].t;
+    return scn.needles.length ? scn.needles[scn.needles.length - 1].t : ev.N - 1;
+  }
+
+  var LESSON = {
+    full: ['对照组：什么都不扔，注意力质量 100%，needle 全能找到。', '代价是缓存随长度线性增长——这正是第 1 章算过的那笔显存账。'],
+    window: ['纯滑动窗口一旦把开头的汇聚点挤出去，大块注意力就“无处安放”。', '示意：真实模型此时困惑度会飙升（StreamingLLM 观察到的现象）。早期的 needle 也全部找不回来。'],
+    sink: ['把开头 4 个汇聚点钉住，注意力质量基本救回来了。', '但窗口外的旧 token 照样被扔掉：窗口之外的 needle 依然答不上。'],
+    h2o: ['按累计注意力保留“重磅 token”，被反复关注的旧 token 能留下来。', '但没被关注过的 token 一旦被淘汰，就再也回不来——后来才被问到的普通 token 依然丢失。']
+  };
+
+  function updateEvict() {
+    var s = simCur, sc = scn, B = ev.B, N = ev.N;
+    $('ev-seed').textContent = ev.seed;
+    var noEvict = s.evictSteps === 0;
+    $('ev-t-mass').textContent = fmtPct(s.avgMass);
+    $('ev-t-mass-sub').textContent = noEvict ? '预算 ≥ 序列长度，没有发生淘汰' : '缓存装满后 ' + s.evictSteps + ' 步的平均';
+    $('ev-t-needle').textContent = s.okCount + ' / ' + sc.needles.length;
+    $('ev-t-needle-sub').textContent = s.okCount === sc.needles.length ? '全部能找回' : (sc.needles.length - s.okCount) + ' 次目标已被淘汰';
+    $('ev-t-min').textContent = fmtPct(s.minMass);
+    $('ev-t-min-sub').textContent = noEvict ? '—' : '第 ' + s.minT + ' 步';
+    var memTok = ev.policy === 'full' ? N : Math.min(B + 1, N);
+    $('ev-t-mem').textContent = memTok + ' / ' + N;
+    $('ev-t-mem-sub').textContent = ev.policy === 'full' ? '个 token 的 K/V（不设上限）' : '个 token 的 K/V（' + fmtPct(memTok / N) + '）';
+
+    var les = $('ev-lesson');
+    clear(les);
+    les.className = 'callout' + (ev.policy === 'window' && !noEvict ? ' warn' : '');
+    H('div', 'lesson', LESSON[ev.policy][0], les);
+    H('div', 'small', LESSON[ev.policy][1], les);
+    if (noEvict && ev.policy !== 'full') H('div', 'small muted', '提示：当前预算 B 已经装得下整个序列，把 B 调小才能看到差别。', les);
+
+    // needle 跳转按钮
+    var nj = $('ev-needle-jump');
+    clear(nj);
+    H('span', 'muted', 'needle 步：', nj);
+    sc.needles.forEach(function (nd, i) {
+      var b = H('button', 'btn', null, nj);
+      b.type = 'button';
+      b.style.padding = '2px 8px';
+      var ok = s.needleOk[i];
+      H('span', ok ? 'ok' : 'lost', ok ? '✓ ' : '✗ ', b);
+      H('span', null, 't=' + nd.t, b);
+      b.setAttribute('aria-label', '跳到第 ' + nd.t + ' 步（needle 目标 ' + nd.target + '，' + (ok ? '可回答' : '已丢失') + '）');
+      b.addEventListener('click', function () { setEvStep(nd.t); });
+    });
+
+    // 策略对比
+    var bars = $('ev-bars');
+    clear(bars);
+    POLICIES.forEach(function (p) {
+      var r = sims[p], cur = p === ev.policy;
+      var row = H('div', 'cbar-row', null, bars);
+      H('div', 'cbar-name' + (cur ? ' cur' : ''), POL_NAMES[p] + (cur ? ' · 当前' : ''), row);
+      var tr = H('div', 'cbar-track', null, row);
+      var bar = H('div', 'cbar' + (cur ? ' cur' : ''), null, tr);
+      bar.style.width = 'calc((100% - 9.5em) * ' + r.avgMass.toFixed(4) + ')';
+      var v = H('span', 'cbar-val', fmtPct(r.avgMass), tr);
+      H('span', 'tag', 'needle ' + r.okCount + '/' + sc.needles.length, v);
+    });
+
+    syncEvCtl();
+    if (!ev.step) ev.step = defaultStep();
+    $('ev-step').value = ev.step;
+    drawEvictCharts();
+  }
+
+  function drawEvictCharts() {
+    if (current !== 0) return;
+    drawHeat();
+    drawMassLine();
+    drawStepAtt();
+  }
+
+  // 热力图（canvas）
+  var heatGeom = null;
+  function drawHeat() {
+    var wrap = $('ev-heat'), cv = $('ev-canvas');
+    var W = wrap.clientWidth;
+    if (!W || !simCur) return;
+    var N = ev.N, s = simCur, sc = scn;
+    var Hh = W < 480 ? Math.round(W * 0.95) : Math.round(Math.min(420, W * 0.55));
+    var m = { l: 40, r: 10, t: 16, b: 30 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+    cv.style.height = Hh + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    var cCard = hexRgb(cssVar('--card')), cS1 = hexRgb(cssVar('--s1')), cS2 = hexRgb(cssVar('--s2'));
+    var cEvc = mix(cCard, cS2, 0.40);
+    var PW = Math.max(1, Math.round(pw * dpr)), PH = Math.max(1, Math.round(ph * dpr));
+    var img = ctx.createImageData(PW, PH), d = img.data;
+    var x, y, j;
+    var colJ0 = new Int32Array(PW), colJ1 = new Int32Array(PW);
+    for (x = 0; x < PW; x++) {
+      colJ0[x] = Math.floor(x * N / PW);
+      colJ1[x] = Math.max(colJ0[x], Math.floor((x + 1) * N / PW) - 1);
+    }
+    for (y = 0; y < PH; y++) {
+      var t = Math.min(N - 1, Math.floor(y * N / PH)), base = t * N;
+      for (x = 0; x < PW; x++) {
+        var j0 = colJ0[x], c;
+        if (j0 > t) c = cCard;
+        else {
+          var k = 0, j1 = Math.min(colJ1[x], t);
+          for (j = j0; j <= j1; j++) if (s.kept[base + j]) { k = 1; break; }
+          c = k ? cS1 : cEvc;
+        }
+        var o = (y * PW + x) * 4;
+        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, Math.round(m.l * dpr), Math.round(m.t * dpr));
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var fam = getComputedStyle(document.body).fontFamily;
+    var cText2 = cssVar('--text2'), cAxis = cssVar('--axis'), cText = cssVar('--text');
+    function xs(jj) { return m.l + (jj + 0.5) * pw / N; }
+    function ys(tt) { return m.t + (tt + 0.5) * ph / N; }
+    // 坐标轴文字
+    ctx.fillStyle = cText2;
+    ctx.font = '11px ' + fam;
+    ctx.textBaseline = 'alphabetic';
+    var ticks = [0, Math.round(N / 4), Math.round(N / 2), Math.round(3 * N / 4), N - 1];
+    ctx.textAlign = 'center';
+    ticks.forEach(function (v, i) {
+      ctx.textAlign = i === 0 ? 'left' : (i === ticks.length - 1 ? 'right' : 'center');
+      ctx.fillText(String(v), i === 0 ? m.l : (i === ticks.length - 1 ? m.l + pw : xs(v)), m.t + ph + 13);
+    });
+    ctx.textAlign = 'center';
+    ctx.fillText('token 位置 j', m.l + pw / 2, m.t + ph + 27);
+    ctx.textAlign = 'right';
+    ticks.forEach(function (v) { ctx.fillText(String(v), m.l - 5, ys(v) + 4); });
+    ctx.save();
+    ctx.translate(11, m.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('生成步 t', 0, 0);
+    ctx.restore();
+    ctx.strokeStyle = cAxis; ctx.lineWidth = 1;
+    ctx.strokeRect(m.l - 0.5, m.t - 0.5, pw + 1, ph + 1);
+    // 重磅 token 标记（顶部三角）
+    ctx.fillStyle = cText2;
+    sc.hh.forEach(function (p) {
+      var cx = xs(p);
+      ctx.beginPath(); ctx.moveTo(cx - 4, m.t - 9); ctx.lineTo(cx + 4, m.t - 9); ctx.lineTo(cx, m.t - 2); ctx.closePath(); ctx.fill();
+    });
+    // 选中步
+    var sy = ys(ev.step);
+    ctx.strokeStyle = cText; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(m.l, sy); ctx.lineTo(m.l + pw, sy); ctx.stroke();
+    ctx.setLineDash([]);
+    // needle 标记
+    var cGood = cssVar('--good'), cBad = cssVar('--bad'), cCardS = cssVar('--card');
+    sc.needles.forEach(function (nd, i) {
+      var cx = xs(nd.target), cy = ys(nd.t), ok = s.needleOk[i];
+      ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = ok ? cGood : cBad; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = cCardS; ctx.stroke();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = '#ffffff'; ctx.beginPath();
+      if (ok) { ctx.moveTo(cx - 2.4, cy); ctx.lineTo(cx - 0.6, cy + 1.9); ctx.lineTo(cx + 2.6, cy - 2); }
+      else { ctx.moveTo(cx - 2, cy - 2); ctx.lineTo(cx + 2, cy + 2); ctx.moveTo(cx + 2, cy - 2); ctx.lineTo(cx - 2, cy + 2); }
+      ctx.stroke();
+    });
+    // 汇聚点标注
+    ctx.fillStyle = cText2; ctx.textAlign = 'left'; ctx.font = '11px ' + fam;
+    heatGeom = { m: m, pw: pw, ph: ph, W: W, H: Hh };
+  }
+  (function () {
+    var cv = $('ev-canvas'), tt = $('ev-heat-tt'), wrap = $('ev-heat');
+    function cell(evt) {
+      if (!heatGeom) return null;
+      var rect = cv.getBoundingClientRect(), g = heatGeom;
+      var px = evt.clientX - rect.left, py = evt.clientY - rect.top;
+      var j = Math.floor((px - g.m.l) / g.pw * ev.N), t = Math.floor((py - g.m.t) / g.ph * ev.N);
+      if (j < 0 || j >= ev.N || t < 0 || t >= ev.N) return null;
+      return { j: j, t: t, px: px, py: py };
+    }
+    cv.addEventListener('pointermove', function (evt) {
+      var c = cell(evt);
+      if (!c) { hideTip(tt); return; }
+      showTip(tt, wrap, c.px, c.py, function (box) {
+        H('div', 'tt-head', '第 ' + c.t + ' 步 · 位置 ' + c.j, box);
+        var st = c.j > c.t ? '尚未生成' : (simCur.kept[c.t * ev.N + c.j] ? '仍在缓存' : '已被淘汰');
+        var tags = [];
+        if (c.j < SINKS) tags.push('汇聚点');
+        if (scn.isHH[c.j]) tags.push('重磅 token');
+        ttRow(box, null, st, tags.join('、'));
+        if (c.j <= c.t) ttRow(box, null, (scn.att[c.t][c.j] * 100).toFixed(2) + '%', '该步分给它的注意力');
+      });
+    });
+    cv.addEventListener('pointerleave', function () { hideTip(tt); });
+    cv.addEventListener('click', function (evt) { var c = cell(evt); if (c) setEvStep(c.t); });
+    cv.addEventListener('keydown', function (e) {
+      var dlt = { ArrowUp: -1, ArrowDown: 1, PageUp: -16, PageDown: 16 }[e.key];
+      if (dlt) { e.preventDefault(); setEvStep(ev.step + dlt); }
+    });
+  })();
+
+  // 每步注意力质量折线
+  function drawMassLine() {
+    var wrap = $('ev-line'), svgEl = $('ev-line-svg'), tt = $('ev-line-tt');
+    var W = wrap.clientWidth;
+    if (!W || !simCur) return;
+    var N = ev.N, s = simCur, sc = scn;
+    var Hh = W < 480 ? 232 : 262;
+    var m = { l: 42, r: 12, t: 26, b: 52 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    sizeSvg(svgEl, W, Hh);
+    function xs(t) { return m.l + t / (N - 1) * pw; }
+    function ys(v) { return m.t + ph - v * ph; }
+    var grid = S('g', { 'class': 'g-grid' }, svgEl);
+    [0, 0.25, 0.5, 0.75].forEach(function (v) {
+      S('line', { x1: m.l, x2: m.l + pw, y1: ys(v), y2: ys(v) }, grid);
+      T(svgEl, { x: m.l - 6, y: ys(v) + 4, 'text-anchor': 'end', 'class': 't-tick' }, Math.round(v * 100) + '%');
+    });
+    T(svgEl, { x: m.l - 6, y: ys(1) + 4, 'text-anchor': 'end', 'class': 't-tick' }, '100%');
+    S('line', { x1: m.l, x2: m.l + pw, y1: ys(0), y2: ys(0), 'class': 'g-axis' }, svgEl);
+    // 预算线：缓存装满的位置
+    if (ev.B < N - 1) {
+      S('line', { x1: xs(ev.B), x2: xs(ev.B), y1: m.t, y2: m.t + ph, 'class': 'crosshair' }, svgEl);
+      T(svgEl, { x: xs(ev.B) + 4, y: m.t + ph - 6, 'class': 't-tick halo' }, '缓存装满（t = B）');
+    }
+    [0, Math.round(N / 4), Math.round(N / 2), Math.round(3 * N / 4), N - 1].forEach(function (v, i, arr) {
+      T(svgEl, { x: xs(v), y: m.t + ph + 15, 'text-anchor': i === 0 ? 'start' : (i === arr.length - 1 ? 'end' : 'middle'), 'class': 't-tick' }, String(v));
+    });
+    T(svgEl, { x: m.l + pw / 2, y: Hh - 4, 'text-anchor': 'middle', 'class': 't-title' }, '生成步 t');
+    // 100% 参考线
+    S('line', { x1: m.l, x2: m.l + pw, y1: ys(1), y2: ys(1), 'class': 'ln-ref' }, svgEl);
+    // 折线
+    var dstr = '';
+    for (var t = 0; t < N; t++) dstr += (t ? 'L' : 'M') + xs(t).toFixed(1) + ',' + ys(s.mass[t]).toFixed(1);
+    S('path', { d: dstr, 'class': 'ln-s1' }, svgEl);
+    // 选中步
+    S('line', { x1: xs(ev.step), x2: xs(ev.step), y1: m.t, y2: m.t + ph, 'class': 'ln-sel' }, svgEl);
+    // needle 标记（x 轴下方）
+    sc.needles.forEach(function (nd, i) {
+      S('circle', { cx: xs(nd.t), cy: m.t + ph + 27, r: 4.5, 'class': s.needleOk[i] ? 'f-good' : 'f-bad' }, svgEl);
+    });
+    // 纯滑窗：标出汇聚点被挤出后的骤降
+    if (ev.policy === 'window' && ev.B < N - 1) {
+      var tDrop = Math.min(N - 1, ev.B + SINKS), vDrop = s.mass[tDrop];
+      var ax = xs(tDrop), ay = ys(vDrop);
+      S('circle', { cx: ax, cy: ay, r: 4.5, 'class': 'dot' }, svgEl);
+      var right = ax > m.l + pw * 0.55;
+      var ly = Math.max(m.t + 30, ay - 24);
+      var lab = T(svgEl, { x: right ? ax - 8 : ax + 8, y: ly, 'text-anchor': right ? 'end' : 'start', 'class': 't-label halo' }, '汇聚点被挤出 → 质量骤降');
+      T(svgEl, { x: right ? ax - 8 : ax + 8, y: ly + 15, 'text-anchor': right ? 'end' : 'start', 'class': 't-label2 halo' }, '示意：真实模型此时困惑度会飙升');
+      lab.setAttribute('font-weight', '650');
+    }
+    T(svgEl, { x: m.l - 36, y: m.t - 12, 'class': 't-title' }, '保留的注意力质量');
+    // 悬停
+    var hover = S('g', { visibility: 'hidden' }, svgEl);
+    var vline = S('line', { y1: m.t, y2: m.t + ph, 'class': 'crosshair' }, hover);
+    var hdot = S('circle', { r: 4.5, 'class': 'dot' }, hover);
+    var hit = S('rect', { x: m.l, y: m.t, width: pw, height: ph + 34, 'class': 'hit' }, svgEl);
+    function tAt(evt) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (evt.clientX - rect.left) * (W / rect.width);
+      return clamp(Math.round((px - m.l) / pw * (N - 1)), 1, N - 1);
+    }
+    hit.addEventListener('pointermove', function (evt) {
+      var t2 = tAt(evt), x = xs(t2), y = ys(s.mass[t2]);
+      vline.setAttribute('x1', x); vline.setAttribute('x2', x);
+      hdot.setAttribute('cx', x); hdot.setAttribute('cy', y);
+      hover.setAttribute('visibility', 'visible');
+      var rect = svgEl.getBoundingClientRect(), sc2 = rect.width / W;
+      showTip(tt, wrap, x * sc2, y * sc2, function (box) {
+        H('div', 'tt-head', '第 ' + t2 + ' 步', box);
+        ttRow(box, '--s1', fmtPct(s.mass[t2]), '保留的注意力');
+        var ni = sc.needleAt[t2];
+        if (ni != null) ttRow(box, null, s.needleOk[ni] ? '✓ 可回答' : '✗ 已丢失', 'needle → 位置 ' + sc.needles[ni].target);
+      });
+    });
+    hit.addEventListener('pointerleave', function () { hover.setAttribute('visibility', 'hidden'); hideTip(tt); });
+    hit.addEventListener('click', function (evt) { setEvStep(tAt(evt)); });
+  }
+
+  // 选中步的注意力分布
+  function drawStepAtt() {
+    var wrap = $('ev-att'), svgEl = $('ev-att-svg'), tt = $('ev-att-tt');
+    var W = wrap.clientWidth;
+    if (!W || !simCur) return;
+    var N = ev.N, s = simCur, sc = scn, t = ev.step;
+    $('ev-step-label').textContent = t;
+    $('ev-step-val').textContent = 't = ' + t;
+    var a = sc.att[t];
+    var Hh = W < 480 ? 200 : 230;
+    var m = { l: 42, r: 12, t: 28, b: 34 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    sizeSvg(svgEl, W, Hh);
+    var maxA = 0, j;
+    for (j = 0; j <= t; j++) if (a[j] > maxA) maxA = a[j];
+    var top = Math.max(0.05, Math.ceil(maxA * 20) / 20);
+    function ys(v) { return m.t + ph - Math.sqrt(v / top) * ph; }
+    var bw = pw / (t + 1);
+    function xs(jj) { return m.l + jj * bw; }
+    var grid = S('g', { 'class': 'g-grid' }, svgEl);
+    [0.01, 0.05, 0.1, 0.2, 0.4].forEach(function (v) {
+      if (v > top) return;
+      S('line', { x1: m.l, x2: m.l + pw, y1: ys(v), y2: ys(v) }, grid);
+      T(svgEl, { x: m.l - 6, y: ys(v) + 4, 'text-anchor': 'end', 'class': 't-tick' }, Math.round(v * 100) + '%');
+    });
+    T(svgEl, { x: m.l - 36, y: m.t - 12, 'class': 't-title' }, '分给每个位置的注意力');
+    var gK = S('g', { 'class': 'f-s1' }, svgEl), gL = S('g', { 'class': 'f-s2' }, svgEl);
+    var lostS = 0, lostO = 0, kept = 0;
+    var gap = bw > 4 ? 1 : 0;
+    for (j = 0; j <= t; j++) {
+      var k = s.kept[t * N + j];
+      var y = ys(a[j]);
+      S('rect', { x: xs(j) + gap / 2, y: y, width: Math.max(0.6, bw - gap), height: m.t + ph - y }, k ? gK : gL);
+      if (k) kept += a[j]; else if (j < SINKS) lostS += a[j]; else lostO += a[j];
+    }
+    S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, 'class': 'g-axis' }, svgEl);
+    T(svgEl, { x: m.l, y: m.t + ph + 14, 'class': 't-tick' }, '0');
+    T(svgEl, { x: m.l + pw, y: m.t + ph + 14, 'text-anchor': 'end', 'class': 't-tick' }, String(t) + '（当前）');
+    T(svgEl, { x: m.l + pw / 2, y: Hh - 4, 'text-anchor': 'middle', 'class': 't-title' }, 'token 位置 j');
+    // 标注汇聚点
+    T(svgEl, { x: xs(0), y: ys(a[0]) - 6, 'class': 't-label2 halo' }, '汇聚点');
+    // needle 目标
+    var ni = sc.needleAt[t];
+    if (ni != null) {
+      var nd = sc.needles[ni], cx = xs(nd.target) + bw / 2, cy = ys(a[nd.target]);
+      var ok = s.needleOk[ni];
+      S('circle', { cx: cx, cy: cy - 8, r: 4.5, 'class': ok ? 'f-good' : 'f-bad' }, svgEl);
+      var right = cx > m.l + pw * 0.6;
+      T(svgEl, { x: right ? cx - 9 : cx + 9, y: cy - 4, 'text-anchor': right ? 'end' : 'start', 'class': 't-label halo' }, 'needle 目标 ' + nd.target + (ok ? ' ✓ 仍在' : ' ✗ 已丢'));
+    }
+    // 悬停
+    var hit = S('rect', { x: m.l, y: m.t, width: pw, height: ph, 'class': 'hit' }, svgEl);
+    hit.addEventListener('pointermove', function (evt) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (evt.clientX - rect.left) * (W / rect.width);
+      var jj = clamp(Math.floor((px - m.l) / bw), 0, t);
+      var sc2 = rect.width / W;
+      showTip(tt, wrap, (xs(jj) + bw / 2) * sc2, ys(a[jj]) * sc2, function (box) {
+        var tags = [];
+        if (jj < SINKS) tags.push('汇聚点');
+        if (sc.isHH[jj]) tags.push('重磅');
+        if (jj === t) tags.push('当前 token');
+        H('div', 'tt-head', '位置 ' + jj + (tags.length ? '（' + tags.join('、') + '）' : ''), box);
+        var kk = s.kept[t * N + jj];
+        ttRow(box, kk ? '--s1' : '--s2', (a[jj] * 100).toFixed(2) + '%', kk ? '保留' : '已淘汰，丢失');
+      });
+    });
+    hit.addEventListener('pointerleave', function () { hideTip(tt); });
+
+    var note = $('ev-step-note');
+    clear(note);
+    H('span', null, '本步保留 ', note);
+    H('strong', null, fmtPct(kept), note);
+    H('span', null, '，丢失 ', note);
+    H('strong', null, fmtPct(1 - kept), note);
+    if (lostS > 0.0005) H('span', null, '（其中汇聚点 ' + fmtPct(lostS) + '，其他旧 token ' + fmtPct(lostO) + '）', note);
+    H('span', null, '。', note);
+    if (ni != null) {
+      H('span', null, ' 这一步是 needle 查询，要找位置 ' + sc.needles[ni].target + (sc.needles[ni].hh ? '（重磅 token）' : '（普通早期 token）') + '：', note);
+      H('span', s.needleOk[ni] ? 'ok' : 'lost', s.needleOk[ni] ? '✓ 还在缓存里，能答。' : '✗ 早已被淘汰，答不上。', note);
+    }
+  }
+
+  /* =========================================================
+     面板 2：KV 共享与量化计算器
+     ========================================================= */
+  var sh = { L: 32, Hq: 32, mode: 'gqa', g: 8, d: 128, n: 131072, b: 2 };
+  var PRECS = [{ b: 2, name: 'FP16' }, { b: 1, name: 'FP8' }, { b: 0.5, name: 'INT4' }, { b: 0.25, name: '2-bit' }];
+  function nFromK(k) { return Math.round(1024 * Math.pow(2, k / 10)); }
+  function kFromN(n) { return clamp(Math.round(10 * Math.log2(n / 1024)), 0, 100); }
+  function divisors(h) { var r = []; for (var i = 2; i < h; i++) if (h % i === 0) r.push(i); return r; }
+  function hkvOf(s, mode) {
+    mode = mode || s.mode;
+    if (mode === 'mha') return s.Hq;
+    if (mode === 'mqa') return 1;
+    return s.g;
+  }
+  function kvBytes(L, Hkv, d, n, b) { var perTok = 2 * L * Hkv * d * b; return { perTok: perTok, total: perTok * n }; }
+
+  function pair(id, key, opts) {
+    var range = $(id + '-r'), num = $(id);
+    var toS = opts.toS || function (v) { return v; }, fromS = opts.fromS || function (v) { return v; };
+    range.addEventListener('input', function () { sh[key] = fromS(parseFloat(range.value)); num.value = sh[key]; onShChange(key); });
+    num.addEventListener('input', function () {
+      var v = parseFloat(num.value);
+      if (!isFinite(v)) return;
+      sh[key] = Math.round(clamp(v, opts.min, opts.max));
+      range.value = toS(sh[key]);
+      onShChange(key);
+    });
+    num.addEventListener('change', function () { num.value = sh[key]; });
+    return function () { num.value = sh[key]; range.value = toS(sh[key]); };
+  }
+  var syncs = [
+    pair('sh-L', 'L', { min: 1, max: 1024 }),
+    pair('sh-Hq', 'Hq', { min: 1, max: 256 }),
+    pair('sh-d', 'd', { min: 1, max: 1024 }),
+    pair('sh-n', 'n', { min: 1, max: 10485760, toS: kFromN, fromS: nFromK })
+  ];
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="sh-mode"]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) { sh.mode = r.value; onShChange('mode'); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="sh-prec"]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) { sh.b = parseFloat(r.value); updateShare(); } });
+  });
+  $('sh-g').addEventListener('change', function () { sh.g = parseInt($('sh-g').value, 10); updateShare(); });
+
+  function rebuildG() {
+    var ds = divisors(sh.Hq), sel = $('sh-g');
+    clear(sel);
+    var gqaInput = document.querySelector('input[name="sh-mode"][value="gqa"]');
+    if (!ds.length) {
+      gqaInput.disabled = true;
+      if (sh.mode === 'gqa') { sh.mode = 'mha'; }
+      $('sh-g-note').textContent = 'H_q = ' + sh.Hq + ' 没有 1 和自身以外的因数，无法分组（GQA 不可用）。';
+      sel.disabled = true;
+      return;
+    }
+    gqaInput.disabled = false;
+    sel.disabled = false;
+    if (ds.indexOf(sh.g) < 0) {
+      var best = ds[0];
+      ds.forEach(function (v) { if (Math.abs(Math.log(v / sh.g)) < Math.abs(Math.log(best / sh.g))) best = v; });
+      sh.g = best;
+    }
+    ds.forEach(function (v) {
+      var o = H('option', null, v + ' 组（每组 ' + (sh.Hq / v) + ' 个查询头共享）', sel);
+      o.value = v;
+      if (v === sh.g) o.selected = true;
+    });
+    $('sh-g-note').textContent = '';
+  }
+  function onShChange(key) {
+    if (key === 'Hq') rebuildG();
+    updateShare();
+  }
+  function syncShCtl() {
+    syncs.forEach(function (f) { f(); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="sh-mode"]'), function (r) { r.checked = r.value === sh.mode; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="sh-prec"]'), function (r) { r.checked = parseFloat(r.value) === sh.b; });
+  }
+  function fmtRatio(r) {
+    if (r >= 0.9999) return '1×（基准）';
+    var inv = 1 / r;
+    var invTxt = Math.abs(inv - Math.round(inv)) < 1e-9 ? String(Math.round(inv)) : inv.toFixed(1);
+    return '1/' + invTxt;
+  }
+
+  function updateShare() {
+    var Hkv = hkvOf(sh);
+    var r = kvBytes(sh.L, Hkv, sh.d, sh.n, sh.b);
+    var base = kvBytes(sh.L, sh.Hq, sh.d, sh.n, 2);
+    var ratio = r.total / base.total;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="sh-mode"]'), function (rd) { rd.checked = rd.value === sh.mode; });
+    $('sh-g-row').style.display = sh.mode === 'gqa' ? '' : 'none';
+    $('sh-n-human').textContent = '= ' + fmtTok(sh.n) + ' tokens（' + fmtInt(sh.n) + '）';
+    $('sh-eq-tok').textContent = '每 token = 2 × ' + sh.L + ' × ' + Hkv + ' × ' + sh.d + ' × ' + sh.b + ' B = ' + fmtInt(r.perTok) + ' B = ' + fmtBytes(r.perTok);
+    $('sh-eq-total').textContent = '总量 = ' + fmtBytes(r.perTok) + ' × ' + fmtInt(sh.n) + ' = ' + fmtInt(r.total) + ' B = ' + fmtBytes(r.total);
+    $('sh-t-tok').textContent = fmtBytes(r.perTok);
+    $('sh-t-tok-sub').textContent = fmtInt(r.perTok) + ' 字节';
+    $('sh-t-total-label').textContent = 'KV 总量（' + fmtTok(sh.n) + ' 上下文）';
+    $('sh-t-total').textContent = fmtBytes(r.total);
+    $('sh-t-total-sub').textContent = '≈ ' + (r.total / 1e9).toFixed(2) + ' GB（十进制）';
+    $('sh-t-ratio').textContent = fmtRatio(ratio);
+    $('sh-t-ratio-sub').textContent = ratio >= 0.9999 ? 'MHA + FP16 = ' + fmtBytes(base.total) : '= ' + fmtPct(ratio) + '，基准 ' + fmtBytes(base.total);
+    $('sh-t-hkv').textContent = String(Hkv);
+    $('sh-t-hkv-sub').textContent = Hkv === sh.Hq ? '每个查询头各有一组 K/V' : '每组 K/V 被 ' + (sh.Hq / Hkv) + ' 个查询头共享';
+
+    var ins = $('sh-insight');
+    clear(ins);
+    var shareF = sh.Hq / Hkv, quantF = 2 / sh.b;
+    H('span', null, '拆开看：共享 KV 头 → ' + (shareF === 1 ? '不变（MHA 不共享）' : '缩小到 1/' + shareF) + '；降低精度 → ' + (quantF === 1 ? '不变（FP16 基准）' : '缩小到 1/' + quantF) +
+      '；合起来 ' + (shareF * quantF === 1 ? '就是基准本身' : '缩小到 1/' + (shareF * quantF)) + '。两种手段互不冲突，可以相乘叠加。', ins);
+    if (sh.mode === 'mqa') { H('br', null, null, ins); H('span', null, 'MQA 最省，但所有查询头只能看同一组 K/V，表达能力损失也最大；GQA 是折中。', ins); }
+    if (sh.b === 0.25) { H('br', null, null, ins); H('span', null, '2-bit 是 KIVI 一类方法的数量级：要靠分组缩放、Key/Value 分别按通道/按 token 量化等技巧才能守住精度。', ins); }
+
+    // 12 种组合
+    var bars = $('sh-bars');
+    clear(bars);
+    $('sh-bars-sub').textContent = 'L=' + sh.L + '，H_q=' + sh.Hq + '，d=' + sh.d + '，' + fmtTok(sh.n) + ' 上下文 · 柱长线性';
+    var modes = [{ id: 'mha', name: 'MHA（H_kv=' + sh.Hq + '）' }];
+    if (divisors(sh.Hq).length) modes.push({ id: 'gqa', name: 'GQA（H_kv=' + sh.g + '）' });
+    modes.push({ id: 'mqa', name: 'MQA（H_kv=1）' });
+    modes.forEach(function (md) {
+      H('div', 'cbar-group', md.name, bars);
+      PRECS.forEach(function (p) {
+        var hk = hkvOf(sh, md.id);
+        var v = kvBytes(sh.L, hk, sh.d, sh.n, p.b).total;
+        var cur = md.id === sh.mode && p.b === sh.b;
+        var row = H('div', 'cbar-row', null, bars);
+        H('div', 'cbar-name' + (cur ? ' cur' : ''), md.id.toUpperCase() + ' + ' + p.name + (cur ? ' · 当前' : ''), row);
+        var tr = H('div', 'cbar-track', null, row);
+        var bar = H('div', 'cbar' + (cur ? ' cur' : ''), null, tr);
+        bar.style.width = 'calc((100% - 9em) * ' + (v / base.total).toFixed(5) + ')';
+        var val = H('span', 'cbar-val', fmtBytes(v), tr);
+        H('span', 'tag', fmtRatio(v / base.total), val);
+      });
+    });
+  }
+
+  /* =========================================================
+     面板 3：两种记忆形态（示意）
+     ========================================================= */
+  var TOKENS = ['小明', '把', '钥匙', '藏在', '门口', '花盆', '下面', '。', '他', '先', '去', '公司', '开会', '，', '又', '去', '超市', '买菜', '。', '晚上', '回家', '他', '要找', '钥匙'];
+  var DIM = 8;
+  var st = { t: 8, lam: 0.9, track: 5, playing: false, timer: null };
+  var KS = [], VS = [];
+  (function () {
+    var rng = mulberry32(7);
+    function unit() {
+      var v = [], z = 0, i;
+      for (i = 0; i < DIM; i++) { v.push(gauss(rng)); z += v[i] * v[i]; }
+      z = Math.sqrt(z);
+      for (i = 0; i < DIM; i++) v[i] /= z;
+      return v;
+    }
+    for (var i = 0; i < TOKENS.length; i++) { KS.push(unit()); VS.push(unit()); }
+  })();
+
+  // S_t = λ S_{t−1} + k_t v_tᵀ，t 表示已读入 t 个 token
+  function stateAt(t, lam) {
+    var Sm = [], a, b, i;
+    for (a = 0; a < DIM; a++) { Sm.push(new Array(DIM).fill(0)); }
+    for (i = 0; i < t; i++) {
+      for (a = 0; a < DIM; a++) for (b = 0; b < DIM; b++) Sm[a][b] = lam * Sm[a][b] + KS[i][a] * VS[i][b];
+    }
+    return Sm;
+  }
+  function readoutCos(Sm, j) {
+    var o = new Array(DIM).fill(0), a, b;
+    for (b = 0; b < DIM; b++) for (a = 0; a < DIM; a++) o[b] += KS[j][a] * Sm[a][b];
+    var dot = 0, no = 0;
+    for (b = 0; b < DIM; b++) { dot += o[b] * VS[j][b]; no += o[b] * o[b]; }
+    return no > 0 ? dot / Math.sqrt(no) : 0;
+  }
+  // 预先算出：追踪 token j 在每个 t（j+1..T）时的读出相似度
+  function recallSeries(j, lam) {
+    var out = [], Sm = [], a, b, i;
+    for (a = 0; a < DIM; a++) Sm.push(new Array(DIM).fill(0));
+    for (i = 0; i < TOKENS.length; i++) {
+      for (a = 0; a < DIM; a++) for (b = 0; b < DIM; b++) Sm[a][b] = lam * Sm[a][b] + KS[i][a] * VS[i][b];
+      var t = i + 1;
+      if (t > j) out.push({ t: t, decay: Math.pow(lam, t - 1 - j), cos: readoutCos(Sm, j) });
+    }
+    return out;
+  }
+
+  var matS = $('st-matS'), matJ = $('st-matJ');
+  for (var ci = 0; ci < DIM * DIM; ci++) { H('div', null, null, matS); H('div', null, null, matJ); }
+  var stream = $('st-stream');
+  TOKENS.forEach(function (tk) { H('span', null, tk, stream); });
+
+  function cellColor(v, cMid, cPos, cNeg) {
+    var x = clamp(v / 0.6, -1, 1);
+    return rgbStr(x >= 0 ? mix(cMid, cPos, x) : mix(cMid, cNeg, -x));
+  }
+  var kvBuilt = 0;
+  function updateState(animateNew) {
+    var t = st.t, j = st.track, lam = st.lam;
+    $('st-count').textContent = '已读入 ' + t + ' / ' + TOKENS.length + ' 个 token';
+    $('st-next').disabled = t >= TOKENS.length;
+    $('st-prev').disabled = t <= 0;
+    $('st-lam').value = lam;
+    $('st-lam-val').textContent = 'λ = ' + lam.toFixed(2);
+    Array.prototype.forEach.call(stream.children, function (sp, i) {
+      sp.className = (i < t - 1 ? 'done' : (i === t - 1 ? 'cur' : '')) + (i === j ? ' trk' : '');
+    });
+
+    // 左：KV 块
+    var box = $('st-kv');
+    if (kvBuilt > t) { clear(box); kvBuilt = 0; }
+    while (kvBuilt < t) {
+      var i = kvBuilt;
+      var b = H('button', 'kvb', null, box);
+      b.type = 'button';
+      H('span', null, TOKENS[i], b);
+      H('span', 'ix', '#' + i, b);
+      b.dataset.i = i;
+      b.addEventListener('click', onKvClick);
+      if (animateNew && !reduceMotion) b.classList.add('pop');
+      kvBuilt++;
+    }
+    Array.prototype.forEach.call(box.children, function (b2, i2) {
+      b2.classList.toggle('newest', i2 === t - 1);
+      b2.classList.toggle('sel', i2 === j);
+      b2.setAttribute('aria-pressed', i2 === j ? 'true' : 'false');
+      b2.setAttribute('aria-label', '第 ' + i2 + ' 个 token「' + TOKENS[i2] + '」' + (i2 === j ? '，正在回看' : ''));
+    });
+    $('st-kv-size').textContent = t + ' 块 · ' + (t * 2 * DIM) + ' 个数';
+    var ks = $('st-kv-status');
+    clear(ks);
+    if (t === 0) H('span', 'muted', '缓存为空。点「读入下一个 token」开始。', ks);
+    else if (j < t) {
+      H('span', null, '回看 #' + j + '「' + TOKENS[j] + '」：K/V 原样保存在第 ' + j + ' 块，', ks);
+      H('span', 'ok', '✓ 可精确回看', ks);
+      H('span', null, '（读出与原值完全一致，相似度 1.00）。代价：缓存随长度线性增长。', ks);
+    } else H('span', 'muted', '追踪对象 #' + j + '「' + TOKENS[j] + '」还没读到。', ks);
+
+    // 右：固定状态
+    var Sm = stateAt(t, lam);
+    var cMid = hexRgb(cssVar('--div-mid')), cPos = hexRgb(cssVar('--s1')), cNeg = hexRgb(cssVar('--div-neg'));
+    var a, c;
+    for (a = 0; a < DIM; a++) for (c = 0; c < DIM; c++) matS.children[a * DIM + c].style.background = cellColor(Sm[a][c], cMid, cPos, cNeg);
+    var present = j < t, dec = present ? Math.pow(lam, t - 1 - j) : 0;
+    for (a = 0; a < DIM; a++) for (c = 0; c < DIM; c++) {
+      matJ.children[a * DIM + c].style.background = cellColor(present ? dec * KS[j][a] * VS[j][c] * 1.6 : 0, cMid, cPos, cNeg);
+    }
+    $('st-matJ-cap').textContent = '#' + j + '「' + TOKENS[j] + '」的残留 λ^Δ·k_j v_jᵀ' + (present ? '（×' + dec.toFixed(2) + '）' : '（未读到）');
+    var ss = $('st-ss-status');
+    clear(ss);
+    if (!present) H('span', 'muted', '状态大小与读了多少 token 无关，始终 64 个数。', ss);
+    else {
+      var cos = readoutCos(Sm, j);
+      H('span', null, '用 k_j 查询状态：残留权重 ' + dec.toFixed(2) + '，读出相似度 ' + cos.toFixed(2) + ' → ', ss);
+      var good = cos >= 0.7;
+      H('span', good ? 'ok' : 'lost', good ? '还能大致召回' : '已经模糊', ss);
+      H('span', null, '（示意阈值 0.7）。', ss);
+    }
+    drawStateChart();
+  }
+  function onKvClick(e) {
+    var i = parseInt(e.currentTarget.dataset.i, 10);
+    st.track = i;
+    updateState(false);
+  }
+
+  function drawStateChart() {
+    if (current !== 2) return;
+    var wrap = $('st-chart'), svgEl = $('st-svg'), tt = $('st-tt');
+    var W = wrap.clientWidth;
+    if (!W) return;
+    var j = st.track, Tn = TOKENS.length, t = st.t;
+    $('st-chart-title').textContent = '#' + j + '「' + TOKENS[j] + '」的“可召回程度”';
+    var Hh = W < 480 ? 230 : 260;
+    var m = { l: 40, r: W < 480 ? 14 : 120, t: 18, b: 40 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    sizeSvg(svgEl, W, Hh);
+    function xs(tt2) { return m.l + (tt2 - 1) / (Tn - 1) * pw; }
+    var yLo = -0.2;
+    function ys(v) { return m.t + ph - (v - yLo) / (1.05 - yLo) * ph; }
+    var grid = S('g', { 'class': 'g-grid' }, svgEl);
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      S('line', { x1: m.l, x2: m.l + pw, y1: ys(v), y2: ys(v) }, grid);
+      T(svgEl, { x: m.l - 6, y: ys(v) + 4, 'text-anchor': 'end', 'class': 't-tick' }, v.toFixed(v === 0 || v === 1 ? 0 : 2));
+    });
+    S('line', { x1: m.l, x2: m.l + pw, y1: ys(0), y2: ys(0), 'class': 'g-axis' }, svgEl);
+    [1, 6, 12, 18, Tn].forEach(function (v) {
+      T(svgEl, { x: xs(v), y: m.t + ph + 15, 'text-anchor': v === 1 ? 'start' : (v === Tn ? 'end' : 'middle'), 'class': 't-tick' }, String(v));
+    });
+    T(svgEl, { x: m.l + pw / 2, y: Hh - 4, 'text-anchor': 'middle', 'class': 't-title' }, '已读入的 token 数 t');
+    // 已读区域
+    if (t < Tn) S('rect', { x: xs(Math.max(1, t)), y: m.t, width: m.l + pw - xs(Math.max(1, t)), height: ph, 'class': 'f-zone' }, svgEl);
+    if (t < Tn && t >= 1) T(svgEl, { x: m.l + pw - 4, y: m.t + ph - 6, 'text-anchor': 'end', 'class': 't-tick' }, '尚未读到（预览）');
+
+    var ser = recallSeries(j, st.lam);
+    var x0 = xs(j + 1);
+    // KV 参考线
+    S('line', { x1: x0, x2: m.l + pw, y1: ys(1), y2: ys(1), 'class': 'ln-ref' }, svgEl);
+    // 衰减曲线（全程，已读部分实线、未读部分虚化）
+    var dPast = '', dFut = '';
+    ser.forEach(function (p, i) {
+      var pt = xs(p.t).toFixed(1) + ',' + ys(p.decay).toFixed(1);
+      if (p.t <= Math.max(t, j + 1)) dPast += (dPast ? 'L' : 'M') + pt;
+      if (p.t >= Math.max(t, j + 1)) dFut += (dFut ? 'L' : 'M') + pt;
+    });
+    if (dFut) { var pf = S('path', { d: dFut, 'class': 'ln-s1' }, svgEl); pf.setAttribute('stroke-opacity', '0.35'); }
+    if (dPast) S('path', { d: dPast, 'class': 'ln-s1' }, svgEl);
+    // 实际读出相似度（点）
+    ser.forEach(function (p) {
+      var c = S('circle', { cx: xs(p.t), cy: ys(clamp(p.cos, yLo, 1.05)), r: 4, 'class': 'dot2' }, svgEl);
+      if (p.t > t) c.setAttribute('opacity', '0.3');
+    });
+    // 当前位置
+    if (t > j) {
+      S('line', { x1: xs(t), x2: xs(t), y1: m.t, y2: m.t + ph, 'class': 'ln-sel' }, svgEl);
+    }
+    // 直接标注（宽屏在右侧）
+    var last = ser[ser.length - 1];
+    if (W >= 480 && last) {
+      T(svgEl, { x: m.l + pw + 8, y: ys(1) + 4, 'class': 't-label2' }, 'KV：精确回看');
+      var yd = ys(last.decay), yc = ys(clamp(last.cos, yLo, 1.05));
+      if (Math.abs(yd - yc) < 14) { if (yd < yc) yc = yd + 14; else yd = yc + 14; }
+      if (Math.abs(yd - ys(1)) < 14) yd = ys(1) + 14;
+      T(svgEl, { x: m.l + pw + 8, y: yd + 4, 'class': 't-label2' }, '残留权重');
+      T(svgEl, { x: m.l + pw + 8, y: yc + 4, 'class': 't-label2' }, '读出相似度');
+    }
+    T(svgEl, { x: x0, y: m.t - 6, 'text-anchor': x0 > m.l + pw * 0.6 ? 'end' : 'start', 'class': 't-tick halo' }, '#' + j + ' 在第 ' + (j + 1) + ' 步写入');
+
+    // 悬停
+    var hit = S('rect', { x: m.l, y: m.t, width: pw, height: ph, 'class': 'hit' }, svgEl);
+    hit.addEventListener('pointermove', function (evt) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (evt.clientX - rect.left) * (W / rect.width);
+      var tt2 = clamp(Math.round((px - m.l) / pw * (Tn - 1)) + 1, 1, Tn);
+      var p = null;
+      ser.forEach(function (q) { if (q.t === tt2) p = q; });
+      if (!p) { hideTip(tt); return; }
+      var sc2 = rect.width / W;
+      showTip(tt, wrap, xs(tt2) * sc2, ys(p.decay) * sc2, function (bx) {
+        H('div', 'tt-head', 't = ' + tt2 + (tt2 > t ? '（尚未读到）' : ''), bx);
+        ttRow(bx, '--text2', '1.00', 'KV 缓存');
+        ttRow(bx, '--s1', p.decay.toFixed(2), '残留权重');
+        ttRow(bx, '--s2', p.cos.toFixed(2), '读出相似度');
+      });
+    });
+    hit.addEventListener('pointerleave', function () { hideTip(tt); });
+  }
+
+  function stStep(dir) {
+    st.t = clamp(st.t + dir, 0, TOKENS.length);
+    updateState(dir > 0);
+    if (st.t >= TOKENS.length) stopPlay();
+  }
+  function stopPlay() {
+    if (st.timer) { clearInterval(st.timer); st.timer = null; }
+    st.playing = false;
+    $('st-play').setAttribute('aria-pressed', 'false');
+    $('st-play').textContent = '自动播放';
+  }
+  function startPlay() {
+    if (st.t >= TOKENS.length) { st.t = 0; updateState(false); }
+    st.playing = true;
+    $('st-play').setAttribute('aria-pressed', 'true');
+    $('st-play').textContent = '暂停';
+    st.timer = setInterval(function () { stStep(1); }, reduceMotion ? 1600 : 900);
+  }
+  $('st-next').addEventListener('click', function () { stopPlay(); stStep(1); });
+  $('st-prev').addEventListener('click', function () { stopPlay(); stStep(-1); });
+  $('st-reset').addEventListener('click', function () { stopPlay(); st.t = 0; updateState(false); });
+  $('st-play').addEventListener('click', function () { if (st.playing) stopPlay(); else startPlay(); });
+  $('st-lam').addEventListener('input', function () { st.lam = parseFloat($('st-lam').value); updateState(false); });
+  $('st-motion-note').textContent = reduceMotion
+    ? '已检测到系统“减少动态效果”设置：不播放过渡动画，自动播放放慢为每 1.6 秒一步。'
+    : '自动播放每 0.9 秒读入一个 token；系统开启“减少动态效果”时会关闭动画并放慢。';
+
+  /* ---------------- 绘制与初始化 ---------------- */
+  function drawVisible() {
+    if (current === 0) drawEvictCharts();
+    else if (current === 2) updateState(false);
+  }
+  var rz = null;
+  window.addEventListener('resize', function () {
+    if (rz) cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(drawVisible);
+  });
+  // 主题变化时重画（canvas 和状态格子用的是计算后的颜色）
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', drawVisible);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(drawVisible).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  syncEvCtl();
+  evRegenerate(false);
+  rebuildG();
+  syncShCtl();
+  updateShare();
+  var hashIdx = HASHES[location.hash];
+  selectTab(hashIdx == null ? 0 : hashIdx, false);
+  updateState(false);
+
+  // 供测试使用的只读接口（不影响页面）
+  window.__ch2lab = { genScenario: genScenario, simulate: simulate, kvBytes: kvBytes, recallSeries: recallSeries, sims: function () { return sims; } };
+})();
+</script>
+</body>
+</html>

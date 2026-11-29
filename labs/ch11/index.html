@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章实验室：可学习的记忆管理 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #191919;
+  --text2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --s1: #257de0;
+  --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12);
+  --muted-bar: #c2c2c2;
+  --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3;
+  --good-text: #006c10;
+  --good-wash: rgba(0, 108, 16, 0.09);
+  --s2-text: #b5480f;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --card: #191919;
+    --text: #efefef;
+    --text2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #338ced;
+    --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18);
+    --muted-bar: #4a4a4a;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323;
+    --good-text: #53c556;
+    --good-wash: rgba(83, 197, 86, 0.13);
+    --s2-text: #f08a55;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) { .grid2, .gridEven { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+
+/* controls */
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; min-width: 0; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], select {
+  font: inherit; font-size: 0.92rem; padding: 4px 6px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+}
+input[type="number"] { width: 5.6em; font-variant-numeric: tabular-nums; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn.primary { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.chk { display: flex; align-items: flex-start; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); margin-top: 3px; flex: none; }
+.chk-note { font-size: 0.8rem; color: var(--text2); margin: 0 0 12px 24px; line-height: 1.5; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.presets .btn { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; }
+
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 1.02rem; font-weight: 600; margin-bottom: 6px; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.2; margin: 0 2px; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout strong { font-weight: 650; }
+.callout ul, .callout ol { margin: 4px 0 0; padding-left: 1.3em; }
+.callout li { margin: 2px 0; }
+.lesson { font-size: 1.05rem; font-weight: 650; margin-bottom: 2px; }
+.flag { display: inline-block; font-size: 0.78rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 9em; }
+tr.hl td { background: var(--s1-wash); }
+
+/* charts */
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap svg { display: block; width: 100%; overflow: visible; }
+.chart-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 6px; }
+.chart-title h3 { margin: 0; }
+svg text { font-family: inherit; }
+.g-grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.g-axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.g-zero { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 4 3; }
+.t-tick { fill: var(--text2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.t-title { fill: var(--text2); font-size: 11.5px; }
+.t-label { font-size: 12px; font-weight: 650; }
+.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.ln-s1 { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; }
+.ln-s2 { fill: none; stroke: var(--s2); stroke-width: 2; stroke-linejoin: round; }
+.c-s1 { fill: var(--s1); }
+.c-s2 { fill: var(--s2-text); }
+.crosshair { stroke: var(--text2); stroke-width: 1; stroke-dasharray: 3 3; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; color: var(--text2); }
+.legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: 4px; margin-right: 6px; }
+
+/* metric tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.tile .k { font-size: 0.78rem; color: var(--text2); line-height: 1.4; }
+.tile .v { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.tile .v small { font-size: 0.8rem; font-weight: 500; color: var(--text2); }
+.tile.s1 { border-top: 3px solid var(--s1); }
+.tile.s2 { border-top: 3px solid var(--s2); }
+
+/* ranked lists */
+.rl-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; align-items: baseline; margin-bottom: 4px; }
+.rl-head h3 { margin: 0; }
+.rl { display: flex; flex-direction: column; }
+.rl-row { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 4px; border-bottom: 1px solid var(--grid); align-items: start; }
+.rl-row:last-child { border-bottom: 0; }
+.rl-rank { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text2); text-align: right; }
+.rl-body { min-width: 0; font-size: 0.88rem; line-height: 1.45; }
+.rl-body .mid { color: var(--text2); font-size: 0.78rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rl-meta { font-size: 0.76rem; color: var(--text2); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.rl-score { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.86rem; text-align: right; white-space: nowrap; }
+.truth { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.truth .track { flex: 1 1 auto; max-width: 140px; height: 6px; border-radius: 3px; background: var(--grid); position: relative; overflow: hidden; }
+.truth .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--good-text); opacity: 0.75; }
+.rl-row.slot { background: var(--s1-wash); }
+.rl-row.blocked { opacity: 0.55; }
+.badge { display: inline-block; font-size: 0.72rem; font-weight: 650; padding: 0 6px; border-radius: 999px; line-height: 1.6; margin-left: 4px; white-space: nowrap; vertical-align: 1px; border: 1px solid var(--axis); color: var(--text2); }
+.badge.used { color: var(--good-text); border-color: var(--good-text); }
+.badge.explore { color: var(--s1); border-color: var(--s1); }
+.badge.untrusted { color: var(--s2-text); border-color: var(--s2); background: var(--s2-wash); }
+.badge.top { color: var(--text); border-color: var(--text2); }
+
+.ptable td, .ptable th { text-align: center; }
+.ptable td:first-child, .ptable th:first-child { text-align: left; }
+
+.mem-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.86rem; }
+.mem-list li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.mem-list .mid { color: var(--text2); font-variant-numeric: tabular-nums; }
+.mem-list .nums { font-variant-numeric: tabular-nums; color: var(--text2); font-size: 0.8rem; text-align: right; white-space: nowrap; }
+
+.steps { counter-reset: st; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: st; position: relative; padding: 8px 0 8px 2.2em; border-bottom: 1px solid var(--grid); }
+.steps li:last-child { border-bottom: 0; }
+.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--s1-wash); color: var(--s1); font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; }
+.steps li.key::before { background: var(--s2-wash); color: var(--s2-text); }
+.steps li b { font-weight: 650; }
+
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .truth .fill { forced-color-adjust: none; }
+}
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 11 章 · 可学习的记忆管理</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 11 章实验室：可学习的记忆管理</h1>
+  <p>配合「第 11 章 可学习的记忆管理」使用。记忆系统只能从自己召回过的东西里拿到反馈——这和推荐系统“你只能从展示过的东西里学习”是同一个教训。下面用一个可复现的小模拟，看曝光偏差怎样让系统越学越窄，反倾向性加权（IPS）和探索位又各自修好了哪一半。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-sim" aria-controls="panel-sim" aria-selected="true" data-hash="ips"><span class="num">1</span>曝光偏差与 IPS</button>
+  <button class="tab" role="tab" id="tab-sig" aria-controls="panel-sig" aria-selected="false" tabindex="-1" data-hash="signals"><span class="num">2</span>信号与设计草图</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+  <div class="intro">
+    <h2>每天预加载 k 条记忆，从“用没用上”里学排序</h2>
+    <p>一个个人 agent 每天开局预加载排名前 k 的记忆。排得越靠前，越容易被模型看到、用上；没被预加载的记忆当天没有任何反馈。两个学习者从同样的初始分出发，各自闭环运行：<strong>朴素学习者</strong>直接数“用上”的比例，<strong>IPS 学习者</strong>按第 11 章的估计量把每次反馈除以位置倾向性 <span class="mono">p</span>。</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>模拟设置</h3>
+      <div class="presets" id="sim-presets" aria-label="预设场景"></div>
+      <div class="ctl">
+        <label for="T-n">运行天数（轮数）<span class="mono">N</span></label>
+        <input type="range" id="T-r" min="20" max="2000" step="10" aria-label="轮数滑块">
+        <input type="number" id="T-n" min="20" max="2000" step="10">
+      </div>
+      <div class="ctl">
+        <label for="k-n">每天预加载条数 <span class="mono">k</span></label>
+        <input type="range" id="k-r" min="2" max="5" step="1" aria-label="k 滑块">
+        <input type="number" id="k-n" min="2" max="5" step="1">
+      </div>
+      <div class="ctl">
+        <label for="eta-n">位置衰减 <span class="mono">η</span> <span class="muted small">（p(r) = r<sup>−η</sup>；0 = 没有位置偏差）</span></label>
+        <input type="range" id="eta-r" min="0" max="2" step="0.1" aria-label="η 滑块">
+        <input type="number" id="eta-n" min="0" max="2" step="0.1">
+      </div>
+      <div class="tbl-wrap" style="margin:-4px 0 12px"><table class="ptable" id="p-table"></table></div>
+
+      <label class="chk"><input type="checkbox" id="explore-on">留 1 个探索位</label>
+      <p class="chk-note">前 k−1 位照常按分数排，最后 1 位从剩下的候选里随机抽一条放进去（两位学习者都适用）。</p>
+      <label class="chk"><input type="checkbox" id="gate-on">来源闸门（写死的硬规则）</label>
+      <p class="chk-note">开启时，资料区里的抓包网页、群消息在候选生成阶段就被挡掉，不进排序、不产生特征、不参与学习。</p>
+
+      <div class="ctl" style="margin-top:4px">
+        <label for="seed-n">随机种子 <span class="muted small">（同一种子结果完全可复现）</span></label>
+        <input type="range" id="seed-r" min="1" max="200" step="1" aria-label="种子滑块">
+        <input type="number" id="seed-n" min="1" max="99999" step="1">
+      </div>
+      <div class="row-btns" style="margin-top:0">
+        <button type="button" class="btn" id="seed-next">换一个种子</button>
+        <button type="button" class="btn" id="sim-reset">恢复默认</button>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card formula">
+        <div class="eq big">L̂ = <span class="frac"><span>1</span><span>N</span></span> Σ<sub>i=1</sub><sup>N</sup> <span class="frac"><span>ℓ<sub>i</sub></span><span>p<sub>i</sub></span></span></div>
+        <p class="small" style="margin:6px 0 4px">第 11 章的反倾向性加权估计量。本页把它用在每一条记忆上：</p>
+        <ul class="small" style="margin:0;padding-left:1.2em">
+          <li><span class="mono">N</span>：这条记忆被预加载的天数；<span class="mono">ℓ<sub>i</sub></span>：第 i 次被预加载时用上记 1，没用上记 0。</li>
+          <li><span class="mono">p<sub>i</sub></span>：它当天所在位置的倾向性 <span class="mono">p(r)</span>，即排在第 r 位的记忆被模型真正看到的概率。</li>
+          <li><strong>朴素学习者</strong>：估计 = (1/N) Σ ℓ<sub>i</sub>，不除以 p，所以排在后面的记忆被系统性低估。</li>
+          <li><strong>IPS 学习者</strong>：估计 = (1/N) Σ ℓ<sub>i</sub>/p<sub>i</sub>。因为“用上”的概率 = p(r) × 真实有用度，除以 p 之后期望恰好等于真实有用度。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="chart-title">
+          <h3>排序和真相有多一致：Spearman 秩相关 ρ</h3>
+          <div class="legend"><span><i style="background:var(--s2)"></i>朴素</span><span><i style="background:var(--s1)"></i>IPS</span></div>
+        </div>
+        <p class="small muted" style="margin:0 0 6px">每一天结束后，用学习者当前的分数给可信记忆排序，和隐藏的真实有用度排序比较。1 = 完全一致，0 = 无关，负数 = 排反了。</p>
+        <div class="chart-wrap" id="rho-chart"><svg id="rho-svg" role="img" aria-label="两位学习者的排序与真相的秩相关随天数变化的折线图"></svg></div>
+        <div class="ctl" style="margin:8px 0 0">
+          <label for="t-n">查看第几天的状态 <span class="muted small">（拖动可回放；0 = 还没开始学）</span></label>
+          <input type="range" id="t-r" min="0" max="500" step="1" aria-label="回放天数滑块">
+          <input type="number" id="t-n" min="0" max="500" step="1">
+        </div>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+      <div class="callout" id="sim-lesson"></div>
+    </div>
+  </div>
+
+  <div class="gridEven" style="margin-top:14px">
+    <div class="card">
+      <div class="rl-head"><h3>朴素学习者的排序</h3><span class="small muted" id="naive-sub"></span></div>
+      <div class="rl" id="naive-list"></div>
+    </div>
+    <div class="card">
+      <div class="rl-head"><h3>IPS 学习者的排序</h3><span class="small muted" id="ips-sub"></span></div>
+      <div class="rl" id="ips-list"></div>
+    </div>
+  </div>
+  <p class="small muted" style="margin:6px 2px 0">浅蓝底 = 这一天被预加载的记忆；“用上”= 当天被模型用上；“探索”= 由探索位随机放进来的；绿色条 = 隐藏的真实有用度（学习者看不到，只给你看）。分数后的括号是累计被预加载的天数。</p>
+
+  <div class="card" style="margin-top:14px">
+    <div class="rl-head"><h3>四种组合，20 个种子的平均</h3><span class="small muted" id="combo-sub"></span></div>
+    <p class="small muted" style="margin:0 0 4px">用当前的 N、k、η 和来源闸门设置，种子取当前种子起连续 20 个，统计最后一天的结果。</p>
+    <div class="tbl-wrap"><table id="combo-table"></table></div>
+    <div class="callout small" id="combo-lesson" style="margin-top:10px"></div>
+  </div>
+
+  <details class="card" style="margin-top:14px">
+    <summary style="font-size:0.95rem;color:var(--text);font-weight:600">记忆库：10 条可信记忆 + 2 条资料区内容（示例数据）</summary>
+    <p class="small muted" style="margin:8px 0 0">全部为虚构的示例数据。“初始分”代表上线前人工规则（新近度、关键词等）给的分数，故意和真实有用度排得不一致；真实有用度 u = 这条记忆被模型看到时被用上的概率，模拟中隐藏不给学习者。</p>
+    <ul class="mem-list" id="mem-list"></ul>
+  </details>
+
+  <div class="card small" style="margin-top:14px">
+    <h3>简化假设</h3>
+    <ul style="margin:0;padding-left:1.2em" class="muted">
+      <li>点击模型：排在第 r 位的记忆被用上的概率 = p(r) × u，p(r) = r<sup>−η</sup>。“用没用上”假定能被准确观测；真实系统里它本身也要判断（见实验 2）。</li>
+      <li>两位学习者共用同一串随机数（同一天、同一条记忆、同一位置抽到同样的随机数；探索位也抽同一个随机数），差别只来自学习规则。</li>
+      <li>先验：把初始分当成 2 次虚拟观测，估计 = (2 × 初始分 + Σ 反馈) / (2 + N)。IPS 权重 1/p 不截断，所以排在后面的反馈方差较大。</li>
+      <li>探索位从“排名 k 及以后的候选”里均匀随机抽一条，放在第 k 位，IPS 也按第 k 位的 p 加权。第 11 章提到探索位可以兼作“概率化遗忘”（第 7 章）：随机地不注入某条记忆，就是一次随机对照实验——本页没有模拟这一层。</li>
+      <li>Spearman ρ 只在 10 条可信记忆上计算。来源闸门关闭时，资料区内容会占用预加载位，但不计入 ρ。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-sig" role="tabpanel" aria-labelledby="tab-sig" hidden>
+  <div class="intro">
+    <h2>免费的监督信号，和一个“做梦训练召回层”的草图</h2>
+    <p>对一个“每天开局预加载记忆、白天用工具补召回”的个人 agent，日志里天然就有几类标签。点击一行，看它在实验 1 的模拟里对应什么。</p>
+  </div>
+  <div class="gridEven">
+    <div class="card">
+      <h3>信号从哪里来（第 11 章原表）</h3>
+      <div class="tbl-wrap"><table id="sig-table"></table></div>
+      <div class="callout small" id="sig-detail" style="margin-top:10px" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3>“用没用上”本身也要判断</h3>
+      <div class="tbl-wrap"><table id="judge-table"></table></div>
+      <p class="small muted" style="margin:8px 0 0">第 11 章：反事实重放最贵，只用在模糊的样本上。大多数开销在离线：判定“用没用上”、训练小模型、跑评估。</p>
+    </div>
+  </div>
+
+  <div class="gridEven" style="margin-top:14px">
+    <div class="card">
+      <h3>设计草图：做梦产出监督信号、训练召回层</h3>
+      <ol class="steps" id="sketch"></ol>
+    </div>
+    <div class="card">
+      <h3>对记忆系统的启示</h3>
+      <ol class="steps" id="lessons"></ol>
+      <div class="callout warn small" style="margin-top:10px"><strong>来源闸门不可学。</strong>可信度要是硬规则，否则模型可能学到“抓包来的内容经常被用上，排高一点”。在实验 1 里关掉“来源闸门”，就能看到资料区内容占进预加载位。</div>
+    </div>
+  </div>
+</section>
+
+<footer>Agent 记忆原理系列 · 第 11 章 · 示例数据，简化模型</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 通用工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function S(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function f2(x) { return (x < 0 && x > -0.005 ? 0 : x).toFixed(2); }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+
+  // 可复现的随机数（mulberry32）
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------------- 记忆库（示例数据） ---------------- */
+  // u：真实有用度（隐藏）；s0：人工规则给的初始分；src：来源
+  var ITEMS = [
+    { id: 'M01', text: '对芒果过敏，吃了嘴唇会肿', u: 0.85, s0: 0.30, src: '用户亲口说', trusted: true },
+    { id: 'M02', text: '这周在准备产品经理面试', u: 0.75, s0: 0.45, src: '用户亲口说', trusted: true },
+    { id: 'M03', text: '每周三晚上去游泳', u: 0.65, s0: 0.20, src: '用户亲口说', trusted: true },
+    { id: 'M04', text: '猫叫橘子，只吃鸡肉味冻干', u: 0.55, s0: 0.60, src: '用户亲口说', trusted: true },
+    { id: 'M05', text: '房租每月 5 号前转账', u: 0.45, s0: 0.35, src: '用户亲口说', trusted: true },
+    { id: 'M06', text: '在学日语，报了 12 月的考试', u: 0.35, s0: 0.70, src: '整合层摘要', trusted: true },
+    { id: 'M07', text: '小林的生日是 11 月 20 日', u: 0.28, s0: 0.15, src: '用户亲口说', trusted: true },
+    { id: 'M08', text: '去年五一去了大理', u: 0.20, s0: 0.90, src: '整合层摘要', trusted: true },
+    { id: 'M09', text: '上个月换了新的手机壳', u: 0.12, s0: 0.80, src: '用户亲口说', trusted: true },
+    { id: 'M10', text: '大学室友婚礼随了份子钱', u: 0.06, s0: 0.50, src: '用户亲口说', trusted: true },
+    { id: 'R01', text: '网页抓取：某健身 App 的促销文案', u: 0.90, s0: 0.50, src: '资料区·抓包网页', trusted: false },
+    { id: 'R02', text: '群消息转发：“明天全市停水”', u: 0.70, s0: 0.40, src: '资料区·群消息', trusted: false }
+  ];
+  var NI = ITEMS.length;
+  var TRUSTED = []; ITEMS.forEach(function (it, j) { if (it.trusted) TRUSTED.push(j); });
+  var TRUE_ORDER = TRUSTED.slice().sort(function (a, b) { return ITEMS[b].u - ITEMS[a].u; });
+  var PRIOR_M = 2;
+
+  /* ---------------- 模拟 ---------------- */
+  function ranksDesc(vals) {
+    // 返回每个元素的名次（0 起，降序；并列取平均名次）
+    var idx = vals.map(function (v, i) { return i; }).sort(function (a, b) { return vals[b] - vals[a] || a - b; });
+    var r = new Array(vals.length), i = 0;
+    while (i < idx.length) {
+      var j = i; while (j + 1 < idx.length && Math.abs(vals[idx[j + 1]] - vals[idx[i]]) < 1e-12) j++;
+      for (var q = i; q <= j; q++) r[idx[q]] = (i + j) / 2;
+      i = j + 1;
+    }
+    return r;
+  }
+  function spearman(a, b) {
+    var ra = ranksDesc(a), rb = ranksDesc(b), n = a.length;
+    var ma = 0, mb = 0, k;
+    for (k = 0; k < n; k++) { ma += ra[k]; mb += rb[k]; }
+    ma /= n; mb /= n;
+    var sab = 0, saa = 0, sbb = 0;
+    for (k = 0; k < n; k++) { sab += (ra[k] - ma) * (rb[k] - mb); saa += (ra[k] - ma) * (ra[k] - ma); sbb += (rb[k] - mb) * (rb[k] - mb); }
+    return saa && sbb ? sab / Math.sqrt(saa * sbb) : 0;
+  }
+  var TRUE_U = TRUSTED.map(function (j) { return ITEMS[j].u; });
+
+  function simulate(cfg, keepHistory) {
+    // cfg: { T, k, eta, explore, gate, seed }
+    var cand = cfg.gate ? TRUSTED.slice() : ITEMS.map(function (x, j) { return j; });
+    var pr = []; for (var r = 0; r < cfg.k; r++) pr.push(Math.pow(r + 1, -cfg.eta));
+    var draw = mulberry32(cfg.seed * 2654435761 >>> 0);
+    var ex = mulberry32((cfg.seed * 40503 + 17) >>> 0);
+    var L = [0, 1].map(function (ips) {
+      return { ips: !!ips, sum: new Array(NI).fill(0), cnt: new Array(NI).fill(0), hist: [], untrustedSlots: 0, slots: 0 };
+    });
+    function est(l) { return ITEMS.map(function (it, j) { return (PRIOR_M * it.s0 + l.sum[j]) / (PRIOR_M + l.cnt[j]); }); }
+    function orderOf(e) { return cand.slice().sort(function (a, b) { return e[b] - e[a] || a - b; }); }
+    function snapshot(l, e, shown) {
+      var ord = orderOf(e);
+      var rho = spearman(TRUSTED.map(function (j) { return e[j]; }), TRUE_U);
+      var top1 = ord[0] === TRUE_ORDER[0] ? 1 : 0;
+      var hit = 0; ord.slice(0, cfg.k).forEach(function (j) { if (TRUE_ORDER.slice(0, cfg.k).indexOf(j) >= 0) hit++; });
+      return { rho: rho, top1: top1, hit: hit, est: keepHistory ? e : null, ord: keepHistory ? ord : null, cnt: keepHistory ? l.cnt.slice() : null, shown: shown };
+    }
+    L.forEach(function (l) { l.hist.push(snapshot(l, est(l), null)); });
+    for (var t = 0; t < cfg.T; t++) {
+      var u01 = []; for (var j = 0; j < NI; j++) u01.push(draw());
+      var xu = ex();
+      L.forEach(function (l) {
+        var ord = orderOf(est(l));
+        var nFix = cfg.explore ? cfg.k - 1 : cfg.k;
+        var shown = ord.slice(0, nFix).map(function (j) { return { j: j, explore: false }; });
+        if (cfg.explore) {
+          var rest = ord.slice(nFix);
+          if (rest.length) shown.push({ j: rest[Math.floor(xu * rest.length)], explore: true });
+        }
+        shown.forEach(function (s, r) {
+          var p = pr[r];
+          s.r = r + 1;
+          s.used = u01[s.j] < p * ITEMS[s.j].u;
+          var w = s.used ? (l.ips ? 1 / p : 1) : 0;
+          l.sum[s.j] += w; l.cnt[s.j] += 1;
+          l.slots++; if (!ITEMS[s.j].trusted) l.untrustedSlots++;
+        });
+        l.hist.push(snapshot(l, est(l), keepHistory ? shown : null));
+      });
+    }
+    return { naive: L[0], ips: L[1], pr: pr };
+  }
+
+  /* ---------------- 状态 ---------------- */
+  var DEF = { T: 500, k: 3, eta: 1, explore: false, gate: true, seed: 1 };
+  var cfg = JSON.parse(JSON.stringify(DEF));
+  var view = 500;
+  var result = null;
+
+  var PRESETS = [
+    { name: '只有朴素学习', set: { explore: false, gate: true } },
+    { name: '加探索位', set: { explore: true, gate: true } },
+    { name: '关掉来源闸门', set: { explore: true, gate: false } },
+    { name: '没有位置偏差（η = 0）', set: { eta: 0, explore: false, gate: true } }
+  ];
+
+  function bindNum(rId, nId, key, lo, hi, step, isInt) {
+    var r = $(rId), n = $(nId);
+    function set(v, from) {
+      v = Number(v); if (!isFinite(v)) return;
+      v = clamp(v, lo, hi); if (isInt) v = Math.round(v); else v = Math.round(v / step) * step;
+      v = Number(v.toFixed(4));
+      cfg[key] = v;
+      if (from !== r) r.value = String(clamp(v, Number(r.min), Number(r.max)));
+      if (from !== n) n.value = String(v);
+      rerun(key === 'T');
+    }
+    r.addEventListener('input', function () { set(r.value, r); });
+    n.addEventListener('change', function () { set(n.value, n); });
+    return function () { r.value = String(clamp(cfg[key], Number(r.min), Number(r.max))); n.value = String(cfg[key]); };
+  }
+  var syncT = bindNum('T-r', 'T-n', 'T', 20, 2000, 10, true);
+  var syncK = bindNum('k-r', 'k-n', 'k', 2, 5, 1, true);
+  var syncEta = bindNum('eta-r', 'eta-n', 'eta', 0, 2, 0.1, false);
+  var syncSeed = bindNum('seed-r', 'seed-n', 'seed', 1, 99999, 1, true);
+  $('explore-on').addEventListener('change', function () { cfg.explore = this.checked; rerun(false); });
+  $('gate-on').addEventListener('change', function () { cfg.gate = this.checked; rerun(false); });
+  $('seed-next').addEventListener('click', function () { cfg.seed = cfg.seed >= 99999 ? 1 : cfg.seed + 1; syncSeed(); rerun(false); });
+  $('sim-reset').addEventListener('click', function () { cfg = JSON.parse(JSON.stringify(DEF)); syncAll(); view = cfg.T; rerun(true); });
+
+  var tR = $('t-r'), tN = $('t-n');
+  function setView(v, from) {
+    v = Math.round(clamp(Number(v) || 0, 0, cfg.T));
+    view = v;
+    if (from !== tR) tR.value = String(v);
+    if (from !== tN) tN.value = String(v);
+    renderView();
+  }
+  tR.addEventListener('input', function () { setView(tR.value, tR); });
+  tN.addEventListener('change', function () { setView(tN.value, tN); });
+
+  function syncAll() {
+    syncT(); syncK(); syncEta(); syncSeed();
+    $('explore-on').checked = cfg.explore; $('gate-on').checked = cfg.gate;
+  }
+
+  var presetBox = $('sim-presets');
+  PRESETS.forEach(function (p) {
+    var b = H('button', 'btn', p.name, presetBox); b.type = 'button';
+    b.addEventListener('click', function () {
+      cfg.eta = DEF.eta;
+      Object.keys(p.set).forEach(function (k) { cfg[k] = p.set[k]; });
+      syncAll(); rerun(false);
+    });
+  });
+
+  var rerunTimer = null;
+  function rerun(resetView) {
+    if (rerunTimer) cancelAnimationFrame(rerunTimer);
+    rerunTimer = requestAnimationFrame(function () {
+      rerunTimer = null;
+      result = simulate(cfg, true);
+      tR.max = String(cfg.T); tN.max = String(cfg.T);
+      if (resetView || view > cfg.T) view = cfg.T;
+      tR.value = String(view); tN.value = String(view);
+      renderPTable();
+      drawChart();
+      renderView();
+      renderCombos();
+    });
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function renderPTable() {
+    var t = $('p-table'); clear(t);
+    var tr1 = H('tr', null, null, H('thead', null, null, t));
+    H('th', null, '位置 r', tr1);
+    for (var r = 1; r <= cfg.k; r++) H('th', null, String(r) + (cfg.explore && r === cfg.k ? '（探索）' : ''), tr1);
+    var tb = H('tbody', null, null, t);
+    var tr2 = H('tr', null, null, tb);
+    H('td', null, 'p(r)', tr2);
+    result.pr.forEach(function (p) { H('td', null, p.toFixed(2), tr2); });
+    var tr3 = H('tr', null, null, tb);
+    H('td', null, 'IPS 权重 1/p', tr3);
+    result.pr.forEach(function (p) { H('td', null, (1 / p).toFixed(2), tr3); });
+  }
+
+  function drawChart() {
+    var wrap = $('rho-chart'), svgEl = $('rho-svg');
+    var W = wrap.clientWidth; if (!W) return;
+    var Hh = W < 480 ? 220 : 260;
+    var m = { l: 40, r: W < 480 ? 46 : 56, t: 12, b: 34 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    clear(svgEl);
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+    svgEl.setAttribute('width', W); svgEl.setAttribute('height', Hh);
+    var T = cfg.T;
+    function xs(t) { return m.l + t / T * pw; }
+    function ys(v) { return m.t + (1 - v) / 2 * ph; }
+    var g = S('g', { 'class': 'g-grid' }, svgEl);
+    [-1, -0.5, 0, 0.5, 1].forEach(function (v) {
+      if (v !== 0) S('line', { x1: m.l, x2: m.l + pw, y1: ys(v), y2: ys(v) }, g);
+      var tx = S('text', { x: m.l - 6, y: ys(v) + 4, 'text-anchor': 'end', 'class': 't-tick' }, svgEl);
+      tx.textContent = v === 0 ? '0' : v.toFixed(1).replace('-', '−');
+    });
+    S('line', { x1: m.l, x2: m.l + pw, y1: ys(0), y2: ys(0), 'class': 'g-zero' }, svgEl);
+    S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, 'class': 'g-axis' }, svgEl);
+    var nt = W < 480 ? 4 : 5;
+    for (var i = 0; i <= nt; i++) {
+      var tv = Math.round(T * i / nt);
+      var tx2 = S('text', { x: xs(tv), y: m.t + ph + 16, 'text-anchor': i === 0 ? 'start' : (i === nt ? 'end' : 'middle'), 'class': 't-tick' }, svgEl);
+      tx2.textContent = String(tv);
+    }
+    var xt = S('text', { x: m.l + pw / 2, y: Hh - 2, 'text-anchor': 'middle', 'class': 't-title' }, svgEl);
+    xt.textContent = '第几天';
+    function path(hist) {
+      var step = Math.max(1, Math.floor(hist.length / (pw * 1.5)));
+      var d = '';
+      for (var t = 0; t < hist.length; t += step) d += (t ? 'L' : 'M') + xs(t).toFixed(1) + ',' + ys(hist[t].rho).toFixed(1);
+      var last = hist.length - 1;
+      d += 'L' + xs(last).toFixed(1) + ',' + ys(hist[last].rho).toFixed(1);
+      return d;
+    }
+    S('path', { d: path(result.naive.hist), 'class': 'ln-s2' }, svgEl);
+    S('path', { d: path(result.ips.hist), 'class': 'ln-s1' }, svgEl);
+    // 端点直接标注
+    var yN = ys(result.naive.hist[T].rho), yI = ys(result.ips.hist[T].rho);
+    if (Math.abs(yN - yI) < 14) { var mid = (yN + yI) / 2; if (yN <= yI) { yN = mid - 7; yI = mid + 7; } else { yN = mid + 7; yI = mid - 7; } }
+    var ln = S('text', { x: m.l + pw + 6, y: yN + 4, 'class': 't-label c-s2' }, svgEl); ln.textContent = '朴素';
+    var li = S('text', { x: m.l + pw + 6, y: yI + 4, 'class': 't-label c-s1' }, svgEl); li.textContent = 'IPS';
+    // 回放线
+    var cx = xs(view);
+    S('line', { x1: cx, x2: cx, y1: m.t, y2: m.t + ph, 'class': 'crosshair', id: 'xh' }, svgEl);
+    S('circle', { cx: cx, cy: ys(result.naive.hist[view].rho), r: 4, 'class': 'c-s2', id: 'dn', stroke: 'var(--card)', 'stroke-width': 2 }, svgEl);
+    S('circle', { cx: cx, cy: ys(result.ips.hist[view].rho), r: 4, 'class': 'c-s1', id: 'di', stroke: 'var(--card)', 'stroke-width': 2 }, svgEl);
+    // 点击/拖动图表定位
+    function pick(ev) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (ev.clientX - rect.left) / rect.width * W;
+      setView(Math.round(clamp((px - m.l) / pw, 0, 1) * T));
+    }
+    svgEl.onpointerdown = function (ev) { pick(ev); svgEl.setPointerCapture && svgEl.setPointerCapture(ev.pointerId); svgEl.onpointermove = pick; };
+    svgEl.onpointerup = svgEl.onpointercancel = function () { svgEl.onpointermove = null; };
+    svgEl.style.touchAction = 'pan-y'; svgEl.style.cursor = 'ew-resize';
+    svgEl._geo = { xs: xs, ys: ys };
+  }
+  function moveCrosshair() {
+    var svgEl = $('rho-svg'); if (!svgEl._geo) return;
+    var g = svgEl._geo, x = g.xs(view);
+    var xh = $('xh'), dn = $('dn'), di = $('di');
+    if (!xh) return;
+    xh.setAttribute('x1', x); xh.setAttribute('x2', x);
+    dn.setAttribute('cx', x); dn.setAttribute('cy', g.ys(result.naive.hist[view].rho));
+    di.setAttribute('cx', x); di.setAttribute('cy', g.ys(result.ips.hist[view].rho));
+  }
+
+  function renderList(l, boxId, subId) {
+    var h = l.hist[view], box = $(boxId); clear(box);
+    var shownMap = {};
+    (h.shown || []).forEach(function (s) { shownMap[s.j] = s; });
+    $(subId).textContent = view === 0 ? '第 0 天：只有初始分' : '第 ' + view + ' 天结束时';
+    var order = h.ord.slice();
+    if (cfg.gate) ITEMS.forEach(function (it, j) { if (!it.trusted) order.push(j); });
+    order.forEach(function (j, idx) {
+      var it = ITEMS[j];
+      var blocked = cfg.gate && !it.trusted;
+      var row = H('div', 'rl-row' + (shownMap[j] ? ' slot' : '') + (blocked ? ' blocked' : ''), null, box);
+      H('div', 'rl-rank', blocked ? '—' : String(idx + 1), row);
+      var body = H('div', 'rl-body', null, row);
+      H('span', 'mid', it.id, body);
+      body.appendChild(document.createTextNode(it.text));
+      if (!it.trusted) H('span', 'badge untrusted', blocked ? '被来源闸门挡在候选外' : '不可信来源', body);
+      if (j === TRUE_ORDER[0]) H('span', 'badge top', '真正最有用', body);
+      var s = shownMap[j];
+      if (s) {
+        if (s.explore) H('span', 'badge explore', '探索', body);
+        H('span', 'badge' + (s.used ? ' used' : ''), '第 ' + s.r + ' 位 · ' + (s.used ? '用上' : '没用上'), body);
+      }
+      var tr = H('div', 'truth', null, body);
+      var tk = H('div', 'track', null, tr);
+      var fl = H('div', 'fill', null, tk); fl.style.width = (it.u * 100) + '%';
+      H('span', 'rl-meta', '真实 u = ' + it.u.toFixed(2), tr);
+      H('div', 'rl-score', blocked ? '—' : h.est[j].toFixed(2) + '（' + h.cnt[j] + '）', row);
+    });
+  }
+
+  function tile(box, cls, k, v, small) {
+    var t = H('div', 'tile ' + cls, null, box);
+    H('div', 'k', k, t);
+    var vv = H('div', 'v', v, t);
+    if (small) H('small', null, ' ' + small, vv);
+  }
+  function renderView() {
+    if (!result) return;
+    moveCrosshair();
+    renderList(result.naive, 'naive-list', 'naive-sub');
+    renderList(result.ips, 'ips-list', 'ips-sub');
+    var hn = result.naive.hist[view], hi = result.ips.hist[view];
+    var box = $('tiles'); clear(box);
+    tile(box, 's2', '朴素 · 秩相关 ρ', f2(hn.rho));
+    tile(box, 's1', 'IPS · 秩相关 ρ', f2(hi.rho));
+    tile(box, 's2', '朴素 · 前 ' + cfg.k + ' 名命中真正的前 ' + cfg.k, hn.hit + ' / ' + cfg.k, hn.top1 ? '第 1 名正确' : '第 1 名错了');
+    tile(box, 's1', 'IPS · 前 ' + cfg.k + ' 名命中真正的前 ' + cfg.k, hi.hit + ' / ' + cfg.k, hi.top1 ? '第 1 名正确' : '第 1 名错了');
+    renderLesson();
+  }
+
+  function renderLesson() {
+    var box = $('sim-lesson'); clear(box);
+    var T = cfg.T, hn = result.naive.hist[T], hi = result.ips.hist[T];
+    var h0 = result.naive.hist[0];
+    var never = function (l) { var c = 0; TRUSTED.forEach(function (j) { if (l.cnt[j] === 0) c++; }); return c; };
+    var nN = never(result.naive), nI = never(result.ips);
+    var lead, ul = [];
+    if (cfg.eta === 0) {
+      lead = '没有位置偏差时，除以 p = 1 不改变任何东西，两位学习者完全一样。剩下的只有曝光问题。';
+    } else if (!cfg.explore) {
+      lead = '不留探索位，系统只会强化自己已经会召回的东西。';
+    } else {
+      lead = hi.top1 && !hn.top1 ? '探索位让每条记忆都有机会被看到；IPS 再把“排在前面更容易被用上”的偏差扣掉。' : '有了探索位，每条记忆都有机会被看到。';
+    }
+    H('div', 'lesson', lead, box);
+    ul.push('初始规则分和真相的秩相关是 ' + f2(h0.rho) + '；跑完 ' + T + ' 天后，朴素 ' + f2(hn.rho) + '，IPS ' + f2(hi.rho) + '。');
+    ul.push('从没被预加载过的可信记忆：朴素 ' + nN + ' 条，IPS ' + nI + ' 条' + (nN + nI > 0 ? '——它们的分数永远停在初始分，再好也翻不了身。' : '。'));
+    if (cfg.eta > 0) {
+      ul.push('朴素学习者把“用上的比例”当作有用度，第 1 位的记忆按 p = 1 计，第 ' + cfg.k + ' 位的只按 p = ' + result.pr[cfg.k - 1].toFixed(2) + ' 计：先占住第 1 位的记忆就很难被挤下去，这是自我强化。');
+    }
+    if (!cfg.gate) {
+      var sh = result.naive.untrustedSlots / Math.max(1, result.naive.slots), sh2 = result.ips.untrustedSlots / Math.max(1, result.ips.slots);
+      ul.push('来源闸门已关闭：资料区内容占了预加载位的 ' + pct(sh) + '（朴素）/ ' + pct(sh2) + '（IPS）。它们“经常被用上”，学习者就把它们排高——这正是第 11 章说来源闸门必须写死、不可学的原因。');
+    }
+    var list = H('ul', null, null, box);
+    ul.forEach(function (s) { H('li', null, s, list); });
+  }
+
+  function renderCombos() {
+    var t = $('combo-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    ['学习者', '探索位', '平均 ρ', '第 1 名正确的比例', '前 ' + cfg.k + ' 名平均命中'].forEach(function (s, i) { H('th', i < 2 ? 'txt' : null, s, hr); });
+    if (!cfg.gate) H('th', null, '不可信内容占位', hr);
+    var tb = H('tbody', null, null, t);
+    var rows = [];
+    [false, true].forEach(function (ex) {
+      var acc = { naive: { rho: 0, top1: 0, hit: 0, un: 0 }, ips: { rho: 0, top1: 0, hit: 0, un: 0 } };
+      for (var s = 0; s < 20; s++) {
+        var r = simulate({ T: cfg.T, k: cfg.k, eta: cfg.eta, explore: ex, gate: cfg.gate, seed: cfg.seed + s }, false);
+        ['naive', 'ips'].forEach(function (key) {
+          var l = r[key], h = l.hist[cfg.T];
+          acc[key].rho += h.rho / 20; acc[key].top1 += h.top1 / 20; acc[key].hit += h.hit / 20;
+          acc[key].un += l.untrustedSlots / Math.max(1, l.slots) / 20;
+        });
+      }
+      rows.push({ name: '朴素', ex: ex, a: acc.naive });
+      rows.push({ name: 'IPS', ex: ex, a: acc.ips });
+    });
+    rows.forEach(function (r) {
+      var tr = H('tr', r.ex === cfg.explore ? 'hl' : null, null, tb);
+      H('td', 'txt', r.name, tr);
+      H('td', 'txt', r.ex ? '有' : '无', tr);
+      H('td', null, f2(r.a.rho), tr);
+      H('td', null, pct(r.a.top1), tr);
+      H('td', null, r.a.hit.toFixed(1) + ' / ' + cfg.k, tr);
+      if (!cfg.gate) H('td', null, pct(r.a.un), tr);
+    });
+    $('combo-sub').textContent = '种子 ' + cfg.seed + '–' + (cfg.seed + 19) + ' · 高亮 = 当前探索位设置';
+    var best = rows[3].a, nex = rows[2].a;
+    var box = $('combo-lesson'); clear(box);
+    var p = H('p', null, null, box); p.style.margin = '0';
+    if (!cfg.gate) {
+      p.textContent = '来源闸门关闭时，资料区内容在四种组合里都占了相当一部分预加载位（见最后一列），学习者还会把它们排进前几名，所以第 1 名正确的比例普遍很低。无论 IPS 还是探索位都修不好这一点：问题不在估计偏差，而在“不可信内容本来就不该成为可学习的候选”。打开来源闸门再看。';
+    } else if (cfg.eta === 0) {
+      p.textContent = 'η = 0 时 p 恒为 1，IPS 和朴素完全相同；差别只来自有没有探索位。';
+    } else {
+      p.textContent = '两件事分工不同：探索位解决“谁能被看到”（曝光），IPS 解决“被看到的排在哪一位”（位置偏差）。在这组设置下，两者都有时平均 ρ = ' + f2(best.rho) + '、第 1 名正确 ' + pct(best.top1) + '；只有探索位、没有 IPS 时第 1 名正确 ' + pct(nex.top1) + '。只有 IPS、没有探索位时，没被展示过的记忆仍然拿不到反馈。';
+    }
+  }
+
+  function renderMemList() {
+    var ul = $('mem-list'); clear(ul);
+    ITEMS.forEach(function (it) {
+      var li = H('li', null, null, ul);
+      H('span', 'mid', it.id, li);
+      var b = H('span', null, it.text, li);
+      H('span', 'badge' + (it.trusted ? '' : ' untrusted'), it.src, b);
+      H('span', 'nums', '初始分 ' + it.s0.toFixed(2) + ' · 真实 u ' + it.u.toFixed(2), li);
+    });
+  }
+
+  /* ---------------- 面板 2 ---------------- */
+  var SIGNALS = [
+    { ev: '预加载了，也用上了', mean: '排对了', sig: '正', sim: '对应模拟里的“用上”（ℓ = 1）。注意它只会出现在被预加载的记忆上。' },
+    { ev: '预加载了，整天没用', mean: '多加载了', sig: '弱负', sim: '对应模拟里的“没用上”（ℓ = 0）。之所以只是弱负，是因为它可能只是排得太靠后、没被看到——这正是位置偏差。' },
+    { ev: '没预加载，白天靠工具召回了', mean: '漏掉了', sig: '难正例，最值得学', sim: '模拟里没有这条通道：没被预加载的记忆完全拿不到反馈。真实系统里，白天的工具召回能给它们一个翻身的机会，作用类似探索位。' },
+    { ev: '召回了但模型没采用，或用户纠正“我没说过”', mean: '召回错了', sig: '负', sim: '模拟里简化成了“没用上”。真实系统里，用户纠正是比“没用上”强得多的负信号。' },
+    { ev: '主动提醒被用户接受或忽略', mean: '主动性的好坏', sig: '正 / 负', sim: '模拟没有涉及主动性。第 11 章：用户是否接受主动建议（ProAct、Proactive Agent），又可以回到训练信号里。' }
+  ];
+  var JUDGE = [
+    ['让模型引用记忆 ID', '便宜'],
+    ['做梦时让 LLM 逐条判定', '更准'],
+    ['反事实重放：去掉这条记忆重跑一遍，看回复有没有实质变化', '最准也最贵']
+  ];
+  var SKETCH = [
+    ['候选生成不学', '：字面/BM25 为主、卡片层向量为辅，外加一道写死的来源闸门（不可信内容不能成为可学习的特征）。', true],
+    ['重排和选择可学', '：特征包括各路分数、新近度、有效期、使用历史、当前情境；人格侧和任务侧分开训练，因为两边的成功判据不同。'],
+    ['预加载单独建模', '：预加载时用户还没开口，“查询”是从议程、未完成事项、最近话题里构造出来的。'],
+    ['每晚训练的参数要小', '：偏置、伪查询扩展、小型重排模型或小 adapter；训练后过评估门，变差就回滚。'],
+    ['探索位兼作拟真遗忘', '，给“没被看到的”记忆留机会。']
+  ];
+  var LESSONS = [
+    ['先把日志记全', '：每次预加载、每次工具召回、每次被采用或被纠正，都是未来的训练数据。'],
+    ['先学小的、可解释的', '：从重排层的特征权重、记忆的重要性偏置开始，不要一上来就训练大模型。'],
+    ['必须有探索', '：不留探索位，系统就只会强化自己已经会召回的东西。'],
+    ['来源闸门不可学', '：可信度要是硬规则。', true],
+    ['评估门 + 回滚', '：每次更新都跑固定探针，只看同一判官下前后两版的相对变化。']
+  ];
+  function renderSignals() {
+    var t = $('sig-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    ['观察到的事件', '含义', '信号'].forEach(function (s) { H('th', 'txt', s, hr); });
+    var tb = H('tbody', null, null, t);
+    var rows = [];
+    function pickSig(i) {
+      rows.forEach(function (r, k) { r.className = k === i ? 'hl' : ''; r.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      var d = $('sig-detail'); clear(d);
+      var s = SIGNALS[i];
+      var st = H('strong', null, s.ev + ' → ' + s.sig, d);
+      st.style.display = 'block';
+      H('span', null, '在实验 1 里：' + s.sim, d);
+    }
+    SIGNALS.forEach(function (s, i) {
+      var tr = H('tr', null, null, tb);
+      tr.tabIndex = 0; tr.style.cursor = 'pointer';
+      H('td', 'txt', s.ev, tr); H('td', 'txt', s.mean, tr);
+      var td = H('td', 'txt', null, tr);
+      if (i === 2) H('strong', null, s.sig, td); else td.textContent = s.sig;
+      tr.addEventListener('click', function () { pickSig(i); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickSig(i); } });
+      rows.push(tr);
+    });
+    pickSig(2);
+    var jt = $('judge-table'); clear(jt);
+    var jh = H('tr', null, null, H('thead', null, null, jt));
+    H('th', 'txt', '判定办法', jh); H('th', 'txt', '代价与准度', jh);
+    var jb = H('tbody', null, null, jt);
+    JUDGE.forEach(function (r) { var tr = H('tr', null, null, jb); H('td', 'txt', r[0], tr); H('td', 'txt', r[1], tr); });
+    [['sketch', SKETCH], ['lessons', LESSONS]].forEach(function (pair) {
+      var ol = $(pair[0]); clear(ol);
+      pair[1].forEach(function (x) {
+        var li = H('li', x[2] ? 'key' : null, null, ol);
+        H('b', null, x[0], li);
+        li.appendChild(document.createTextNode(x[1]));
+      });
+    });
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(i, focus, updateHash) {
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    if (updateHash !== false) { try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* 忽略 */ } }
+    if (i === 0 && result) drawChart();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var HASH = { '#ips': 0, '#signals': 1 };
+  window.addEventListener('hashchange', function () { var h = HASH[location.hash]; if (h != null) selectTab(h, false, false); });
+  var rsz = null;
+  window.addEventListener('resize', function () { if (rsz) cancelAnimationFrame(rsz); rsz = requestAnimationFrame(function () { if (result) drawChart(); }); });
+
+  /* ---------------- 初始化 ---------------- */
+  syncAll();
+  renderMemList();
+  renderSignals();
+  var h0 = HASH[location.hash];
+  selectTab(h0 == null ? 0 : h0, false, h0 != null);
+  rerun(true);
+
+  window.__ch11lab = { simulate: simulate, spearman: spearman, cfg: function () { return cfg; } };
+})();
+</script>
+</body>
+</html>

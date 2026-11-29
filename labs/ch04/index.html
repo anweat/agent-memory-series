@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章实验室：索引与检索 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #191919;
+  --text2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --s1: #257de0;
+  --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12);
+  --muted-bar: #c2c2c2;
+  --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3;
+  --good-text: #006c10;
+  --good-wash: rgba(0, 108, 16, 0.09);
+  --s2-text: #b5480f;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --card: #191919;
+    --text: #efefef;
+    --text2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #338ced;
+    --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18);
+    --muted-bar: #4a4a4a;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323;
+    --good-text: #53c556;
+    --good-wash: rgba(83, 197, 86, 0.13);
+    --s2-text: #f08a55;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+.num-cell { font-variant-numeric: tabular-nums; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .grid2, .gridEven { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+
+/* controls */
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted, .ctl > .lbl .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; min-width: 0; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], input[type="text"], select, textarea {
+  font: inherit; font-size: 0.92rem; padding: 5px 8px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+}
+input[type="number"] { width: 5.6em; font-variant-numeric: tabular-nums; padding: 4px 6px; }
+input[type="text"] { width: 100%; min-width: 0; font-size: 1rem; padding: 7px 10px; }
+select { max-width: 100%; }
+textarea { width: 100%; min-height: 15em; line-height: 1.55; resize: vertical; display: block; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--axis);
+  border-radius: 999px; cursor: pointer; font-size: 0.88rem; user-select: none; position: relative;
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.presets .btn { font-size: 0.84rem; padding: 4px 10px; border-radius: 999px; }
+.qlabel { font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout strong { font-weight: 650; }
+.callout ul { margin: 4px 0 0; padding-left: 1.2em; }
+.callout li { margin: 2px 0; }
+.lesson { font-size: 1.05rem; font-weight: 650; margin-bottom: 2px; }
+.flag { display: inline-block; font-size: 0.78rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 11em; }
+tr.hl td { background: var(--s1-wash); }
+tr.dim td { color: var(--text2); }
+
+/* corpus */
+.corpus > summary { font-size: 0.95rem; color: var(--text); font-weight: 600; }
+.corpus[open] > summary { margin-bottom: 8px; }
+.mem-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.86rem; }
+.mem-list li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.mem-list .mid { color: var(--text2); font-variant-numeric: tabular-nums; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--axis); font-size: 0.88rem; line-height: 1.75; max-width: 100%; overflow-wrap: anywhere; }
+.chip.hit { border-color: var(--s1); background: var(--s1-wash); }
+.chip.miss { border-style: dashed; color: var(--text2); }
+.chip sub { font-size: 0.7rem; color: var(--text2); vertical-align: baseline; }
+.chip.concept { border-color: var(--s1); }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 12px; }
+.mode-card h3 { margin-bottom: 2px; }
+.mode-card .desc { font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+.mode-card .hits { font-size: 0.84rem; margin-top: 8px; }
+.mode-card .hits b { font-variant-numeric: tabular-nums; }
+mark { background: var(--s1-wash); color: inherit; border-bottom: 2px solid var(--s1); padding: 0 1px; border-radius: 2px; }
+.tokrow { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--grid); align-items: start; font-size: 0.86rem; }
+.tokrow .nm { font-weight: 600; }
+@media (max-width: 480px) { .tokrow { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* ranked lists */
+.rl { display: flex; flex-direction: column; }
+.rl-row { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; gap: 4px 8px; padding: 7px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.rl-row:last-child { border-bottom: 0; }
+.rl-rank { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text2); text-align: right; }
+.rl-body { min-width: 0; font-size: 0.9rem; }
+.rl-body .mid { color: var(--text2); font-size: 0.8rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rl-score { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.88rem; text-align: right; white-space: nowrap; }
+.bar { height: 6px; border-radius: 0 3px 3px 0; background: var(--s1); margin-top: 4px; min-width: 2px; }
+.bar.alt { background: var(--s2); }
+.rl-row.target { box-shadow: inset 3px 0 0 var(--good-text); background: var(--good-wash); }
+.rl-row.distract { box-shadow: inset 3px 0 0 var(--s2); background: var(--s2-wash); }
+.rl-row.target .rl-rank, .rl-row.distract .rl-rank { color: var(--text); }
+.badge { display: inline-block; font-size: 0.74rem; font-weight: 650; padding: 0 6px; border-radius: 999px; line-height: 1.6; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
+.badge.target { color: var(--good-text); border: 1px solid var(--good-text); }
+.badge.distract { color: var(--s2-text); border: 1px solid var(--s2); }
+.badge.dup { color: var(--text2); border: 1px solid var(--axis); }
+.empty { color: var(--text2); font-size: 0.9rem; padding: 10px 0; }
+.brk { margin-top: 6px; }
+.brk table { font-size: 0.8rem; }
+.brk .sumline { font-size: 0.8rem; color: var(--text2); margin-top: 4px; overflow-wrap: anywhere; }
+
+/* topic vectors */
+.tv { display: inline-flex; gap: 2px; vertical-align: -1px; margin-left: 4px; }
+.tv i { display: block; width: 7px; height: 11px; border-radius: 2px; background: var(--grid); position: relative; overflow: hidden; }
+.tv i b { position: absolute; inset: 0; background: var(--s1); }
+.tv-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.78rem; color: var(--text2); }
+.qv { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.qv .cell { text-align: center; font-size: 0.76rem; color: var(--text2); min-width: 0; }
+.qv .track { height: 44px; background: var(--grid); border-radius: 4px; position: relative; overflow: hidden; }
+.qv .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s1); }
+.qv .val { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
+
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 560px) { .cmp { grid-template-columns: minmax(0, 1fr); } }
+.cmp ol { margin: 4px 0 0; padding-left: 1.6em; font-size: 0.88rem; }
+.cmp li { margin: 4px 0; }
+.cmp li.out { color: var(--text2); text-decoration: line-through; text-decoration-color: var(--axis); }
+.cmp li.in { font-weight: 600; }
+
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .qv { gap: 3px; }
+}
+@media (forced-colors: active) {
+  .bar, .tv i b, .qv .fill { forced-color-adjust: none; }
+}
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 4 章 · 索引与检索</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 4 章实验室：索引与检索</h1>
+  <p>三个小实验，配合「第 4 章 索引与检索」使用。用同一个记忆库和同一句查询，依次看：中文怎么切词、BM25 怎么打分、关键词检索和“语义检索”怎么融合与重排。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<details class="card corpus" id="corpus-box">
+  <summary>记忆库：<span id="corpus-count">33</span> 条虚构的个人 agent 记忆（示例数据，可编辑）</summary>
+  <p class="small muted">全部是虚构的示例数据：一位用户和 agent 聊天时留下的记忆，涉及猫「橘子」、搬家、面试、旅行、饮食、朋友等。其中故意放了<strong>同义陷阱</strong>（「我家猫」和「橘子」说的是同一只猫，字面却毫不相干）、<strong>同形陷阱</strong>（超市买的水果橘子）和<strong>话题相近但事实无关</strong>的干扰项。</p>
+  <label class="qlabel" for="corpus-ta">每行一条记忆（改完自动生效）</label>
+  <textarea id="corpus-ta" spellcheck="false"></textarea>
+  <div class="row-btns">
+    <button type="button" class="btn" id="corpus-reset">恢复默认记忆库</button>
+    <span class="small muted" id="corpus-status" aria-live="polite"></span>
+  </div>
+  <p class="small muted" style="margin:8px 0 0">内置记忆的主题向量（实验 3 用）是手工标注的；你修改或新增的行，主题向量由页面内置的小词表自动推断，会粗糙得多。</p>
+  <details>
+    <summary>查看编号与主题向量</summary>
+    <div class="tv-legend" id="corpus-legend" style="margin-top:6px"></div>
+    <ul class="mem-list" id="corpus-list"></ul>
+  </details>
+</details>
+
+<div class="tabs" role="tablist" aria-label="实验选择" style="margin-top:16px">
+  <button class="tab" role="tab" id="tab-tok" aria-controls="panel-tok" aria-selected="true" data-hash="tokenize"><span class="num">1</span>中文切词</button>
+  <button class="tab" role="tab" id="tab-bm25" aria-controls="panel-bm25" aria-selected="false" tabindex="-1" data-hash="bm25"><span class="num">2</span>BM25 打分</button>
+  <button class="tab" role="tab" id="tab-fus" aria-controls="panel-fus" aria-selected="false" tabindex="-1" data-hash="fusion"><span class="num">3</span>融合与重排</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-tok" role="tabpanel" aria-labelledby="tab-tok">
+  <div class="intro">
+    <h2>中文切词：先切成词，才能建倒排索引</h2>
+    <p>关键词检索的第一步是把文本切成 token，再为每个 token 记下“出现在哪些记忆里”（倒排索引）。英文有空格，中文没有：切法不同，同一句查询能命中的记忆就完全不同。下面用同一句话对比五种切法。</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <label class="qlabel" for="q-tok">查询句（三个实验共用）</label>
+      <input type="text" class="q-input" id="q-tok" autocomplete="off">
+      <div class="presets" data-presets></div>
+    </div>
+    <div class="modes" id="tok-modes"></div>
+    <div class="callout small" id="tok-insight"></div>
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline">
+        <h3 style="margin:0">命中矩阵：哪个查询词命中了哪条记忆</h3>
+        <span class="small muted">只列出至少被一种切法命中的记忆</span>
+      </div>
+      <div class="tbl-wrap"><table id="tok-matrix"></table></div>
+    </div>
+    <div class="card">
+      <h3>反过来看：一条记忆被切成了什么</h3>
+      <label class="qlabel small" for="tok-doc">选一条记忆</label>
+      <select id="tok-doc"></select>
+      <div id="tok-doc-rows" style="margin-top:8px"></div>
+      <p class="small muted" style="margin:8px 0 0">比如 M01 里的「橘猫」：单字和 bigram 切法能拆出「猫」，词典分词把「橘猫」当成一个词，查「猫」反而查不到它。</p>
+    </div>
+    <div class="card small">
+      <h3>五种切法的说明与简化</h3>
+      <ul style="margin:0;padding-left:1.2em" class="muted">
+        <li><strong>unicode61 规则</strong>：按 SQLite FTS5 默认分词器 unicode61 的规则推断——连续的字母、数字（汉字也算字母）合成一个 token，只在空格和标点处断开，并转小写。本页没有调用真实的 SQLite。</li>
+        <li><strong>单字</strong>：每个汉字一个 token，连续的英文字母/数字保留为一个 token。这是示意实现，ReMe 等项目实际使用的正则可能略有不同。</li>
+        <li><strong>bigram / trigram</strong>：在每段连续文字里按 2 / 3 个字滑动切分。长度不足 n 的片段整体保留为一个 token（所以它几乎匹配不到文档里的 n-gram）。真实的 FTS5 trigram 分词器不在标点处断开，并且少于 3 个字符的查询串用 MATCH 查不到任何行。</li>
+        <li><strong>词典分词</strong>：内置一个约 300 词、覆盖本记忆库的小词典，用正向最大匹配（每次取最长的词典词）。这只是示意 jieba 的效果：真实的 jieba 用大词典 + 动态规划选最可能的切法，并用 HMM 处理未登录词，结果会有差别。</li>
+        <li>所有切法都去掉标点，不做停用词过滤。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-bm25" role="tabpanel" aria-labelledby="tab-bm25" hidden>
+  <div class="intro">
+    <h2>BM25 打分：只认字面，但认得很聪明</h2>
+    <p>BM25 给“查询词在记忆里出现”打分：越稀有的词（IDF 高）越值钱；同一个词出现多次有加成但会饱和（k1 控制）；长记忆里的命中要打折（b 控制）。它不懂意思——字面没出现，分数就是 0。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <label class="qlabel" for="q-bm25">查询句</label>
+      <input type="text" class="q-input" id="q-bm25" autocomplete="off">
+      <div class="presets" data-presets></div>
+      <fieldset style="margin-top:14px">
+        <legend>分词方式</legend>
+        <div class="seg" data-modeseg="bm25"></div>
+      </fieldset>
+      <div class="ctl">
+        <label for="k1-n"><span class="mono">k1</span> 词频饱和 <span class="muted small">（越大，重复出现越值钱）</span></label>
+        <input type="range" id="k1-r" min="0.5" max="3" step="0.05" aria-label="k1 滑块">
+        <input type="number" id="k1-n" min="0.5" max="3" step="0.05">
+      </div>
+      <div class="ctl" style="margin-bottom:6px">
+        <label for="b-n"><span class="mono">b</span> 长度归一化 <span class="muted small">（0 = 不管长短，1 = 完全按长度打折）</span></label>
+        <input type="range" id="b-r" min="0" max="1" step="0.05" aria-label="b 滑块">
+        <input type="number" id="b-n" min="0" max="1" step="0.05">
+      </div>
+      <button type="button" class="btn" id="bm25-reset">恢复默认 k1 = 1.2、b = 0.75</button>
+    </div>
+
+    <div class="stack">
+      <div class="card formula">
+        <div class="eq big">score(D, Q) = Σ<sub>q∈Q</sub> IDF(q) · tf·(k1+1) / (tf + k1·(1 − b + b·|D|/avgdl))</div>
+        <div class="eq">IDF(q) = ln( (N − df + 0.5) / (df + 0.5) + 1 )</div>
+        <div class="eq" id="bm25-stats" style="margin-top:6px"></div>
+        <p class="small muted" style="margin:8px 0 0">tf：词 q 在记忆 D 里出现的次数；df：含有 q 的记忆条数；|D|：记忆 D 的 token 数；avgdl：平均 token 数。查询词先去重再求和。IDF 采用 Lucene 的“+1”写法，恒为正；SQLite FTS5 的 bm25() 用不加 1 的 IDF（为负时截成一个极小正数），并把总分取负号返回，方便升序排列。</p>
+        <div class="tbl-wrap"><table id="bm25-idf"></table></div>
+      </div>
+      <div class="callout" id="bm25-trap"></div>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline">
+          <h3 style="margin:0">排序结果</h3>
+          <span class="small muted" id="bm25-count"></span>
+        </div>
+        <div class="rl" id="bm25-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 3 ======================= -->
+<section id="panel-fus" role="tabpanel" aria-labelledby="tab-fus" hidden>
+  <div class="intro">
+    <h2>融合与重排：两路召回，取长补短</h2>
+    <p>关键词检索抓得住原词但不懂同义词；语义检索懂“意思相近”，却会把“像但不是”的记忆排得很高。常见做法是两路各取前几名，用 RRF 按<strong>名次</strong>融合，再用 MMR 去掉彼此重复的结果。</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <label class="qlabel" for="q-fus">查询句</label>
+      <input type="text" class="q-input" id="q-fus" autocomplete="off">
+      <div class="presets" data-presets></div>
+      <fieldset style="margin:14px 0 6px">
+        <legend>BM25 一路的分词方式 <span class="muted small" style="font-weight:400">（与实验 2 同步；k1、b 也沿用实验 2，当前 <span id="fus-k1b"></span>）</span></legend>
+        <div class="seg" data-modeseg="fus"></div>
+      </fieldset>
+      <div class="small"><strong>语义一路</strong><span class="flag demo">示意：用手工主题向量代替真实 embedding</span></div>
+      <p class="small muted" style="margin:4px 0 6px">本页离线运行，跑不了真正的 embedding 模型。这里把每条记忆手工标成 8 个主题上的权重，查询里的词用一张小词表映射到主题，再算余弦相似度。它能模拟“懂同义词”和“被相似话题带偏”，但远比真实模型粗糙。</p>
+      <div class="small"><span class="muted">识别到的概念：</span><span class="chips" id="fus-concepts" style="display:inline-flex"></span></div>
+      <div class="qv" id="fus-qv" aria-label="查询的主题向量"></div>
+    </div>
+
+    <div class="gridEven">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline">
+          <h3 style="margin:0">BM25（关键词）前 10</h3>
+          <span class="small muted" id="fus-bm25-sub"></span>
+        </div>
+        <div class="rl" id="fus-bm25"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline">
+          <h3 style="margin:0">语义检索（示意）前 10</h3>
+          <span class="small muted">余弦相似度</span>
+        </div>
+        <div class="rl" id="fus-sem"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline">
+        <h3 style="margin:0">RRF 融合：RRF(d) = Σ 1 / (k + rank<sub>i</sub>(d))</h3>
+        <span class="small muted">rank 从 1 开始；没进某一路前 10 的，那一路不加分</span>
+      </div>
+      <div class="ctl" style="max-width:420px;margin-top:10px">
+        <label for="rrfk-n">平滑常数 <span class="mono">k</span> <span class="muted small">（越大，头几名和后几名的差距越小；常用 60）</span></label>
+        <input type="range" id="rrfk-r" min="1" max="200" step="1" aria-label="RRF k 滑块">
+        <input type="number" id="rrfk-n" min="0" max="1000" step="1">
+      </div>
+      <div class="callout small" id="fus-explain"></div>
+      <div class="tbl-wrap"><table id="fus-table"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>MMR 重排：别让五条结果说的是同一件事</h3>
+      <p class="small muted" style="margin-bottom:8px">从融合后的前 10 名里逐个挑出 5 条，每一步选 MMR 分最高的：MMR = λ · 相关度 − (1 − λ) · 与已选结果的最大相似度。相关度 = 融合分 ÷ 最高融合分；相似度 = 两条记忆主题向量的余弦（同样是示意）。</p>
+      <label class="chk"><input type="checkbox" id="mmr-on">启用 MMR</label>
+      <div class="ctl" style="max-width:420px">
+        <label for="lam-n"><span class="mono">λ</span> <span class="muted small">（1 = 只看相关度，等于不重排；越小越强调多样性）</span></label>
+        <input type="range" id="lam-r" min="0" max="1" step="0.05" aria-label="λ 滑块">
+        <input type="number" id="lam-n" min="0" max="1" step="0.05">
+      </div>
+      <div class="cmp" id="mmr-cmp"></div>
+      <div class="callout small" id="mmr-explain" style="margin-top:12px"></div>
+      <details>
+        <summary>查看 MMR 每一步的计算</summary>
+        <div class="tbl-wrap"><table id="mmr-table"></table></div>
+      </details>
+    </div>
+    <p class="small muted">简化假设：两路各取前 10 名；BM25 只返回得分大于 0 的记忆，语义一路只返回相似度大于 0 的记忆；同分按记忆编号先后排序。“要找的”“像但不是”标记只对预设查询给出，是本页为教学人工标注的。</p>
+  </div>
+</section>
+
+<footer>本页为单文件离线页面，不加载任何外部资源，也不发起网络请求。所有记忆、词典、主题向量均为虚构示例数据。</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 通用工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function f3(x) { return x.toFixed(3); }
+  function f4(x) { return x.toFixed(4); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function uniq(arr) { var seen = {}, out = []; arr.forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
+
+  /* ---------------- 主题与记忆库 ---------------- */
+  var TOPICS = ['宠物', '搬家', '工作', '旅行', '饮食', '朋友', '健康', '学习'];
+  // 每条：[文本, 8 维主题向量（宠物 搬家 工作 旅行 饮食 朋友 健康 学习）]，向量为手工标注的示意值
+  var BUILTIN = [
+    ['橘子是一只三岁的橘猫，前年冬天从小区门口捡回来的。', [1, 0, 0, 0, 0, 0, 0, 0]],
+    ['橘子最喜欢鸡肉味的冻干，换别的口味就一口都不吃。', [0.7, 0, 0, 0, 0.7, 0, 0, 0]],
+    ['又给橘子囤了两袋鸡肉冻干，它每次听到袋子响就跑过来。', [0.75, 0, 0, 0, 0.6, 0, 0, 0]],
+    ['橘子不碰鱼味罐头，只认鸡肉口味。', [0.7, 0, 0, 0, 0.68, 0, 0, 0]],
+    ['3月12日带橘子去宠物医院打了疫苗，医生让明年三月再来打一针。', [0.85, 0, 0, 0, 0, 0, 0.4, 0]],
+    ['我家猫最近掉毛很厉害，沙发上全是毛。', [0.9, 0.1, 0, 0, 0, 0, 0.2, 0]],
+    ['搬家那天把猫关在航空箱里，它叫了一路。', [0.6, 0.7, 0, 0, 0, 0, 0, 0]],
+    ['小林家的狗是一只柯基，只认一个牌子的进口狗粮。', [0.75, 0, 0, 0, 0.55, 0.35, 0, 0]],
+    ['周末在超市买了一箱橘子，很甜，就是有点贵。', [0, 0, 0, 0, 1, 0, 0, 0]],
+    ['10月3日搬到了新家，阿杰和小林开车过来帮忙搬了一下午。', [0, 0.8, 0, 0, 0, 0.6, 0, 0]],
+    ['新家在地铁5号线旁边，离公司近多了，通勤从一小时缩到二十分钟。', [0, 0.7, 0.5, 0, 0, 0, 0, 0]],
+    ['搬家前把旧沙发和书桌挂到二手平台卖掉了。', [0, 0.9, 0, 0, 0, 0, 0, 0]],
+    ['新家的房东姓周，房租每月5号前转账。', [0, 0.85, 0.1, 0, 0, 0, 0, 0]],
+    ['去年帮表姐搬家，下了大雨，纸箱全湿了。', [0, 0.8, 0, 0, 0, 0.3, 0, 0]],
+    ['阿杰下个月也要换房子，问我之前找的中介靠不靠谱。', [0, 0.75, 0, 0, 0, 0.55, 0, 0]],
+    ['下周二上午十点去望京面试产品经理岗位，要带上作品集。', [0, 0, 1, 0, 0, 0, 0, 0.1]],
+    ['面试官提前说了，二面会考一道数据分析题。', [0, 0, 0.9, 0, 0, 0, 0, 0.4]],
+    ['现在的公司周五可以远程办公，周一例会不能迟到。', [0, 0.1, 0.9, 0, 0, 0, 0, 0]],
+    ['前同事跳槽去了大厂，说那边加班很凶。', [0, 0, 0.9, 0, 0, 0.3, 0, 0]],
+    ['为了准备跳槽，每晚花一小时刷SQL题。', [0, 0, 0.7, 0, 0, 0, 0, 0.7]],
+    ['五一去了云南大理，在洱海边骑了一下午自行车。', [0, 0, 0, 1, 0, 0, 0.1, 0]],
+    ['大理那家菌子火锅特别好吃，下次还想去。', [0, 0, 0, 0.6, 0.8, 0, 0, 0]],
+    ['春节打算和爸妈去海南，机票还没订。', [0, 0, 0, 0.95, 0, 0.1, 0, 0]],
+    ['我喜欢吃辣，最爱川菜和火锅。', [0, 0, 0, 0, 1, 0, 0, 0]],
+    ['不吃香菜，点外卖要备注。', [0, 0, 0, 0, 0.95, 0, 0.1, 0]],
+    ['对芒果过敏，吃了嘴唇会肿。', [0, 0, 0, 0, 0.6, 0, 0.8, 0]],
+    ['小林的生日是11月20日，她最近迷上了手工巧克力。', [0, 0, 0, 0, 0.15, 0.95, 0, 0]],
+    ['阿杰的生日在8月，去年给他买了一个机械键盘。', [0, 0, 0.15, 0, 0, 0.9, 0, 0]],
+    ['上个月参加了大学室友的婚礼，随了八百块份子钱。', [0, 0, 0, 0, 0, 0.9, 0, 0.05]],
+    ['最近腰疼，医生建议少久坐，每小时起来活动一下。', [0, 0, 0.3, 0, 0, 0, 0.9, 0]],
+    ['每周三晚上去游泳，坚持两个月了。', [0, 0, 0, 0, 0, 0, 0.9, 0.1]],
+    ['在学日语，每天早上通勤路上背20个单词。', [0, 0, 0.1, 0, 0, 0, 0, 1]],
+    ['报了12月的日语N3考试，周末上网课。', [0, 0, 0, 0, 0, 0, 0, 1]]
+  ];
+  var BUILTIN_VEC = {};
+  BUILTIN.forEach(function (b) { BUILTIN_VEC[b[0]] = b[1]; });
+
+  // 预设查询：target = 要找的，distract = 像但不是（教学用的人工标注）
+  var PRESETS = [
+    { q: '我家猫喜欢吃什么', target: [BUILTIN[1][0]], distract: [BUILTIN[7][0]] },
+    { q: '橘子上次打疫苗是哪天', target: [BUILTIN[4][0]], distract: [BUILTIN[8][0]] },
+    { q: '搬家那天谁来帮忙了', target: [BUILTIN[9][0]], distract: [BUILTIN[14][0]] },
+    { q: '小林生日送什么礼物', target: [BUILTIN[26][0]], distract: [BUILTIN[28][0]] },
+    { q: '面试要准备什么', target: [BUILTIN[15][0], BUILTIN[16][0]], distract: [BUILTIN[18][0]] }
+  ];
+
+  /* ---------------- 小词典（正向最大匹配用，覆盖本记忆库与预设查询） ---------------- */
+  var DICT_WORDS = (
+    '橘子 一只 三岁 橘猫 前年 冬天 小区 门口 捡回来 喜欢 鸡肉味 鸡肉 冻干 别的 口味 一口 ' +
+    '两袋 每次 听到 袋子 跑过来 过来 鱼味 罐头 宠物医院 宠物 医院 疫苗 医生 明年 三月 一针 ' +
+    '我家 最近 掉毛 厉害 沙发 全是 搬家 那天 航空箱 一路 关在 小林 柯基 一个 牌子 进口 狗粮 ' +
+    '周末 超市 一箱 就是 有点 搬到 新家 阿杰 开车 帮忙 一下午 一下 下午 地铁 号线 旁边 公司 ' +
+    '通勤 一小时 小时 缩到 二十分钟 书桌 挂到 二手 平台 卖掉 房东 房租 每月 转账 去年 表姐 ' +
+    '大雨 纸箱 下个月 上个月 房子 之前 中介 靠不靠谱 下周二 上午 十点 望京 面试 产品经理 岗位 ' +
+    '带上 作品集 提前 二面 一道 数据分析 现在 可以 周五 周一 远程办公 例会 不能 迟到 同事 跳槽 ' +
+    '大厂 那边 加班 为了 准备 每晚 五一 云南 大理 洱海 一下午 自行车 那家 菌子 火锅 特别 好吃 ' +
+    '下次 还想 春节 打算 爸妈 海南 机票 还没 最爱 川菜 香菜 外卖 备注 芒果 过敏 嘴唇 生日 ' +
+    '迷上 手工 巧克力 机械键盘 参加 大学 室友 婚礼 八百块 份子钱 腰疼 建议 久坐 起来 活动 ' +
+    '每周三 晚上 游泳 坚持 两个月 日语 每天 早上 路上 单词 考试 网课 什么 什么时候 时候 上次 ' +
+    '哪天 礼物 朋友 猫咪 工作 旅行 旅游 喜欢吃 不喜欢 体检 学习 健康 饮食'
+  ).split(/\s+/);
+  // 「喜欢吃」放进词典会让“喜欢吃”与记忆里的“喜欢”“吃”对不上——这正是 jieba 类分词常见的问题，
+  // 但为了让默认演示更直观，这里把它移除，只保留「喜欢」。
+  var DICT = {};
+  var DICT_MAX = 1;
+  DICT_WORDS.forEach(function (w) {
+    if (!w || w === '喜欢吃') return;
+    DICT[w] = 1;
+    DICT_MAX = Math.max(DICT_MAX, Array.from(w).length);
+  });
+
+  /* ---------------- 主题词表（语义一路的示意“embedding”） ---------------- */
+  // 词 → { 主题下标: 权重 }
+  var LEX_SRC = {
+    '猫': { 0: 1 }, '我家猫': { 0: 1 }, '猫咪': { 0: 1 }, '橘猫': { 0: 1 }, '橘子': { 0: 1 }, '宠物': { 0: 1 },
+    '狗': { 0: 1 }, '狗粮': { 0: 0.7, 4: 0.5 }, '猫粮': { 0: 0.7, 4: 0.5 }, '冻干': { 0: 0.6, 4: 0.6 },
+    '罐头': { 0: 0.4, 4: 0.5 }, '掉毛': { 0: 0.9, 6: 0.3 }, '疫苗': { 0: 0.6, 6: 0.6 }, '宠物医院': { 0: 0.8, 6: 0.5 },
+    '柯基': { 0: 1 }, '航空箱': { 0: 0.6, 1: 0.3 },
+    '搬家': { 1: 1 }, '搬': { 1: 0.8 }, '新家': { 1: 1 }, '房子': { 1: 0.9 }, '租房': { 1: 1 }, '房租': { 1: 0.8 },
+    '房东': { 1: 0.8 }, '中介': { 1: 0.7 }, '纸箱': { 1: 0.6 }, '住': { 1: 0.5 },
+    '面试': { 2: 1 }, '工作': { 2: 1 }, '公司': { 2: 0.9 }, '上班': { 2: 1 }, '同事': { 2: 0.8 }, '跳槽': { 2: 1 },
+    '岗位': { 2: 0.9 }, '作品集': { 2: 0.7 }, '远程办公': { 2: 0.9 }, '例会': { 2: 0.8 }, '加班': { 2: 0.9 },
+    '通勤': { 2: 0.5, 1: 0.3 }, '老板': { 2: 0.9 }, '简历': { 2: 0.9 },
+    '旅行': { 3: 1 }, '旅游': { 3: 1 }, '出去玩': { 3: 1 }, '玩': { 3: 0.6 }, '机票': { 3: 0.9 }, '高铁': { 3: 0.7 },
+    '酒店': { 3: 0.9 }, '大理': { 3: 0.9 }, '云南': { 3: 0.9 }, '海南': { 3: 0.9 }, '洱海': { 3: 0.9 },
+    '五一': { 3: 0.5 }, '春节': { 3: 0.4 }, '去哪': { 3: 0.6 },
+    '吃': { 4: 1 }, '爱吃': { 4: 1 }, '好吃': { 4: 1 }, '口味': { 4: 0.9 }, '辣': { 4: 0.8 }, '川菜': { 4: 1 },
+    '火锅': { 4: 1 }, '外卖': { 4: 0.9 }, '香菜': { 4: 0.9 }, '鸡肉': { 4: 0.8 }, '芒果': { 4: 0.7 }, '超市': { 4: 0.6 },
+    '饭': { 4: 0.9 }, '菜': { 4: 0.7 }, '饮食': { 4: 1 }, '巧克力': { 4: 0.5, 5: 0.2 },
+    '朋友': { 5: 1 }, '小林': { 5: 1 }, '阿杰': { 5: 1 }, '生日': { 5: 1 }, '礼物': { 5: 1 }, '婚礼': { 5: 0.9 },
+    '室友': { 5: 0.8 }, '表姐': { 5: 0.6 }, '帮忙': { 5: 0.6 }, '送': { 5: 0.5 },
+    '医生': { 6: 0.9 }, '医院': { 6: 0.9 }, '疼': { 6: 0.9 }, '腰疼': { 6: 1 }, '过敏': { 6: 0.9 }, '身体': { 6: 1 },
+    '体检': { 6: 1 }, '游泳': { 6: 0.8 }, '运动': { 6: 0.9 }, '久坐': { 6: 0.7 }, '健康': { 6: 1 },
+    '学': { 7: 0.8 }, '学习': { 7: 1 }, '日语': { 7: 1 }, '单词': { 7: 0.9 }, '考试': { 7: 1 }, '网课': { 7: 0.9 },
+    '课': { 7: 0.7 }, 'sql': { 7: 0.6, 2: 0.5 }, '数据分析': { 2: 0.6, 7: 0.5 }
+  };
+  var LEX = {}, LEX_MAX = 1;
+  Object.keys(LEX_SRC).forEach(function (w) {
+    var v = [0, 0, 0, 0, 0, 0, 0, 0];
+    Object.keys(LEX_SRC[w]).forEach(function (k) { v[+k] = LEX_SRC[w][k]; });
+    LEX[w] = v;
+    LEX_MAX = Math.max(LEX_MAX, Array.from(w).length);
+  });
+
+  /* ---------------- 分词 ---------------- */
+  var MODES = [
+    { key: 'u61', name: 'unicode61 规则', short: 'unicode61', desc: '按 FTS5 默认规则推断：连续的汉字/字母/数字成一个 token' },
+    { key: 'char', name: '单字', short: '单字', desc: '按字切分，类似 ReMe 默认的正则分词' },
+    { key: 'bi', name: 'bigram', short: 'bigram', desc: '相邻 2 个字一组，滑动切分' },
+    { key: 'tri', name: 'trigram', short: 'trigram', desc: '相邻 3 个字一组，滑动切分' },
+    { key: 'dict', name: '词典分词', short: '词典', desc: '简易词典分词，示意 jieba 的效果（正向最大匹配）' }
+  ];
+  var MODE_BY_KEY = {};
+  MODES.forEach(function (m) { MODE_BY_KEY[m.key] = m; });
+
+  var RE_RUN = /[\p{L}\p{N}]+/gu;
+  var RE_HAN = /\p{Script=Han}/u;
+  function isHan(c) { return RE_HAN.test(c); }
+  function runsOf(s) { return String(s).toLowerCase().match(RE_RUN) || []; }
+
+  function tokU61(s) { return runsOf(s); }
+  function tokChar(s) {
+    var out = [];
+    runsOf(s).forEach(function (run) {
+      var buf = '';
+      Array.from(run).forEach(function (c) {
+        if (isHan(c)) { if (buf) { out.push(buf); buf = ''; } out.push(c); }
+        else buf += c;
+      });
+      if (buf) out.push(buf);
+    });
+    return out;
+  }
+  function tokNgram(s, n) {
+    var out = [];
+    runsOf(s).forEach(function (run) {
+      var cs = Array.from(run);
+      if (cs.length < n) { out.push(run); return; }
+      for (var i = 0; i + n <= cs.length; i++) out.push(cs.slice(i, i + n).join(''));
+    });
+    return out;
+  }
+  function tokDict(s) {
+    var out = [];
+    runsOf(s).forEach(function (run) {
+      var cs = Array.from(run), i = 0;
+      while (i < cs.length) {
+        if (!isHan(cs[i])) {
+          var j = i; while (j < cs.length && !isHan(cs[j])) j++;
+          out.push(cs.slice(i, j).join('')); i = j; continue;
+        }
+        var took = 1;
+        for (var L = Math.min(DICT_MAX, cs.length - i); L >= 2; L--) {
+          if (DICT[cs.slice(i, i + L).join('')]) { took = L; break; }
+        }
+        out.push(cs.slice(i, i + took).join(''));
+        i += took;
+      }
+    });
+    return out;
+  }
+  function tokenize(mode, s) {
+    switch (mode) {
+      case 'u61': return tokU61(s);
+      case 'char': return tokChar(s);
+      case 'bi': return tokNgram(s, 2);
+      case 'tri': return tokNgram(s, 3);
+      default: return tokDict(s);
+    }
+  }
+
+  /* ---------------- 记忆库状态 ---------------- */
+  var corpus = [];
+  var idxCache = {};
+  function autoVec(text) {
+    var v = [0, 0, 0, 0, 0, 0, 0, 0];
+    conceptsOf(text).forEach(function (c) { for (var k = 0; k < 8; k++) v[k] += c.vec[k]; });
+    return v;
+  }
+  function setCorpusFromText(str) {
+    var lines = String(str).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 0; }).slice(0, 300);
+    corpus = lines.map(function (t, i) {
+      var hv = BUILTIN_VEC[t];
+      return { id: 'M' + pad2(i + 1), idx: i, text: t, vec: hv ? hv.slice() : autoVec(t), auto: !hv };
+    });
+    idxCache = {};
+  }
+  function memByText(t) { for (var i = 0; i < corpus.length; i++) if (corpus[i].text === t) return corpus[i]; return null; }
+
+  /* ---------------- BM25 ---------------- */
+  function getIndex(mode) {
+    if (idxCache[mode]) return idxCache[mode];
+    var docs = corpus.map(function (m) {
+      var toks = tokenize(mode, m.text), tf = {};
+      toks.forEach(function (t) { tf[t] = (tf[t] || 0) + 1; });
+      return { toks: toks, tf: tf, len: toks.length };
+    });
+    var df = {}, total = 0;
+    docs.forEach(function (d) { total += d.len; Object.keys(d.tf).forEach(function (t) { df[t] = (df[t] || 0) + 1; }); });
+    var idx = { docs: docs, df: df, N: docs.length, avgdl: docs.length ? total / docs.length : 0 };
+    idxCache[mode] = idx;
+    return idx;
+  }
+  function idfOf(N, df) { return Math.log((N - df + 0.5) / (df + 0.5) + 1); }
+  function bm25(mode, query, k1, b) {
+    var idx = getIndex(mode);
+    var qterms = uniq(tokenize(mode, query));
+    var info = qterms.map(function (t) { var d = idx.df[t] || 0; return { t: t, df: d, idf: idfOf(idx.N, d) }; });
+    var ranked = [];
+    idx.docs.forEach(function (d, i) {
+      var parts = [], score = 0;
+      var K = k1 * (1 - b + b * (idx.avgdl > 0 ? d.len / idx.avgdl : 0));
+      info.forEach(function (q) {
+        var tf = d.tf[q.t] || 0;
+        if (!tf) return;
+        var sat = tf * (k1 + 1) / (tf + K);
+        var c = q.idf * sat;
+        score += c;
+        parts.push({ t: q.t, tf: tf, df: q.df, idf: q.idf, K: K, sat: sat, c: c });
+      });
+      if (parts.length) ranked.push({ i: i, score: score, parts: parts, len: d.len, K: K });
+    });
+    ranked.sort(function (a, b2) { return b2.score - a.score || a.i - b2.i; });
+    return { qterms: qterms, info: info, ranked: ranked, N: idx.N, avgdl: idx.avgdl };
+  }
+
+  /* ---------------- 语义（示意） ---------------- */
+  function conceptsOf(text) {
+    var cs = Array.from(String(text).toLowerCase()), out = [], i = 0;
+    while (i < cs.length) {
+      var hit = 0;
+      for (var L = Math.min(LEX_MAX, cs.length - i); L >= 1; L--) {
+        var w = cs.slice(i, i + L).join('');
+        if (LEX[w]) { out.push({ w: w, vec: LEX[w] }); hit = L; break; }
+      }
+      i += hit || 1;
+    }
+    return out;
+  }
+  function queryVec(q) {
+    var v = [0, 0, 0, 0, 0, 0, 0, 0];
+    var cs = conceptsOf(q);
+    cs.forEach(function (c) { for (var k = 0; k < 8; k++) v[k] += c.vec[k]; });
+    return { vec: v, concepts: cs };
+  }
+  function norm(v) { var s = 0; for (var k = 0; k < v.length; k++) s += v[k] * v[k]; return Math.sqrt(s); }
+  function cos(a, b) {
+    var na = norm(a), nb = norm(b);
+    if (!na || !nb) return 0;
+    var s = 0; for (var k = 0; k < a.length; k++) s += a[k] * b[k];
+    return s / (na * nb);
+  }
+  function semRank(q) {
+    var qv = queryVec(q), out = [];
+    corpus.forEach(function (m, i) { var s = cos(qv.vec, m.vec); if (s > 1e-9) out.push({ i: i, score: s }); });
+    out.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    return { qv: qv, ranked: out };
+  }
+
+  /* ---------------- RRF / MMR ---------------- */
+  function rrf(lists, k) {
+    var map = {};
+    lists.forEach(function (list, li) {
+      list.forEach(function (item, r) {
+        var e = map[item.i] || (map[item.i] = { i: item.i, ranks: lists.map(function () { return null; }), parts: lists.map(function () { return 0; }), score: 0 });
+        e.ranks[li] = r + 1;
+        e.parts[li] = 1 / (k + r + 1);
+        e.score += e.parts[li];
+      });
+    });
+    var arr = Object.keys(map).map(function (key) { return map[key]; });
+    function best(e) { var m = Infinity; e.ranks.forEach(function (r) { if (r != null && r < m) m = r; }); return m; }
+    arr.sort(function (a, b) { return b.score - a.score || best(a) - best(b) || a.i - b.i; });
+    return arr;
+  }
+  function mmr(cands, lambda, K) {
+    var sel = [], rest = cands.slice(), steps = [];
+    while (sel.length < K && rest.length) {
+      var bestJ = -1, bestS = -Infinity, bestInfo = null;
+      rest.forEach(function (c, j) {
+        var ms = 0, arg = null;
+        sel.forEach(function (s) { var v = cos(corpus[c.i].vec, corpus[s.i].vec); if (v > ms) { ms = v; arg = s.i; } });
+        var sc = lambda * c.rel - (1 - lambda) * ms;
+        if (sc > bestS + 1e-12) { bestS = sc; bestJ = j; bestInfo = { maxSim: ms, arg: arg }; }
+      });
+      var pick = rest.splice(bestJ, 1)[0];
+      steps.push({ i: pick.i, rel: pick.rel, maxSim: bestInfo.maxSim, arg: bestInfo.arg, score: bestS, fusedRank: pick.rank });
+      sel.push(pick);
+    }
+    return steps;
+  }
+
+  /* ---------------- 页面状态 ---------------- */
+  var DEF = { q: '我家猫喜欢吃什么', mode: 'dict', k1: 1.2, b: 0.75, rrfK: 60, mmrOn: true, lambda: 0.7 };
+  var state = { q: DEF.q, mode: DEF.mode, k1: DEF.k1, b: DEF.b, rrfK: DEF.rrfK, mmrOn: DEF.mmrOn, lambda: DEF.lambda, docSel: 0 };
+  var DEPTH = 10, MMR_POOL = 10, MMR_K = 5;
+
+  function currentPreset() {
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].q === state.q.trim()) return PRESETS[i];
+    return null;
+  }
+  function roleOf(i) {
+    var p = currentPreset(); if (!p) return null;
+    var t = corpus[i].text;
+    if (p.target.indexOf(t) >= 0) return 'target';
+    if (p.distract.indexOf(t) >= 0) return 'distract';
+    return null;
+  }
+  function presetMem(list) { var out = []; (list || []).forEach(function (t) { var m = memByText(t); if (m) out.push(m); }); return out; }
+
+  /* ---------------- 渲染辅助 ---------------- */
+  // 在原文中高亮若干 token（按小写匹配，合并重叠区间）
+  function highlight(parent, text, toks) {
+    var chars = Array.from(text), low = Array.from(text.toLowerCase());
+    if (low.length !== chars.length || !toks || !toks.length) { parent.appendChild(document.createTextNode(text)); return; }
+    var on = new Array(chars.length);
+    toks.forEach(function (t) {
+      var tc = Array.from(t); if (!tc.length) return;
+      for (var i = 0; i + tc.length <= low.length; i++) {
+        var ok = true;
+        for (var j = 0; j < tc.length; j++) if (low[i + j] !== tc[j]) { ok = false; break; }
+        if (ok) for (var j2 = 0; j2 < tc.length; j2++) on[i + j2] = true;
+      }
+    });
+    var buf = '', cur = false;
+    function flush() {
+      if (!buf) return;
+      if (cur) H('mark', null, buf, parent); else parent.appendChild(document.createTextNode(buf));
+      buf = '';
+    }
+    chars.forEach(function (c, i) { var v = !!on[i]; if (v !== cur) { flush(); cur = v; } buf += c; });
+    flush();
+  }
+  function tvEl(vec, parent) {
+    var w = H('span', 'tv', null, parent);
+    var mx = 0; vec.forEach(function (x) { if (x > mx) mx = x; });
+    w.setAttribute('aria-hidden', 'true');
+    w.title = vec.map(function (x, k) { return TOPICS[k] + ' ' + (Math.round(x * 100) / 100); }).filter(function (s, k) { return vec[k] > 0; }).join('，') || '无主题';
+    vec.forEach(function (x) {
+      var c = H('i', null, null, w);
+      if (x > 0) { var bb = H('b', null, null, c); bb.style.opacity = String(0.25 + 0.75 * (mx ? x / mx : 0)); }
+    });
+    return w;
+  }
+  function badgeFor(i, parent) {
+    var r = roleOf(i);
+    if (r === 'target') H('span', 'badge target', '要找的', parent);
+    else if (r === 'distract') H('span', 'badge distract', '像但不是', parent);
+  }
+  function rowEl(parent, rank, i, score, scoreText, maxScore, hlToks, alt) {
+    var r = roleOf(i);
+    var row = H('div', 'rl-row' + (r ? ' ' + r : ''), null, parent);
+    H('div', 'rl-rank', String(rank), row);
+    var body = H('div', 'rl-body', null, row);
+    H('span', 'mid', corpus[i].id, body);
+    var t = H('span', null, null, body);
+    highlight(t, corpus[i].text, hlToks);
+    badgeFor(i, body);
+    var bar = H('div', 'bar' + (alt ? ' alt' : ''), null, body);
+    bar.style.width = (maxScore > 0 ? Math.max(1, 100 * score / maxScore) : 0).toFixed(1) + '%';
+    H('div', 'rl-score', scoreText, row);
+    return { row: row, body: body };
+  }
+  function th(tr, text, cls) { var e = H('th', cls || null, text, tr); e.scope = 'col'; return e; }
+
+  /* ---------------- 预设、查询框、分词选择 ---------------- */
+  var qInputs = Array.prototype.slice.call(document.querySelectorAll('.q-input'));
+  var presetBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-presets]'));
+  presetBoxes.forEach(function (box) {
+    H('span', 'small muted', '试试：', box).style.alignSelf = 'center';
+    PRESETS.forEach(function (p) {
+      var bt = H('button', 'btn', p.q, box);
+      bt.type = 'button';
+      bt.setAttribute('aria-pressed', 'false');
+      bt.addEventListener('click', function () { state.q = p.q; syncQuery(null); renderAll(); });
+    });
+  });
+  qInputs.forEach(function (inp) {
+    inp.addEventListener('input', function () { state.q = inp.value; syncQuery(inp); renderAll(); });
+  });
+  function syncQuery(src) {
+    qInputs.forEach(function (inp) { if (inp !== src && inp.value !== state.q) inp.value = state.q; });
+    presetBoxes.forEach(function (box) {
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (bt) {
+        bt.setAttribute('aria-pressed', bt.textContent === state.q.trim() ? 'true' : 'false');
+      });
+    });
+  }
+  var modeSegs = Array.prototype.slice.call(document.querySelectorAll('[data-modeseg]'));
+  modeSegs.forEach(function (seg) {
+    var nm = 'mode-' + seg.getAttribute('data-modeseg');
+    MODES.forEach(function (m) {
+      var lb = H('label', null, null, seg);
+      var inp = H('input', null, null, lb);
+      inp.type = 'radio'; inp.name = nm; inp.value = m.key;
+      lb.appendChild(document.createTextNode(m.short));
+      inp.addEventListener('change', function () { if (inp.checked) { state.mode = m.key; syncMode(); renderAll(); } });
+    });
+  });
+  function syncMode() {
+    modeSegs.forEach(function (seg) {
+      Array.prototype.forEach.call(seg.querySelectorAll('input'), function (inp) { inp.checked = inp.value === state.mode; });
+    });
+  }
+
+  // 滑块 + 数字框 成对绑定
+  function bindPair(rId, nId, key, lo, hi, digits) {
+    var r = $(rId), n = $(nId);
+    function set(v, src) {
+      if (!isFinite(v)) return;
+      v = clamp(v, lo, hi);
+      state[key] = v;
+      if (src !== r) r.value = String(v);
+      if (src !== n) n.value = digits != null ? String(+v.toFixed(digits)) : String(v);
+      renderAll();
+    }
+    r.addEventListener('input', function () { set(parseFloat(r.value), r); });
+    n.addEventListener('input', function () { var v = parseFloat(n.value); if (isFinite(v)) set(v, n); });
+    n.addEventListener('change', function () { n.value = String(state[key]); });
+    return function () { r.value = String(state[key]); n.value = String(state[key]); };
+  }
+  var syncK1 = bindPair('k1-r', 'k1-n', 'k1', 0.5, 3, 2);
+  var syncB = bindPair('b-r', 'b-n', 'b', 0, 1, 2);
+  var syncRK = bindPair('rrfk-r', 'rrfk-n', 'rrfK', 0, 1000, 0);
+  var syncLam = bindPair('lam-r', 'lam-n', 'lambda', 0, 1, 2);
+  $('bm25-reset').addEventListener('click', function () { state.k1 = DEF.k1; state.b = DEF.b; syncK1(); syncB(); renderAll(); });
+  $('mmr-on').addEventListener('change', function () { state.mmrOn = $('mmr-on').checked; renderAll(); });
+
+  /* ---------------- 记忆库编辑 ---------------- */
+  var ta = $('corpus-ta');
+  var defaultText = BUILTIN.map(function (b) { return b[0]; }).join('\n');
+  ta.value = defaultText;
+  var taTimer = null;
+  ta.addEventListener('input', function () {
+    if (taTimer) clearTimeout(taTimer);
+    taTimer = setTimeout(function () { setCorpusFromText(ta.value); renderAll(); }, 250);
+  });
+  $('corpus-reset').addEventListener('click', function () { ta.value = defaultText; setCorpusFromText(ta.value); renderAll(); });
+  (function () {
+    var lg = $('corpus-legend');
+    H('span', null, '主题向量的 8 格依次是：' + TOPICS.join(' · '), lg);
+  })();
+  function renderCorpus() {
+    $('corpus-count').textContent = String(corpus.length);
+    var nAuto = corpus.filter(function (m) { return m.auto; }).length;
+    $('corpus-status').textContent = !corpus.length ? '记忆库是空的：所有实验都不会有结果。' : '共 ' + corpus.length + ' 条' + (nAuto ? '，其中 ' + nAuto + ' 条为你修改/新增（主题向量自动推断）' : '，均为内置示例');
+    var ul = $('corpus-list'); clear(ul);
+    corpus.forEach(function (m) {
+      var li = H('li', null, null, ul);
+      H('span', 'mid', m.id, li);
+      H('span', null, m.text + (m.auto ? '（自动推断）' : ''), li);
+      tvEl(m.vec, H('span', null, null, li));
+    });
+    var sel = $('tok-doc'), prev = state.docSel;
+    clear(sel);
+    corpus.forEach(function (m, i) { var o = H('option', null, m.id + ' ' + m.text, sel); o.value = String(i); });
+    state.docSel = Math.min(prev, Math.max(0, corpus.length - 1));
+    sel.value = String(state.docSel);
+  }
+  $('tok-doc').addEventListener('change', function () { state.docSel = +$('tok-doc').value || 0; renderTokDoc(); });
+
+  /* =========================================================
+     面板 1：中文切词
+     ========================================================= */
+  function renderTokenize() {
+    var box = $('tok-modes'); clear(box);
+    var q = state.q;
+    var perMode = MODES.map(function (m) {
+      var toks = tokenize(m.key, q), qt = uniq(toks), idx = getIndex(m.key);
+      var hitDocs = {};
+      idx.docs.forEach(function (d, i) {
+        var mt = qt.filter(function (t) { return d.tf[t]; });
+        if (mt.length) hitDocs[i] = mt;
+      });
+      return { m: m, toks: toks, qt: qt, idx: idx, hitDocs: hitDocs, nHit: Object.keys(hitDocs).length };
+    });
+    perMode.forEach(function (pm) {
+      var c = H('div', 'card mode-card', null, box);
+      H('h3', null, pm.m.name, c);
+      H('div', 'desc', pm.m.desc, c);
+      var chips = H('div', 'chips', null, c);
+      if (!pm.toks.length) H('span', 'muted small', '（没有 token）', chips);
+      pm.toks.forEach(function (t) {
+        var df = pm.idx.df[t] || 0;
+        var ch = H('span', 'chip ' + (df ? 'hit' : 'miss'), null, chips);
+        H('span', null, t, ch);
+        H('sub', null, df ? '×' + df : '×0', ch);
+        ch.title = df ? '出现在 ' + df + ' 条记忆里' : '没有任何记忆含有这个 token';
+      });
+      var hits = H('div', 'hits', null, c);
+      hits.appendChild(document.createTextNode('命中 '));
+      H('b', null, String(pm.nHit), hits);
+      hits.appendChild(document.createTextNode(' / ' + corpus.length + ' 条记忆'));
+    });
+    H('div', 'small muted', '每个 token 右下角的 ×n 是它在记忆库中的文档频率 df（含有它的记忆条数）；虚线框表示一条都没有。', box).style.gridColumn = '1 / -1';
+
+    // 命中矩阵
+    var tbl = $('tok-matrix'); clear(tbl);
+    var union = {};
+    perMode.forEach(function (pm) { Object.keys(pm.hitDocs).forEach(function (i) { union[i] = (union[i] || 0) + 1; }); });
+    var rows = Object.keys(union).map(Number);
+    var dictPm = perMode[4];
+    rows.sort(function (a, b) {
+      var da = dictPm.hitDocs[a] ? dictPm.hitDocs[a].length : 0, db = dictPm.hitDocs[b] ? dictPm.hitDocs[b].length : 0;
+      return union[b] - union[a] || db - da || a - b;
+    });
+    var thead = H('thead', null, null, tbl), tr = H('tr', null, null, thead);
+    th(tr, '记忆', 'txt');
+    perMode.forEach(function (pm) { th(tr, pm.m.short + '（' + pm.nHit + '）', 'txt').style.minWidth = '6em'; });
+    var tb = H('tbody', null, null, tbl);
+    if (!rows.length) {
+      var r0 = H('tr', null, null, tb), td0 = H('td', 'txt muted', '没有任何记忆被命中。', r0); td0.colSpan = 6;
+    }
+    var LIMIT = 24;
+    rows.slice(0, LIMIT).forEach(function (i) {
+      var r = H('tr', null, null, tb);
+      var td = H('td', 'txt', null, r);
+      H('span', 'muted', corpus[i].id + ' ', td);
+      td.appendChild(document.createTextNode(corpus[i].text));
+      badgeFor(i, td);
+      perMode.forEach(function (pm) {
+        var c = H('td', 'txt', null, r);
+        c.style.minWidth = '6em';
+        if (pm.hitDocs[i]) {
+          var chips = H('div', 'chips', null, c);
+          pm.hitDocs[i].forEach(function (t) { H('span', 'chip hit', t, chips); });
+        } else H('span', 'muted', '—', c);
+      });
+    });
+    if (rows.length > LIMIT) {
+      var rr = H('tr', null, null, tb), tdx = H('td', 'txt muted', '……另有 ' + (rows.length - LIMIT) + ' 条（多为只被单字切法命中的）未列出。', rr); tdx.colSpan = 6;
+    }
+
+    // 解读
+    var ins = $('tok-insight'); clear(ins);
+    var u = perMode[0], ch = perMode[1], tri = perMode[3], dc = perMode[4];
+    var p1 = H('div', null, null, ins);
+    if (u.toks.length === 1 && u.nHit === 0) {
+      H('strong', null, 'unicode61 把整句「' + u.toks[0] + '」当成了一个 token，', p1);
+      p1.appendChild(document.createTextNode('没有任何记忆恰好包含这一整串，所以一条也搜不到——这就是 FTS5 默认分词器直接用在中文上的问题。'));
+    } else {
+      H('strong', null, 'unicode61 只在标点和空格处断开：', p1);
+      p1.appendChild(document.createTextNode('切出 ' + u.toks.length + ' 个 token，命中 ' + u.nHit + ' 条。中文句子不加空格时，整段会粘成一个 token。'));
+    }
+    var p2 = H('div', null, null, ins); p2.style.marginTop = '4px';
+    p2.appendChild(document.createTextNode('单字切法命中 ' + ch.nHit + ' 条（「的」「了」「我」这类字到处都有，召回多但很杂）；trigram 命中 ' + tri.nHit + ' 条（两个字的词凑不满 3 个字，反而容易漏）；词典分词命中 ' + dc.nHit + ' 条，最接近“按词检索”的直觉。'));
+    if (/猫/.test(q) && !/橘子/.test(q)) {
+      var cats = corpus.filter(function (m) { return m.text.indexOf('橘子') >= 0 && m.vec[0] >= 0.5; });
+      if (cats.length) {
+        var p3 = H('div', null, null, ins); p3.style.marginTop = '4px';
+        H('strong', null, '同义陷阱：', p3);
+        p3.appendChild(document.createTextNode('记忆库里有 ' + cats.length + ' 条讲的就是这只猫，但只写了它的名字「橘子」。无论哪种切法，「猫」都不会变成「橘子」——切词解决的是“怎么切”，解决不了“换了个说法”。'));
+      }
+    }
+  }
+  function renderTokDoc() {
+    var box = $('tok-doc-rows'); clear(box);
+    var m = corpus[state.docSel]; if (!m) return;
+    var qset = {};
+    MODES.forEach(function (md) { qset[md.key] = {}; tokenize(md.key, state.q).forEach(function (t) { qset[md.key][t] = 1; }); });
+    MODES.forEach(function (md) {
+      var row = H('div', 'tokrow', null, box);
+      H('div', 'nm', md.short, row);
+      var chips = H('div', 'chips', null, row);
+      tokenize(md.key, m.text).forEach(function (t) {
+        H('span', 'chip' + (qset[md.key][t] ? ' hit' : ''), t, chips);
+      });
+    });
+    H('div', 'small muted', '实线蓝框：与当前查询句的 token 相同（会被它命中）。', box).style.marginTop = '6px';
+  }
+
+  /* =========================================================
+     面板 2：BM25
+     ========================================================= */
+  function renderBM25() {
+    var res = bm25(state.mode, state.q, state.k1, state.b);
+    $('bm25-stats').textContent = 'N = ' + res.N + ' 条记忆，avgdl = ' + res.avgdl.toFixed(2) + ' 个 token（' + MODE_BY_KEY[state.mode].name + '），k1 = ' + state.k1 + '，b = ' + state.b;
+
+    // 查询词 IDF 表
+    var it = $('bm25-idf'); clear(it);
+    var tr = H('tr', null, null, H('thead', null, null, it));
+    th(tr, '查询词', 'txt'); th(tr, 'df'); th(tr, 'IDF');
+    var tb = H('tbody', null, null, it);
+    if (!res.info.length) { var r0 = H('tr', null, null, tb); var c0 = H('td', 'txt muted', '查询为空', r0); c0.colSpan = 3; }
+    res.info.forEach(function (q) {
+      var r = H('tr', q.df ? null : 'dim', null, tb);
+      H('td', 'txt', q.t + (q.df ? '' : '（没有记忆含它，不贡献分数）'), r);
+      H('td', null, String(q.df), r);
+      H('td', null, f3(q.idf), r);
+    });
+
+    // 排序列表
+    var list = $('bm25-list'); clear(list);
+    var top = res.ranked.slice(0, 12);
+    $('bm25-count').textContent = res.ranked.length + ' 条记忆得分 > 0' + (res.ranked.length > 12 ? '，显示前 12' : '');
+    if (!top.length) H('div', 'empty', '没有任何记忆得分：查询里的 token 一个都没在记忆库中出现。', list);
+    var max = top.length ? top[0].score : 0;
+    top.forEach(function (it2, r) {
+      var o = rowEl(list, r + 1, it2.i, it2.score, f3(it2.score), max, it2.parts.map(function (p) { return p.t; }));
+      var holder = o.body;
+      var det;
+      if (r < 3) { det = H('div', 'brk', null, holder); }
+      else { det = H('details', 'brk', null, holder); H('summary', null, '逐词拆解', det); }
+      var t = H('table', null, null, H('div', 'tbl-wrap', null, det));
+      var hr = H('tr', null, null, H('thead', null, null, t));
+      th(hr, '词', 'txt'); th(hr, 'tf'); th(hr, 'df'); th(hr, 'IDF'); th(hr, '饱和项'); th(hr, '贡献');
+      var b2 = H('tbody', null, null, t);
+      it2.parts.forEach(function (p) {
+        var rr = H('tr', null, null, b2);
+        H('td', 'txt', p.t, rr); H('td', null, String(p.tf), rr); H('td', null, String(p.df), rr);
+        H('td', null, f3(p.idf), rr); H('td', null, f3(p.sat), rr); H('td', null, f3(p.c), rr);
+      });
+      H('div', 'sumline', '|D| = ' + it2.len + '，k1·(1 − b + b·|D|/avgdl) = ' + f3(it2.K) + '；饱和项 = tf·(k1+1)/(tf + ' + f3(it2.K) + ')；贡献 = IDF × 饱和项；合计 ' + f3(it2.score), det);
+    });
+
+    // 陷阱说明
+    var box = $('bm25-trap'); clear(box); box.className = 'callout';
+    var rankOf = {}; res.ranked.forEach(function (x, r) { rankOf[x.i] = r + 1; });
+    var q = state.q;
+    function listMems(ul, mems) {
+      mems.forEach(function (m) {
+        var li = H('li', null, null, ul);
+        H('span', 'muted', m.id + ' ', li);
+        li.appendChild(document.createTextNode(m.text + ' → '));
+        H('strong', null, rankOf[m.idx] ? 'BM25 第 ' + rankOf[m.idx] + ' 名（' + f3(res.ranked[rankOf[m.idx] - 1].score) + '）' : '未召回（0 分）', li);
+      });
+    }
+    if (!res.ranked.length && state.mode === 'u61' && res.qterms.length) {
+      box.className = 'callout warn';
+      H('div', 'lesson', '整句成了一个 token，什么都搜不到。', box);
+      H('div', 'small', 'unicode61 不会在汉字之间断开。换成单字、bigram 或词典分词再看看。', box);
+    } else if (/猫/.test(q) && !/橘子/.test(q)) {
+      box.className = 'callout warn';
+      var cats = corpus.filter(function (m) { return m.text.indexOf('橘子') >= 0 && m.vec[0] >= 0.5; });
+      H('div', 'lesson', '同义陷阱：查「猫」，找不到写着「橘子」的记忆。', box);
+      H('div', 'small', '下面这些讲的都是你家的猫，只是用了它的名字。BM25 只比字面，就算偶尔召回，也是靠「喜欢」「吃」这类旁的词碰上的：', box);
+      listMems(H('ul', 'small', null, box), cats);
+      var tg = presetMem((currentPreset() || {}).target);
+      if (tg.length) {
+        var pp = H('div', 'small', null, box); pp.style.marginTop = '4px';
+        pp.appendChild(document.createTextNode('真正要找的 ' + tg.map(function (m) { return m.id; }).join('、') + ' 排在 ' + tg.map(function (m) { return rankOf[m.idx] ? '第 ' + rankOf[m.idx] + ' 名' : '榜外'; }).join('、') + '；排在它前面的，是字面上沾边的记忆。'));
+      }
+    } else if (/橘子/.test(q) && !/猫/.test(q)) {
+      box.className = 'callout warn';
+      H('div', 'lesson', '同形陷阱：「橘子」也会命中水果橘子。', box);
+      var fruit = corpus.filter(function (m) { return m.text.indexOf('橘子') >= 0 && m.vec[0] < 0.5; });
+      var catWords = corpus.filter(function (m) { return m.text.indexOf('橘子') < 0 && m.text.indexOf('猫') >= 0; });
+      H('div', 'small', '字面相同、意思不同的记忆同样得分：', box);
+      listMems(H('ul', 'small', null, box), fruit);
+      if (catWords.length) {
+        H('div', 'small', '反过来，只写了「猫」「我家猫」、没写名字的记忆，一条也搜不到：', box).style.marginTop = '4px';
+        listMems(H('ul', 'small', null, box), catWords);
+      }
+    } else {
+      H('div', 'lesson', 'BM25 只认字面。', box);
+      var tg2 = presetMem((currentPreset() || {}).target);
+      var msg = '查询里的 token 必须原样出现在记忆里才算分。拖动 k1 看重复词的加成怎么饱和，拖动 b 看长记忆怎么被打折。试试预设「我家猫喜欢吃什么」，看同义词怎么让它失手。';
+      if (tg2.length) msg = '要找的 ' + tg2.map(function (m) { return m.id + (rankOf[m.idx] ? '（第 ' + rankOf[m.idx] + ' 名）' : '（未召回）'); }).join('、') + '。' + msg;
+      H('div', 'small', msg, box);
+    }
+  }
+
+  /* =========================================================
+     面板 3：融合与重排
+     ========================================================= */
+  function renderFusion() {
+    $('fus-k1b').textContent = 'k1 = ' + state.k1 + '，b = ' + state.b;
+    var bres = bm25(state.mode, state.q, state.k1, state.b);
+    var sres = semRank(state.q);
+    var bl = bres.ranked.slice(0, DEPTH), sl = sres.ranked.slice(0, DEPTH);
+    $('fus-bm25-sub').textContent = MODE_BY_KEY[state.mode].short + ' 分词 · BM25 分';
+
+    // 概念 + 查询向量
+    var cc = $('fus-concepts'); clear(cc);
+    if (!sres.qv.concepts.length) H('span', 'muted', '（词表里没有认识的词，语义一路为空）', cc);
+    sres.qv.concepts.forEach(function (c) {
+      var tops = []; c.vec.forEach(function (x, k) { if (x > 0) tops.push(TOPICS[k] + (x !== 1 ? ' ' + x : '')); });
+      H('span', 'chip concept', c.w + ' → ' + tops.join(' + '), cc);
+    });
+    var qvBox = $('fus-qv'); clear(qvBox);
+    var qn = norm(sres.qv.vec);
+    TOPICS.forEach(function (tp, k) {
+      var cell = H('div', 'cell', null, qvBox);
+      var tr = H('div', 'track', null, cell);
+      var f = H('div', 'fill', null, tr);
+      var v = qn ? sres.qv.vec[k] / qn : 0;
+      f.style.height = (v * 100).toFixed(1) + '%';
+      H('div', null, tp, cell);
+      H('div', 'val', v ? v.toFixed(2) : '0', cell);
+    });
+
+    // 两个列表
+    var bBox = $('fus-bm25'); clear(bBox);
+    if (!bl.length) H('div', 'empty', 'BM25 没有召回任何记忆。', bBox);
+    var bmax = bl.length ? bl[0].score : 0;
+    bl.forEach(function (x, r) { rowEl(bBox, r + 1, x.i, x.score, f3(x.score), bmax, x.parts.map(function (p) { return p.t; })); });
+    var sBox = $('fus-sem'); clear(sBox);
+    if (!sl.length) H('div', 'empty', '语义一路没有结果：查询里没有词表认识的概念。', sBox);
+    sl.forEach(function (x, r) {
+      var o = rowEl(sBox, r + 1, x.i, x.score, f3(x.score), 1, null, true);
+      tvEl(corpus[x.i].vec, o.body.firstChild);
+    });
+
+    // RRF
+    var k = state.rrfK;
+    var fused = rrf([bl, sl], k);
+    var fRank = {}; fused.forEach(function (e, r) { fRank[e.i] = r + 1; });
+    var t = $('fus-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    th(hr, '融合名次'); th(hr, '记忆', 'txt'); th(hr, 'BM25 名次'); th(hr, '语义名次');
+    th(hr, '1/(k+r₁)'); th(hr, '1/(k+r₂)'); th(hr, 'RRF 分');
+    var tb = H('tbody', null, null, t);
+    if (!fused.length) { var r0 = H('tr', null, null, tb); var c0 = H('td', 'txt muted', '两路都没有结果。', r0); c0.colSpan = 7; }
+    fused.forEach(function (e, r) {
+      var role = roleOf(e.i);
+      var row = H('tr', r < MMR_POOL ? null : 'dim', null, tb);
+      H('td', null, String(r + 1), row);
+      var td = H('td', 'txt', null, row);
+      H('span', 'muted', corpus[e.i].id + ' ', td);
+      td.appendChild(document.createTextNode(corpus[e.i].text));
+      badgeFor(e.i, td);
+      if (role === 'target') td.parentNode.className = 'hl';
+      H('td', null, e.ranks[0] ? String(e.ranks[0]) : '—', row);
+      H('td', null, e.ranks[1] ? String(e.ranks[1]) : '—', row);
+      H('td', null, e.ranks[0] ? f4(e.parts[0]) : '0', row);
+      H('td', null, e.ranks[1] ? f4(e.parts[1]) : '0', row);
+      H('td', null, f4(e.score), row).style.fontWeight = '650';
+    });
+
+    // 解读
+    var ex = $('fus-explain'); clear(ex);
+    var p = currentPreset();
+    var lines = [];
+    var bR = {}, sR = {};
+    bl.forEach(function (x, r) { bR[x.i] = r + 1; }); sl.forEach(function (x, r) { sR[x.i] = r + 1; });
+    function where(i) {
+      return 'BM25 ' + (bR[i] ? '第 ' + bR[i] + ' 名' : '没召回') + '，语义 ' + (sR[i] ? '第 ' + sR[i] + ' 名' : '没召回') + ' → 融合第 ' + (fRank[i] || '—') + ' 名';
+    }
+    if (p) {
+      presetMem(p.distract).forEach(function (m) {
+        var i = m.idx, s = [];
+        s.push(m.id + '「' + m.text + '」是<像但不是>：' + where(i) + '。');
+        if (sR[i] && !bR[i]) s.push('它只从语义一路拿到 1/(' + k + '+' + sR[i] + ') = ' + f4(1 / (k + sR[i])) + '，而两路都召回的记忆能拿到两份分数，所以它被挤了下去。');
+        else if (bR[i] && !sR[i]) s.push('它只靠字面相同进了 BM25 一路，语义一路不认它（主题对不上），融合后同样被两路都认可的记忆压过。');
+        else if (bR[i] && sR[i]) s.push('它在两路都排得不低，融合也救不了——这时就需要重排模型或更好的 embedding。');
+        lines.push(s.join(''));
+      });
+      presetMem(p.target).forEach(function (m) { lines.push(m.id + ' 是要找的：' + where(m.idx) + '。'); });
+    }
+    if (!lines.length) lines.push('RRF 只看名次、不看原始分数，所以 BM25 分和余弦相似度这两种尺度完全不同的分数也能直接合并。两路都排得靠前的记忆得分最高；只被一路召回的，最多拿到 1/(k+1)。');
+    lines.forEach(function (l, j) {
+      var d = H('div', null, null, ex); if (j) d.style.marginTop = '4px';
+      var parts = l.split(/<像但不是>/);
+      d.appendChild(document.createTextNode(parts[0]));
+      if (parts.length > 1) { H('strong', null, '像但不是', d); d.appendChild(document.createTextNode(parts[1])); }
+    });
+
+    renderMMR(fused);
+  }
+
+  function renderMMR(fused) {
+    $('mmr-on').checked = state.mmrOn;
+    $('lam-r').disabled = $('lam-n').disabled = !state.mmrOn;
+    var pool = fused.slice(0, MMR_POOL);
+    var maxS = pool.length ? pool[0].score : 1;
+    var cands = pool.map(function (e, r) { return { i: e.i, rel: maxS ? e.score / maxS : 0, rank: r + 1 }; });
+    var base = cands.slice(0, MMR_K).map(function (c) { return c.i; });
+    var steps = state.mmrOn ? mmr(cands, state.lambda, MMR_K) : cands.slice(0, MMR_K).map(function (c) { return { i: c.i, rel: c.rel, maxSim: 0, arg: null, score: c.rel, fusedRank: c.rank }; });
+    var after = steps.map(function (s) { return s.i; });
+
+    var cmp = $('mmr-cmp'); clear(cmp);
+    function col(title, ids, other, cls) {
+      var c = H('div', null, null, cmp);
+      H('div', 'small', title, c).style.fontWeight = '650';
+      var ol = H('ol', null, null, c);
+      if (!ids.length) H('li', 'muted', '（无）', ol);
+      ids.forEach(function (i) {
+        var li = H('li', other.indexOf(i) < 0 ? cls : null, null, ol);
+        H('span', 'muted', corpus[i].id + ' ', li);
+        li.appendChild(document.createTextNode(corpus[i].text));
+        tvEl(corpus[i].vec, li);
+        badgeFor(i, li);
+      });
+    }
+    col('仅融合（RRF 前 5）', base, after, 'out');
+    col(state.mmrOn ? 'MMR 重排后前 5（λ = ' + state.lambda + '）' : 'MMR 未启用（与左边相同）', after, base, 'in');
+
+    var ex = $('mmr-explain'); clear(ex);
+    if (!state.mmrOn) {
+      ex.textContent = '勾选“启用 MMR”，再把 λ 往小拖，看重复的记忆怎么被挤出前 5。';
+    } else {
+      var removed = base.filter(function (i) { return after.indexOf(i) < 0; });
+      var added = after.filter(function (i) { return base.indexOf(i) < 0; });
+      if (!removed.length) {
+        var same = base.join() === after.join();
+        ex.textContent = same ? '在 λ = ' + state.lambda + ' 下，MMR 没有改变前 5：相关度的差距大过重复带来的惩罚。把 λ 再调小一点试试。'
+          : '前 5 的成员没变，只是顺序调整了：MMR 把和已选结果太像的记忆往后放。';
+      } else {
+        var d = H('div', null, null, ex);
+        H('strong', null, 'MMR 换掉了 ' + removed.length + ' 条：', d);
+        var ul = H('ul', null, null, ex);
+        removed.forEach(function (i) {
+          var li = H('li', null, null, ul);
+          var mx = 0, arg = null;
+          after.forEach(function (j) { var v = cos(corpus[i].vec, corpus[j].vec); if (v > mx) { mx = v; arg = j; } });
+          li.appendChild(document.createTextNode(corpus[i].id + ' 被移出' + (arg != null ? '：它和已选的 ' + corpus[arg].id + ' 主题相似度 ' + mx.toFixed(2) + '，几乎在说同一类事' : '')));
+        });
+        added.forEach(function (i) {
+          var li = H('li', null, null, ul);
+          li.appendChild(document.createTextNode(corpus[i].id + ' 补进来（融合第 ' + (fused.findIndex(function (e) { return e.i === i; }) + 1) + ' 名）：相关度低一些，但带来了新的信息'));
+        });
+        var tgs = presetMem((currentPreset() || {}).target);
+        var lostT = tgs.filter(function (m) { return base.indexOf(m.idx) >= 0 && after.indexOf(m.idx) < 0; });
+        if (lostT.length) H('div', null, '注意：要找的 ' + lostT.map(function (m) { return m.id; }).join('、') + ' 也被挤掉了——λ 太小时，多样性会压过相关性。', ex).style.marginTop = '4px';
+      }
+    }
+
+    var t = $('mmr-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    th(hr, '第几步'); th(hr, '选中', 'txt'); th(hr, '融合名次'); th(hr, '相关度'); th(hr, '与已选最大相似度'); th(hr, 'MMR 分');
+    var tb = H('tbody', null, null, t);
+    steps.forEach(function (s, j) {
+      var r = H('tr', null, null, tb);
+      H('td', null, String(j + 1), r);
+      H('td', 'txt', corpus[s.i].id + ' ' + corpus[s.i].text, r);
+      H('td', null, String(s.fusedRank), r);
+      H('td', null, f3(s.rel), r);
+      H('td', null, state.mmrOn ? (s.arg != null ? f3(s.maxSim) + '（' + corpus[s.arg].id + '）' : '0（第一个）') : '—', r);
+      H('td', null, f3(s.score), r);
+    });
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var current = 0;
+  function selectTab(i, focus, updateHash) {
+    current = i;
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    if (updateHash !== false) {
+      try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 等环境下忽略 */ }
+    }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var HASH = { '#tokenize': 0, '#bm25': 1, '#fusion': 2 };
+  window.addEventListener('hashchange', function () { var h = HASH[location.hash]; if (h != null) selectTab(h, false, false); });
+
+  /* ---------------- 初始化 ---------------- */
+  function renderAll() {
+    renderCorpus();
+    renderTokenize();
+    renderTokDoc();
+    renderBM25();
+    renderFusion();
+  }
+  setCorpusFromText(defaultText);
+  syncQuery(null); syncMode(); syncK1(); syncB(); syncRK(); syncLam();
+  renderAll();
+  var h0 = HASH[location.hash];
+  selectTab(h0 == null ? 0 : h0, false, h0 != null);
+
+  // 供测试使用的只读接口（不影响页面）
+  window.__ch4lab = { tokenize: tokenize, bm25: bm25, semRank: semRank, rrf: rrf, mmr: mmr, corpus: function () { return corpus; }, state: state };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="700" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700">技能库里只放跑通并验证过的代码</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400">Voyager 在 Minecraft 里自己学技能：写、跑、看报错、再改，验证通过才存，下次按描述检索</text>
+<rect x="48" y="222" width="184" height="100" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="140.0" y="266" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700">自动课程</text>
+<text x="140.0" y="298" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">提出下一个目标</text>
+<line x1="236" y1="272.0" x2="274" y2="272.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="278" y="222" width="184" height="100" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="370.0" y="266" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700">写代码</text>
+<text x="370.0" y="298" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">模型写一段程序</text>
+<line x1="466" y1="272.0" x2="504" y2="272.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="508" y="222" width="184" height="100" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="266" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700">执行</text>
+<text x="600.0" y="298" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">在环境里运行</text>
+<line x1="696" y1="272.0" x2="734" y2="272.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="738" y="222" width="184" height="100" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="830.0" y="266" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700">反馈/报错</text>
+<text x="830.0" y="298" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">看环境反馈和报错</text>
+<line x1="926" y1="272.0" x2="964" y2="272.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="968" y="222" width="184" height="100" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1060.0" y="266" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700">自我验证</text>
+<text x="1060.0" y="298" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">通过才入库</text>
+<path d="M1060.0,220 V188 H370.0 V216" fill="none" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="7 5"/>
+<rect x="525.0" y="172" width="380" height="32" fill="#ffffff"/>
+<text x="715.0" y="195" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400">没通过：看报错改代码，再跑一次</text>
+<line x1="1060.0" y1="326" x2="1060.0" y2="416" stroke="#16a34a" stroke-width="2" marker-end="url(#arrG)" />
+<text x="1072.0" y="378.0" font-size="20" fill="#16a34a" text-anchor="start" font-weight="700">通过</text>
+<rect x="738" y="420" width="414" height="130" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3" />
+<text x="762" y="462" font-size="26" fill="#2563eb" text-anchor="start" font-weight="700">存入技能库</text>
+<text x="762" y="500" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">存的是通过验证的代码</text>
+<text x="762" y="530" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">每个技能配一段描述，用来检索</text>
+<line x1="734" y1="485.0" x2="696" y2="485.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="48" y="420" width="644" height="130" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="72" y="462" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700">检索复用</text>
+<text x="72" y="500" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">按描述的 embedding 检索，取回来直接执行</text>
+<text x="72" y="530" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">还能把几个技能组合成更复杂的技能</text>
+<line x1="370.0" y1="416" x2="370.0" y2="326" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="382.0" y="378.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">新目标先查技能库，再决定写什么</text>
+<text x="48" y="600" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">局限：Voyager 的技能库没有删除机制，过时或错误的技能会被反复检索</text>
+<text x="48" y="664" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">示意图；流程依据 Voyager（2023）论文描述</text>
+<text x="1152" y="664" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 9 章</text>
+</svg>

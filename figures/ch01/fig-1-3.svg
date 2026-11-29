@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+<rect x="0" y="0" width="1200" height="720" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >关键信息放在中间最容易被忽略</text>
+<rect x="454.0" y="214.0" width="342.0" height="300.0" fill="#ffedd5"/>
+<text x="625.0" y="250.0" font-size="24" fill="#ea580c" text-anchor="middle" font-weight="bold" >中间：最容易被忽略</text>
+<line x1="150.0" y1="514.0" x2="1100.0" y2="514.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="150.0" y1="214.0" x2="150.0" y2="514.0" stroke="#9ca3af" stroke-width="2" />
+<text x="134.0" y="234.0" font-size="22" fill="#6b7280" text-anchor="end" >高</text>
+<text x="134.0" y="510.0" font-size="22" fill="#6b7280" text-anchor="end" >低</text>
+<text x="48.0" y="190.0" font-size="22" fill="#6b7280" text-anchor="start" >相对准确率</text>
+<text x="150.0" y="548.0" font-size="22" fill="#6b7280" text-anchor="start" >开头</text>
+<text x="1100.0" y="548.0" font-size="22" fill="#6b7280" text-anchor="end" >结尾</text>
+<text x="625.0" y="548.0" font-size="22" fill="#6b7280" text-anchor="middle" >关键信息在上下文中的位置 →</text>
+<path d="M169.0,256.0 C359.0,424.0 549.0,460.0 644.0,460.0 C796.0,460.0 948.0,406.0 1081.0,316.0" fill="none" stroke="#1f2328" stroke-width="4" stroke-linecap="round"/>
+<circle cx="169.0" cy="256.0" r="7" fill="#1f2328"/>
+<circle cx="1081.0" cy="316.0" r="7" fill="#1f2328"/>
+<text x="191.0" y="254.0" font-size="22" fill="#1f2328" text-anchor="start" >开头：读得最清楚</text>
+<text x="1063.0" y="294.0" font-size="22" fill="#1f2328" text-anchor="end" >结尾：也不错，略低</text>
+<rect x="48.0" y="592.0" width="800.0" height="52.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="448.0" y="626.0" font-size="22" fill="#1f2328" text-anchor="middle" >示意图，形状参考 Liu et al. 2023《Lost in the Middle》，非实测数据</text>
+<text x="48.0" y="128.0" font-size="20" fill="#6b7280" text-anchor="start" >同一条关键信息，放到上下文的不同位置，模型答对的概率不同</text>
+<text x="1152.0" y="692.0" font-size="18" fill="#6b7280" text-anchor="end" >Agent 记忆原理系列 · 第 1 章</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs></defs>
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="48.0" y="76.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >覆盖式摘要越摘越糊</text>
+<text x="48.0" y="118.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >每次用新摘要整体覆盖旧摘要：一个细节要在每一次重写里都“幸存”才留得下</text>
+<rect x="48.0" y="140.0" width="724.0" height="52.0" rx="12" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+<text x="68.0" y="174.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="bold" >示意计算：假设每轮独立地以概率 p 保留某个细节，实际丢失并不独立</text>
+<text x="70.0" y="238.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >细节仍被保留的概率</text>
+<line x1="150.0" y1="600.0" x2="970.0" y2="600.0" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round"/>
+<text x="138.0" y="607.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >0%</text>
+<line x1="150.0" y1="532.0" x2="970.0" y2="532.0" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round"/>
+<text x="138.0" y="539.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >20%</text>
+<line x1="150.0" y1="464.0" x2="970.0" y2="464.0" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round"/>
+<text x="138.0" y="471.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >40%</text>
+<line x1="150.0" y1="396.0" x2="970.0" y2="396.0" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round"/>
+<text x="138.0" y="403.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >60%</text>
+<line x1="150.0" y1="328.0" x2="970.0" y2="328.0" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round"/>
+<text x="138.0" y="335.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >80%</text>
+<line x1="150.0" y1="260.0" x2="970.0" y2="260.0" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round"/>
+<text x="138.0" y="267.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >100%</text>
+<line x1="150.0" y1="600.0" x2="970.0" y2="600.0" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+<text x="150.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >0</text>
+<text x="232.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >2</text>
+<text x="314.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >4</text>
+<text x="396.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >6</text>
+<text x="478.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >8</text>
+<text x="560.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >10</text>
+<text x="642.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >12</text>
+<text x="724.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >14</text>
+<text x="806.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >16</text>
+<text x="888.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >18</text>
+<text x="970.0" y="628.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="normal" >20</text>
+<text x="560.0" y="662.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="normal" >覆盖式重写次数 k</text>
+<line x1="560.0" y1="260.0" x2="560.0" y2="600.0" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+<polyline points="150.0,260.0 191.0,277.0 232.0,293.2 273.0,308.5 314.0,323.1 355.0,336.9 396.0,350.1 437.0,362.6 478.0,374.4 519.0,385.7 560.0,396.4 601.0,406.6 642.0,416.3 683.0,425.5 724.0,434.2 765.0,442.5 806.0,450.4 847.0,457.8 888.0,464.9 929.0,471.7 970.0,478.1" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="150.0" cy="260.0" r="3.5" fill="#2563eb"/>
+<circle cx="191.0" cy="277.0" r="3.5" fill="#2563eb"/>
+<circle cx="232.0" cy="293.2" r="3.5" fill="#2563eb"/>
+<circle cx="273.0" cy="308.5" r="3.5" fill="#2563eb"/>
+<circle cx="314.0" cy="323.1" r="3.5" fill="#2563eb"/>
+<circle cx="355.0" cy="336.9" r="3.5" fill="#2563eb"/>
+<circle cx="396.0" cy="350.1" r="3.5" fill="#2563eb"/>
+<circle cx="437.0" cy="362.6" r="3.5" fill="#2563eb"/>
+<circle cx="478.0" cy="374.4" r="3.5" fill="#2563eb"/>
+<circle cx="519.0" cy="385.7" r="3.5" fill="#2563eb"/>
+<circle cx="560.0" cy="396.4" r="3.5" fill="#2563eb"/>
+<circle cx="601.0" cy="406.6" r="3.5" fill="#2563eb"/>
+<circle cx="642.0" cy="416.3" r="3.5" fill="#2563eb"/>
+<circle cx="683.0" cy="425.5" r="3.5" fill="#2563eb"/>
+<circle cx="724.0" cy="434.2" r="3.5" fill="#2563eb"/>
+<circle cx="765.0" cy="442.5" r="3.5" fill="#2563eb"/>
+<circle cx="806.0" cy="450.4" r="3.5" fill="#2563eb"/>
+<circle cx="847.0" cy="457.8" r="3.5" fill="#2563eb"/>
+<circle cx="888.0" cy="464.9" r="3.5" fill="#2563eb"/>
+<circle cx="929.0" cy="471.7" r="3.5" fill="#2563eb"/>
+<circle cx="970.0" cy="478.1" r="3.5" fill="#2563eb"/>
+<text x="982.0" y="485.1" font-size="20" fill="#2563eb" text-anchor="start" font-weight="bold" >p = 0.95</text>
+<circle cx="560.0" cy="396.4" r="7" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+<text x="576.0" y="382.4" font-size="22" fill="#2563eb" font-weight="bold">0.95<tspan dy="-10" font-size="18">10</tspan><tspan dy="10" dx="4">≈ 60%</tspan></text>
+<polyline points="150.0,260.0 191.0,294.0 232.0,324.6 273.0,352.1 314.0,376.9 355.0,399.2 396.0,419.3 437.0,437.4 478.0,453.6 519.0,468.3 560.0,481.4 601.0,493.3 642.0,504.0 683.0,513.6 724.0,522.2 765.0,530.0 806.0,537.0 847.0,543.3 888.0,549.0 929.0,554.1 970.0,558.7" fill="none" stroke="#ea580c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="150.0" cy="260.0" r="3.5" fill="#ea580c"/>
+<circle cx="191.0" cy="294.0" r="3.5" fill="#ea580c"/>
+<circle cx="232.0" cy="324.6" r="3.5" fill="#ea580c"/>
+<circle cx="273.0" cy="352.1" r="3.5" fill="#ea580c"/>
+<circle cx="314.0" cy="376.9" r="3.5" fill="#ea580c"/>
+<circle cx="355.0" cy="399.2" r="3.5" fill="#ea580c"/>
+<circle cx="396.0" cy="419.3" r="3.5" fill="#ea580c"/>
+<circle cx="437.0" cy="437.4" r="3.5" fill="#ea580c"/>
+<circle cx="478.0" cy="453.6" r="3.5" fill="#ea580c"/>
+<circle cx="519.0" cy="468.3" r="3.5" fill="#ea580c"/>
+<circle cx="560.0" cy="481.4" r="3.5" fill="#ea580c"/>
+<circle cx="601.0" cy="493.3" r="3.5" fill="#ea580c"/>
+<circle cx="642.0" cy="504.0" r="3.5" fill="#ea580c"/>
+<circle cx="683.0" cy="513.6" r="3.5" fill="#ea580c"/>
+<circle cx="724.0" cy="522.2" r="3.5" fill="#ea580c"/>
+<circle cx="765.0" cy="530.0" r="3.5" fill="#ea580c"/>
+<circle cx="806.0" cy="537.0" r="3.5" fill="#ea580c"/>
+<circle cx="847.0" cy="543.3" r="3.5" fill="#ea580c"/>
+<circle cx="888.0" cy="549.0" r="3.5" fill="#ea580c"/>
+<circle cx="929.0" cy="554.1" r="3.5" fill="#ea580c"/>
+<circle cx="970.0" cy="558.7" r="3.5" fill="#ea580c"/>
+<text x="982.0" y="565.7" font-size="20" fill="#ea580c" text-anchor="start" font-weight="bold" >p = 0.90</text>
+<circle cx="560.0" cy="481.4" r="7" fill="#ffffff" stroke="#ea580c" stroke-width="3"/>
+<text x="576.0" y="467.4" font-size="22" fill="#ea580c" font-weight="bold">0.90<tspan dy="-10" font-size="18">10</tspan><tspan dy="10" dx="4">≈ 35%</tspan></text>
+<text x="1152.0" y="730.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >Agent 记忆原理系列 · 第 3 章</text>
+</svg>

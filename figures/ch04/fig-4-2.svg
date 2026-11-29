@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >现代记忆系统的标准检索流水线</text>
+<text x="48.0" y="126.0" font-size="22" fill="#6b7280" text-anchor="start" font-weight="normal" >先多路多召回，再逐级精筛：候选越来越少，越来越准。</text>
+<rect x="48.0" y="230.0" width="120.0" height="96.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="108.0" y="287.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >查询</text>
+<rect x="228.0" y="230.0" width="210.0" height="96.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="333.0" y="272.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >查询改写</text>
+<text x="333.0" y="304.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="normal" >HyDE / 多问法</text>
+<rect x="520.0" y="176.0" width="230.0" height="80.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="635.0" y="225.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >BM25 字面检索</text>
+<rect x="520.0" y="300.0" width="230.0" height="80.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="635.0" y="349.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >向量检索</text>
+<rect x="882.0" y="230.0" width="270.0" height="96.0" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="1017.0" y="272.0" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="bold" >RRF 融合</text>
+<text x="1017.0" y="304.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="normal" >Σ 1/(60+rank)</text>
+<line x1="168.0" y1="278.0" x2="226.0" y2="278.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M438,278.0 C480,278.0 480,216.0 518,216.0" stroke="#9ca3af" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M438,278.0 C480,278.0 480,340.0 518,340.0" stroke="#9ca3af" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M750,216.0 C830,216.0 830,264.0 880,264.0" stroke="#9ca3af" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M750,340.0 C830,340.0 830,292.0 880,292.0" stroke="#9ca3af" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="758.8" y="173.0" width="92.4" height="34.0" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="805.0" y="197.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold" >各取 50</text>
+<rect x="758.8" y="353.0" width="92.4" height="34.0" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="805.0" y="377.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold" >各取 50</text>
+<path d="M1017,326 V430 H373.0 V494" stroke="#9ca3af" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="638.8" y="413.0" width="112.4" height="34.0" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="695.0" y="437.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold" >融合后 50</text>
+<rect x="228.0" y="496.0" width="290.0" height="96.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="373.0" y="538.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >交叉编码器重排</text>
+<text x="373.0" y="570.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="normal" >查询与候选逐对打分</text>
+<rect x="600.0" y="496.0" width="250.0" height="96.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="725.0" y="538.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >MMR 去重</text>
+<text x="725.0" y="570.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="normal" >相关又不重复</text>
+<rect x="932.0" y="496.0" width="220.0" height="96.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1042.0" y="538.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >注入上下文</text>
+<text x="1042.0" y="570.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="normal" >拼进提示词</text>
+<line x1="518.0" y1="544.0" x2="598.0" y2="544.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow)" />
+<line x1="850.0" y1="544.0" x2="930.0" y2="544.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="502.8" y="493.0" width="112.4" height="34.0" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="559.0" y="517.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold" >重排后 10</text>
+<rect x="840.4" y="493.0" width="101.2" height="34.0" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="891.0" y="517.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold" >去重后 5</text>
+<text x="48.0" y="654.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >蓝色小标签里的候选数量只是示例，实际按场景和预算调。</text>
+<text x="48.0" y="690.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >示意图，非实测数据。参考：RRF（Cormack 等，2009，k=60）；HyDE（Gao 等，2022）；MMR（Carbonell &amp; Goldstein，1998）。</text>
+<text x="1152.0" y="720.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >Agent 记忆原理系列 · 第 4 章</text>
+</svg>

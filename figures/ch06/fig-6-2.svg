@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="880" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >写成什么形态，就决定了以后能答什么</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >同一段对话，按五种形态写进记忆，各自擅长回答的问题不一样</text>
+<rect x="48" y="152" width="1104" height="60" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="68" y="190" font-size="22" fill="#6b7280" text-anchor="start" font-weight="700" >对话</text>
+<text x="134" y="190" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >用户：上个月搬到杭州了，在一家游戏公司做运营。对了，我又领养了一只狗，叫豆豆。</text>
+<line x1="600" y1="214" x2="600" y2="246" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<path d="M60,252 H1140 A12,12 0 0 1 1152,264 V296 H48 V264 A12,12 0 0 1 60,252 Z" fill="#e5e7eb"/>
+<rect x="48" y="296" width="1104" height="92" rx="0" fill="#dbeafe" stroke="none" stroke-width="0" />
+<rect x="48" y="252" width="1104" height="504" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<text x="66" y="282" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >形态</text>
+<text x="226" y="282" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >写下来的样子（示例）</text>
+<text x="716" y="282" font-size="22" fill="#16a34a" text-anchor="start" font-weight="700" >以后能答</text>
+<text x="942" y="282" font-size="22" fill="#dc2626" text-anchor="start" font-weight="700" >答不好的</text>
+<line x1="208" y1="252" x2="208" y2="756" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="698" y1="252" x2="698" y2="756" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="924" y1="252" x2="924" y2="756" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="48" y1="296" x2="1152" y2="296" stroke="#9ca3af" stroke-width="2" />
+<line x1="48" y1="388" x2="1152" y2="388" stroke="#e5e7eb" stroke-width="1.5" />
+<line x1="48" y1="480" x2="1152" y2="480" stroke="#e5e7eb" stroke-width="1.5" />
+<line x1="48" y1="572" x2="1152" y2="572" stroke="#e5e7eb" stroke-width="1.5" />
+<line x1="48" y1="664" x2="1152" y2="664" stroke="#e5e7eb" stroke-width="1.5" />
+<text x="66" y="350" font-size="24" fill="#2563eb" text-anchor="start" font-weight="700" >原文追加</text>
+<text x="66" y="442" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >事实</text>
+<text x="66" y="534" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >原子笔记</text>
+<text x="66" y="626" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >状态表</text>
+<text x="66" y="718" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >画像</text>
+<text x="226" y="334" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >#12 用户：上个月搬到杭州了，在一家游戏公司……</text>
+<text x="226" y="366" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >原样追加进日志；写入时打 1–10 重要性分</text>
+<rect x="226.0" y="402.0" width="104.0" height="36" rx="18.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="278.0" y="427.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >住在杭州</text>
+<rect x="340.0" y="402.0" width="124.0" height="36" rx="18.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="402.0" y="427.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >做游戏运营</text>
+<rect x="474.0" y="402.0" width="124.0" height="36" rx="18.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="536.0" y="427.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >养狗：豆豆</text>
+<text x="226" y="464" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >抽出候选事实，逐条增 / 改 / 删</text>
+<text x="226" y="518" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >内容：搬到杭州，换了工作</text>
+<text x="226" y="550" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >另有关键词、标签、链接到旧卡片</text>
+<rect x="226" y="586" width="60.0" height="38" rx="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+<text x="256.0" y="612" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >地点</text>
+<rect x="286.0" y="586" width="60.0" height="38" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" />
+<text x="316.0" y="612" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >杭州</text>
+<rect x="354.0" y="586" width="60.0" height="38" rx="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+<text x="384.0" y="612" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >职业</text>
+<rect x="414.0" y="586" width="100.0" height="38" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" />
+<text x="464.0" y="612" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >游戏运营</text>
+<rect x="522.0" y="586" width="60.0" height="38" rx="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+<text x="552.0" y="612" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >宠物</text>
+<rect x="582.0" y="586" width="100.0" height="38" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" />
+<text x="632.0" y="612" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >又一只狗</text>
+<text x="226" y="650" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >离散字段，只改变化的格子，每轮整表注入</text>
+<text x="226" y="702" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >在游戏行业工作；家里养狗</text>
+<text x="226" y="734" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >稳定属性，预先算好；读时不调模型</text>
+<text x="716" y="334" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >她原话怎么说的？</text>
+<text x="716" y="366" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >当时什么语气？</text>
+<text x="942" y="334" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >要检索很多条</text>
+<text x="942" y="366" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >才找得到</text>
+<text x="716" y="426" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >她住在哪？</text>
+<text x="716" y="458" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >她养了什么？</text>
+<text x="942" y="426" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >语气和上下文没了；</text>
+<text x="942" y="458" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >抽错就永久错</text>
+<text x="716" y="518" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >她最近有哪些变化？</text>
+<text x="716" y="550" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >和以前哪件事有关？</text>
+<text x="942" y="518" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >标签由模型自定，</text>
+<text x="942" y="550" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >会随时间漂移</text>
+<text x="716" y="610" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >她现在在哪、</text>
+<text x="716" y="642" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >做什么？</text>
+<text x="942" y="610" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >什么时候变的、</text>
+<text x="942" y="642" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >为什么变</text>
+<text x="716" y="702" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >她是个什么样的人？</text>
+<text x="942" y="702" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >具体哪天说了什么</text>
+<text x="942" y="734" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >（要下层事实作证）</text>
+<text x="48" y="796" font-size="20" fill="#2563eb" text-anchor="start" font-weight="700" >原文追加的价值：后面的提炼失败了，数据也不会丢。</text>
+<text x="48" y="844" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；对话为虚构示例，非实测数据</text>
+<text x="1152" y="844" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 6 章</text>
+</svg>

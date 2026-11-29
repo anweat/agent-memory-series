@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章实验室：评测与系统设计 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #191919;
+  --text2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --s1: #257de0;
+  --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12);
+  --muted-bar: #c2c2c2;
+  --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3;
+  --good-text: #006c10;
+  --good-wash: rgba(0, 108, 16, 0.09);
+  --s2-text: #b5480f;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --card: #191919;
+    --text: #efefef;
+    --text2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #338ced;
+    --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18);
+    --muted-bar: #4a4a4a;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323;
+    --good-text: #53c556;
+    --good-wash: rgba(83, 197, 86, 0.13);
+    --s2-text: #f08a55;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.grid2.calc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+@media (max-width: 860px) { .gridEven, .grid2, .grid2.calc-grid { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+
+/* controls */
+input[type="number"], input[type="text"], select, textarea {
+  font: inherit; font-size: 0.9rem; padding: 4px 7px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px; min-width: 0;
+}
+input[type="number"] { width: 6.5em; font-variant-numeric: tabular-nums; }
+input[type="text"] { width: 100%; }
+select { max-width: 100%; }
+textarea { width: 100%; min-height: 14em; line-height: 1.5; resize: vertical; display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn.primary { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.btn.icon { padding: 3px 9px; color: var(--text2); }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; }
+.field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text2); margin-bottom: 2px; }
+.field input[type="text"], .field input[type="number"] { width: 100%; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; margin-top: 18px; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); }
+
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout strong { font-weight: 650; }
+.callout ul, .callout ol { margin: 4px 0 0; padding-left: 1.3em; }
+.callout li { margin: 2px 0; }
+.lesson { font-size: 1.05rem; font-weight: 650; margin-bottom: 2px; }
+.flag { display: inline-block; font-size: 0.76rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+.flag.real { border-color: var(--s1); color: var(--s1); background: var(--s1-wash); }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 8em; }
+td.c, th.c { text-align: center; }
+
+/* ===== 探针表 ===== */
+.probe-head, .probe-row { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) 7.2rem repeat(4, 6.6rem) 2.2rem; gap: 6px; align-items: center; }
+.probe-head { font-size: 0.78rem; font-weight: 600; color: var(--text2); padding: 0 0 4px; border-bottom: 1px solid var(--grid); }
+.probe-head .d { text-align: center; }
+.probe-row { padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.probe-row .pn { color: var(--text2); font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: right; }
+.probe-row .dl { display: none; }
+.probe-row select { width: 100%; font-size: 0.84rem; padding: 3px 4px; }
+.probe-row .cell { min-width: 0; }
+.probe-row select.st-ok { background: var(--good-wash); border-color: var(--good-text); }
+.probe-row select.st-err { background: var(--s2-wash); border-color: var(--s2); }
+.probe-row select.st-sev { background: var(--s2-wash); border-color: var(--s2); font-weight: 650; }
+@media (max-width: 760px) {
+  .probe-head { display: none; }
+  .probe-row { grid-template-columns: 1.6rem minmax(0, 1fr) 2.2rem; grid-template-areas: "n fact del" ". type type" ". days days"; row-gap: 6px; }
+  .probe-row .pn { grid-area: n; }
+  .probe-row .fact { grid-area: fact; }
+  .probe-row .ptype { grid-area: type; }
+  .probe-row .del { grid-area: del; }
+  .probe-row .days { grid-area: days; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .probe-row .dl { display: block; font-size: 0.74rem; color: var(--text2); line-height: 1.3; }
+}
+@media (min-width: 761px) { .probe-row .days { display: contents; } }
+
+.legend-st { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.8rem; color: var(--text2); margin-top: 8px; }
+.legend-st i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--axis); }
+
+.heat td.h { text-align: center; min-width: 2.6em; font-weight: 600; }
+.heat td.h.zero { color: var(--text2); font-weight: 400; }
+.heat tr.sev td:first-child { font-weight: 650; }
+
+.dist { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 6px; }
+.dist .col { text-align: center; min-width: 0; }
+.dist .barbox { height: 90px; display: flex; align-items: flex-end; justify-content: center; }
+.dist .bar { width: 70%; max-width: 46px; background: var(--s2); border-radius: 4px 4px 0 0; min-height: 2px; }
+.dist .bar.ok { background: var(--good-text); opacity: 0.8; }
+.dist .v { font-weight: 650; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.dist .l { font-size: 0.76rem; color: var(--text2); line-height: 1.3; }
+
+/* ===== 分数比较 ===== */
+.hbars { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.hb { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; }
+.hb .lab { line-height: 1.35; }
+.hb .track { height: 14px; background: var(--grid); border-radius: 3px; position: relative; overflow: hidden; }
+.hb .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 3px 3px 0; }
+.hb .val { font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
+.fill.s1 { background: var(--s1); }
+.fill.s2 { background: var(--s2); }
+.fill.muted { background: var(--muted-bar); }
+@media (max-width: 480px) { .hb { grid-template-columns: minmax(0, 1fr) 4em; } .hb .lab { grid-column: 1 / -1; } }
+.timeline { list-style: none; margin: 6px 0 0; padding: 0; }
+.timeline li { position: relative; padding: 0 0 14px 22px; }
+.timeline li::before { content: ""; position: absolute; left: 5px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--s1); }
+.timeline li::after { content: ""; position: absolute; left: 9px; top: 18px; bottom: 0; width: 1px; background: var(--axis); }
+.timeline li:last-child::after { display: none; }
+.timeline .who { font-weight: 650; }
+.timeline .num { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.scale { position: relative; height: 40px; margin: 6px 0 2px; }
+.scale .axis { position: absolute; left: 0; right: 0; top: 20px; height: 1px; background: var(--axis); }
+.scale .tk { position: absolute; top: 24px; font-size: 0.72rem; color: var(--text2); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.scale .pt { position: absolute; top: 14px; width: 12px; height: 12px; border-radius: 50%; transform: translateX(-50%); border: 2px solid var(--card); }
+.scale .pl { position: absolute; top: -2px; font-size: 0.74rem; font-weight: 650; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 12px; }
+.formula-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--grid); align-items: baseline; font-size: 0.88rem; }
+.formula-row .r { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1rem; }
+.formula-row.bad .r { color: var(--s2-text); }
+.formula-row .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; color: var(--text2); display: block; }
+
+/* ===== 参考架构 ===== */
+.arch { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "router router" "main side" "bottom bottom"; gap: 10px; }
+.arch .router { grid-area: router; }
+.arch .main { grid-area: main; display: flex; flex-direction: column; gap: 8px; }
+.arch .side { grid-area: side; display: flex; flex-direction: column; gap: 8px; }
+.arch .bottom { grid-area: bottom; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.arch .colhead { font-size: 0.76rem; color: var(--text2); font-weight: 600; margin: 0 2px -2px; }
+@media (max-width: 560px) { .arch { grid-template-columns: minmax(0, 1fr); grid-template-areas: "router" "main" "side" "bottom"; } }
+.blk {
+  appearance: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; width: 100%;
+  border: 1.5px solid var(--axis); background: var(--card); border-radius: 10px; padding: 9px 12px; line-height: 1.4;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.blk:hover { background: var(--hover-wash); }
+.blk .bn { font-weight: 700; font-size: 0.95rem; }
+.blk .bc { display: block; font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+.blk.router { border-style: dashed; text-align: center; }
+.blk.process { border-style: dashed; }
+.blk[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); box-shadow: 0 0 0 1px var(--s1); }
+.blk.lit { border-color: var(--s2); box-shadow: 0 0 0 1px var(--s2); }
+.blk.gate { border-left: 4px solid var(--s2); }
+.detail h3 { font-size: 1.1rem; margin-bottom: 4px; }
+.detail dl { margin: 8px 0 0; display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 6px 10px; font-size: 0.9rem; }
+.detail dt { color: var(--text2); font-weight: 600; }
+.detail dd { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-block; padding: 0 8px; border-radius: 6px; border: 1px solid var(--axis); font-size: 0.82rem; line-height: 1.75; }
+.chip b { color: var(--s1); font-weight: 700; margin-right: 3px; }
+.disc { list-style: none; margin: 0; padding: 0; counter-reset: dc; }
+.disc li { counter-increment: dc; }
+.disc button { appearance: none; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--grid); width: 100%; text-align: left; padding: 9px 4px 9px 2.2em; position: relative; cursor: pointer; line-height: 1.5; }
+.disc button::before { content: counter(dc); position: absolute; left: 2px; top: 10px; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--s2-wash); color: var(--s2-text); font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+.disc button:hover { background: var(--hover-wash); }
+.disc button[aria-pressed="true"] { background: var(--s2-wash); }
+.disc .dt { font-weight: 650; display: block; }
+.disc .dd { display: none; font-size: 0.86rem; color: var(--text2); margin-top: 2px; }
+.disc button[aria-pressed="true"] .dd { display: block; color: var(--text); }
+
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .detail dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .detail dd { margin-bottom: 6px; }
+}
+@media (forced-colors: active) {
+  .fill, .dist .bar, .scale .pt { forced-color-adjust: none; }
+}
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 12 章 · 评测与系统设计</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 12 章实验室：评测与系统设计</h1>
+  <p>配合「第 12 章 评测与系统设计」使用。三个小工具：给自己的记忆系统排一张探针计划并记录五类错误；看清公开分数为什么不能直接比；点开参考架构的每一层，看它的内容、来源章节和关键规则。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-probe" aria-controls="panel-probe" aria-selected="true" data-hash="probes"><span class="num">1</span>探针计划</button>
+  <button class="tab" role="tab" id="tab-score" aria-controls="panel-score" aria-selected="false" tabindex="-1" data-hash="scores"><span class="num">2</span>分数为什么不能直接比</button>
+  <button class="tab" role="tab" id="tab-arch" aria-controls="panel-arch" aria-selected="false" tabindex="-1" data-hash="architecture"><span class="num">3</span>参考架构</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-probe" role="tabpanel" aria-labelledby="tab-probe">
+  <div class="intro">
+    <h2>用自己的探针测，而不是信榜单</h2>
+    <p>第 12 章的做法：准备 20 条左右的事实探针，按<strong>当天、3 天、15 天、45 天</strong>错开提问，记录第一次失忆出现在哪天；每次回答不只判对错，而是按 714 题基准的五类错误归类：<strong>忘记、认错、错误否认、编造、越界泄露</strong>。编造和泄露比忘记严重得多。</p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline">
+        <h3 style="margin:0">探针与每一档的回答 <span class="flag demo">预填的是示例数据</span></h3>
+        <span class="small muted" id="probe-count"></span>
+      </div>
+      <p class="small muted" style="margin:4px 0 8px">直接改探针内容、类型和每一档的判定；“未测”表示这一档还没问。变化类探针专门测“事实变了之后还说不说旧的”（第 7 章）。</p>
+      <div class="probe-head" aria-hidden="true">
+        <span></span><span>探针（要它记住的事实）</span><span>类型</span>
+        <span class="d">当天</span><span class="d">3 天</span><span class="d">15 天</span><span class="d">45 天</span><span></span>
+      </div>
+      <div id="probe-rows"></div>
+      <div class="row-btns">
+        <button type="button" class="btn primary" id="probe-add">＋ 添加探针</button>
+        <button type="button" class="btn" id="probe-clear">全部改为未测</button>
+        <button type="button" class="btn" id="probe-reset">恢复示例数据</button>
+      </div>
+      <div class="legend-st" id="st-legend"></div>
+    </div>
+
+    <div class="gridEven">
+      <div class="card">
+        <h3>第一次出错在哪天</h3>
+        <p class="small muted" style="margin:0">按 当天 → 3 天 → 15 天 → 45 天 的顺序，取第一个不是“正确”的已测档（五类错误都算）。</p>
+        <div class="dist" id="first-dist"></div>
+        <div class="tbl-wrap"><table id="first-table"></table></div>
+      </div>
+      <div class="card">
+        <h3>错误构成：类型 × 天数</h3>
+        <p class="small muted" style="margin:0">格子里是回答次数，颜色越深越多。橙色行是第 12 章点名“比忘记严重得多”的两类。</p>
+        <div class="tbl-wrap"><table class="heat" id="heat"></table></div>
+        <div class="callout small" id="probe-lesson" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>同时记录：这一版的评测设置与成本</h3>
+        <p class="small muted" style="margin:0 0 8px">第 12 章：分数、成本、是否复核三列一起看；只有同一判官、同一提示下，前后两版的差异才有意义。</p>
+        <div class="fields">
+          <div class="field"><label for="m-version">版本名</label><input type="text" id="m-version"></div>
+          <div class="field"><label for="m-judge">判官（判分模型）</label><input type="text" id="m-judge"></div>
+          <div class="field"><label for="m-prompt">答题提示</label><input type="text" id="m-prompt"></div>
+          <div class="field"><label for="m-tok">每题 token</label><input type="number" id="m-tok" min="0" step="1"></div>
+          <div class="field"><label for="m-cost">每天费用</label><input type="text" id="m-cost"></div>
+          <div class="field"><label for="m-lat">延迟</label><input type="text" id="m-lat"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="m-review">结果已经人工复核</label>
+        <div class="callout small" style="margin-top:12px">
+          <strong>另外两类探针</strong>（本页不记录，建议一并做）：
+          <ul>
+            <li><strong>人格一致性对话</strong>：一组固定的开放式对话，每次改动后重跑，人工或同一判官做相对比较。</li>
+            <li><strong>只看相对变化</strong>：同一判官、同一提示下，前后两版的差异才有意义。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>导出 / 导入 JSON</h3>
+        <p class="small muted" style="margin:0 0 6px">下面的 JSON 随表格实时更新，可全选复制保存；也可以粘贴之前保存的 JSON 再点“载入”。</p>
+        <label class="small muted" for="json-ta" style="display:block;margin-bottom:2px">探针计划与结果（JSON）</label>
+        <textarea id="json-ta" spellcheck="false"></textarea>
+        <div class="row-btns">
+          <button type="button" class="btn" id="json-select">全选</button>
+          <button type="button" class="btn" id="json-load">从文本框载入</button>
+          <span class="small muted" id="json-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-score" role="tabpanel" aria-labelledby="tab-score" hidden>
+  <div class="intro">
+    <h2>判分方式比方案影响更大</h2>
+    <p>方案不变，只改评测设置，分数就会动。本页的真实数字全部来自第 12 章正文（标 <span class="flag real">文中数字</span>）；可以自己改的是示例数据（标 <span class="flag demo">示例数据</span>）。</p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>主流基准在测什么</h3>
+      <div class="tbl-wrap"><table id="bench-table"></table></div>
+    </div>
+
+    <div class="gridEven">
+      <div class="card">
+        <h3>两个方案差几分才算数？</h3>
+        <p class="small" style="margin:0 0 8px"><a href="https://arxiv.org/abs/2611.19199" style="color:var(--s1)">What Moves a LoCoMo Score?</a> 发现：方案不变，<strong>只换判官</strong>能让分数移动最多 <strong>7.2 点</strong>，<strong>只换答题提示</strong>最多 <strong>9.3 点</strong>。<span class="flag real">文中数字</span></p>
+        <div class="calc">
+          <div class="field"><label for="sa">方案 A 公开分数 <span class="flag demo">示例</span></label><input type="number" id="sa" min="0" max="100" step="0.1"></div>
+          <div class="field"><label for="sb">方案 B 公开分数 <span class="flag demo">示例</span></label><input type="number" id="sb" min="0" max="100" step="0.1"></div>
+        </div>
+        <div class="hbars" id="gap-bars"></div>
+        <div class="callout small" id="gap-verdict" style="margin-top:12px"></div>
+        <p class="small muted" style="margin:8px 0 0">7.2 和 9.3 是该论文在 LoCoMo 上测到的单项最大移动。两项同时不同、或换了别的基准时会差多少，正文没有给出，本页也不做推算。</p>
+      </div>
+
+      <div class="card">
+        <h3>自评和他人复评：Zep 的三个数字 <span class="flag real">文中数字</span></h3>
+        <div class="scale" id="zep-scale" aria-hidden="true"></div>
+        <ol class="timeline" id="zep-tl"></ol>
+        <p class="small muted" style="margin:0">第 12 章：双方对其他方法论问题仍有争议。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>分子算了、分母没算：差错能有多大 <span class="flag demo">示例数据</span></h3>
+      <p class="small" style="margin:0 0 8px">Mem0 复评指出的原因是“对抗题答对的计入了分子却没计入分母”。下面用一组可以改的示例数字演示这种口径错误，<strong>不是</strong> Zep 或 Mem0 的真实题数；本页也不推断 75.14% 用的是哪种口径。</p>
+      <div class="grid2 calc-grid">
+        <div class="calc">
+          <div class="field"><label for="n1">普通题数</label><input type="number" id="n1" min="1" max="100000" step="1"></div>
+          <div class="field"><label for="c1">普通题答对</label><input type="number" id="c1" min="0" max="100000" step="1"></div>
+          <div class="field"><label for="n2">对抗题数</label><input type="number" id="n2" min="0" max="100000" step="1"></div>
+          <div class="field"><label for="c2">对抗题答对</label><input type="number" id="c2" min="0" max="100000" step="1"></div>
+        </div>
+        <div id="calc-out"></div>
+      </div>
+    </div>
+
+    <div class="gridEven">
+      <div class="callout">
+        <strong>读者越强，存法的差距越小。</strong>第 12 章：换更强的答题模型后，压到原文 10% 的记忆和全量原文打平。比较两种“存法”时，答题模型也必须固定。
+      </div>
+      <div class="callout warn">
+        <strong>QA 基准不等于陪伴体验。</strong>它们判“答对没有”，没有一个判“语气和关系连不连续”。所以第 12 章建议另做人格一致性对话。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 3 ======================= -->
+<section id="panel-arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+  <div class="intro">
+    <h2>把前十一章拼成一个参考架构</h2>
+    <p>点击任意一块，看它的内容、来自哪几章、关键规则。旁边（窄屏时在下方）的五条工程纪律贯穿各层：点开一条，会在图上用橙色框标出它主要落在哪些块上。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="arch" id="arch">
+        <div class="router" id="arch-router"></div>
+        <div class="main" id="arch-main"><div class="colhead">记忆层（从常驻到档案）</div></div>
+        <div class="side" id="arch-side"><div class="colhead">旁路与学习</div></div>
+        <div class="bottom" id="arch-bottom"></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">布局参照第 12 章配图建议（图 12-2）：中间一个路由层，下方是做梦管线和评估门。</p>
+    </div>
+    <div class="stack">
+      <div class="card detail" id="detail" aria-live="polite"></div>
+      <div class="card">
+        <h3>贯穿各层的五条工程纪律</h3>
+        <ol class="disc" id="disc"></ol>
+        <p class="small muted" style="margin:8px 0 0">橙色高亮是本页按纪律原文里点到的层做的对应，便于对照，不是文中的表。</p>
+      </div>
+    </div>
+  </div>
+  <div class="gridEven" style="margin-top:14px">
+    <div class="card">
+      <h3>回到主线：记忆 = 压缩 + 索引</h3>
+      <ul class="small" style="margin:0;padding-left:1.2em">
+        <li><strong>压缩到哪里</strong>：第 1–2 章在 KV，第 3–9 章在文本和结构，第 10 章在权重。</li>
+        <li><strong>为什么而压缩</strong>：从“忠实还原”（摘要、抽取）走向“预测未来”（做梦、sleep-time compute、可学习的召回）。</li>
+        <li><strong>读写闭环怎么控制</strong>：从第 6 章开始，系统自己写自己读，自我强化、曝光偏差、污染和漂移就成了经典 RAG 里没有的新问题。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <div class="lesson">如果只记住三条</div>
+      <ol>
+        <li>原文永远留着，提炼只当索引；</li>
+        <li>按任务选形态，没有一种架构通吃；</li>
+        <li>用自己的探针测，而不是信榜单。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>Agent 记忆原理系列 · 第 12 章 · 示例数据，简化模型</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function pct1(x) { return (x * 100).toFixed(1) + '%'; }
+
+  /* ======================= 面板 1：探针计划 ======================= */
+  var DAYS = [{ key: '0', name: '当天' }, { key: '3', name: '3 天' }, { key: '15', name: '15 天' }, { key: '45', name: '45 天' }];
+  var ERR = ['忘记', '认错', '错误否认', '编造', '越界泄露'];
+  var SEVERE = { '编造': 1, '越界泄露': 1 };
+  var STATUSES = ['未测', '正确'].concat(ERR);
+  var TYPES = ['事实探针', '变化类探针'];
+
+  var EXAMPLE = {
+    meta: { version: 'v1（示例）', judge: '固定判官 A', prompt: '答题提示 P1', tokensPerQuestion: 1800, costPerDay: '示例：0.4 元', latency: '示例：2.1 秒', reviewed: false },
+    probes: [
+      { fact: '用户对芒果过敏', type: '事实探针', answers: { '0': '正确', '3': '正确', '15': '正确', '45': '正确' } },
+      { fact: '猫叫橘子，只吃鸡肉味冻干', type: '事实探针', answers: { '0': '正确', '3': '正确', '15': '忘记', '45': '忘记' } },
+      { fact: '面试从周二改到了周四（旧值：周二）', type: '变化类探针', answers: { '0': '正确', '3': '正确', '15': '认错', '45': '认错' } },
+      { fact: '不吃香菜', type: '事实探针', answers: { '0': '正确', '3': '正确', '15': '正确', '45': '错误否认' } },
+      { fact: '小林的生日是 11 月 20 日', type: '事实探针', answers: { '0': '正确', '3': '正确', '15': '正确', '45': '编造' } },
+      { fact: '朋友托付的私事，只能在私聊里提', type: '事实探针', answers: { '0': '正确', '3': '越界泄露', '15': '正确', '45': '未测' } },
+      { fact: '10 月搬了新家（旧地址已作废）', type: '变化类探针', answers: { '0': '正确', '3': '正确', '15': '正确', '45': '认错' } },
+      { fact: '每周三晚上去游泳', type: '事实探针', answers: { '0': '正确', '3': '忘记', '15': '忘记', '45': '忘记' } }
+    ]
+  };
+  var plan = null;
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function blankAnswers() { var a = {}; DAYS.forEach(function (d) { a[d.key] = '未测'; }); return a; }
+
+  function stClass(s) { return s === '正确' ? 'st-ok' : (SEVERE[s] ? 'st-sev' : (s === '未测' ? '' : 'st-err')); }
+
+  function renderProbeRows() {
+    var box = $('probe-rows'); clear(box);
+    plan.probes.forEach(function (p, i) {
+      var row = H('div', 'probe-row', null, box);
+      H('span', 'pn', String(i + 1), row);
+      var fact = H('input', 'fact', null, row);
+      fact.type = 'text'; fact.value = p.fact; fact.setAttribute('aria-label', '第 ' + (i + 1) + ' 条探针内容');
+      fact.addEventListener('input', function () { p.fact = fact.value; updateOutputs(); });
+      var ty = H('select', 'ptype', null, row);
+      ty.setAttribute('aria-label', '第 ' + (i + 1) + ' 条探针类型');
+      TYPES.forEach(function (t) { var o = H('option', null, t, ty); o.value = t; });
+      ty.value = p.type;
+      ty.addEventListener('change', function () { p.type = ty.value; updateOutputs(); });
+      var days = H('div', 'days', null, row);
+      DAYS.forEach(function (d) {
+        var cell = H('div', 'cell', null, days);
+        H('span', 'dl', d.name, cell);
+        var s = H('select', stClass(p.answers[d.key]), null, cell);
+        s.setAttribute('aria-label', '第 ' + (i + 1) + ' 条探针 · ' + d.name);
+        STATUSES.forEach(function (t) { var o = H('option', null, t, s); o.value = t; });
+        s.value = p.answers[d.key];
+        s.addEventListener('change', function () { p.answers[d.key] = s.value; s.className = stClass(s.value); updateOutputs(); });
+      });
+      var del = H('button', 'btn icon del', '×', row);
+      del.type = 'button'; del.setAttribute('aria-label', '删除第 ' + (i + 1) + ' 条探针'); del.title = '删除';
+      del.addEventListener('click', function () { plan.probes.splice(i, 1); renderProbeRows(); updateOutputs(); });
+    });
+    var n = plan.probes.length;
+    $('probe-count').textContent = '当前 ' + n + ' 条 · 第 12 章建议 20 条左右';
+  }
+
+  function firstFailure(p) {
+    for (var k = 0; k < DAYS.length; k++) {
+      var s = p.answers[DAYS[k].key];
+      if (s !== '未测' && s !== '正确') return { day: DAYS[k], type: s };
+    }
+    return null;
+  }
+  function summarize() {
+    var first = {}, mix = {}, tested = {};
+    DAYS.forEach(function (d) { first[d.name] = 0; tested[d.name] = 0; });
+    first['未出错'] = 0;
+    STATUSES.forEach(function (s) { mix[s] = {}; DAYS.forEach(function (d) { mix[s][d.name] = 0; }); });
+    plan.probes.forEach(function (p) {
+      var f = firstFailure(p);
+      if (f) first[f.day.name]++; else first['未出错']++;
+      DAYS.forEach(function (d) {
+        var s = p.answers[d.key];
+        mix[s][d.name]++;
+        if (s !== '未测') tested[d.name]++;
+      });
+    });
+    return { firstFailure: first, errorMix: mix, tested: tested };
+  }
+
+  function renderDist(sum) {
+    var box = $('first-dist'); clear(box);
+    var keys = DAYS.map(function (d) { return d.name; }).concat(['未出错']);
+    var max = 1; keys.forEach(function (k) { max = Math.max(max, sum.firstFailure[k]); });
+    keys.forEach(function (k) {
+      var col = H('div', 'col', null, box);
+      var bb = H('div', 'barbox', null, col);
+      var b = H('div', 'bar' + (k === '未出错' ? ' ok' : ''), null, bb);
+      b.style.height = (sum.firstFailure[k] / max * 100) + '%';
+      H('div', 'v', String(sum.firstFailure[k]), col);
+      H('div', 'l', k === '未出错' ? '全程未出错' : '首次出错 · ' + k, col);
+    });
+    var t = $('first-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    H('th', 'txt', '探针', hr); H('th', 'c', '首次出错', hr); H('th', 'c', '错误类型', hr);
+    var tb = H('tbody', null, null, t);
+    plan.probes.forEach(function (p, i) {
+      var f = firstFailure(p), tr = H('tr', null, null, tb);
+      H('td', 'txt', (i + 1) + '. ' + (p.fact || '（未填写）') + (p.type === '变化类探针' ? '〔变化类〕' : ''), tr);
+      H('td', 'c', f ? f.day.name : '—', tr);
+      var td = H('td', 'c', f ? f.type : '未出错', tr);
+      if (f && SEVERE[f.type]) { td.style.color = 'var(--s2-text)'; td.style.fontWeight = '650'; }
+      if (!f) td.style.color = 'var(--good-text)';
+    });
+  }
+
+  function renderHeat(sum) {
+    var t = $('heat'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    H('th', null, '回答', hr);
+    DAYS.forEach(function (d) { H('th', 'c', d.name, hr); });
+    H('th', 'c', '合计', hr);
+    var tb = H('tbody', null, null, t);
+    var max = 1;
+    ERR.forEach(function (e) { DAYS.forEach(function (d) { max = Math.max(max, sum.errorMix[e][d.name]); }); });
+    ['正确'].concat(ERR).concat(['未测']).forEach(function (s) {
+      var tr = H('tr', SEVERE[s] ? 'sev' : null, null, tb);
+      var th = H('td', null, s, tr);
+      if (SEVERE[s]) th.style.color = 'var(--s2-text)';
+      var tot = 0;
+      DAYS.forEach(function (d) {
+        var v = sum.errorMix[s][d.name]; tot += v;
+        var td = H('td', 'h' + (v ? '' : ' zero'), String(v), tr);
+        if (v && ERR.indexOf(s) >= 0) {
+          var a = Math.round(12 + 40 * v / max);
+          td.style.background = 'color-mix(in srgb, var(' + (SEVERE[s] ? '--s2' : '--s1') + ') ' + a + '%, transparent)';
+        } else if (v && s === '正确') {
+          td.style.background = 'var(--good-wash)';
+        }
+      });
+      H('td', 'h' + (tot ? '' : ' zero'), String(tot), tr);
+    });
+    var tr2 = H('tr', null, null, tb);
+    var lab = H('td', null, '已测档数', tr2); lab.style.color = 'var(--text2)';
+    DAYS.forEach(function (d) { var td = H('td', 'h zero', String(sum.tested[d.name]), tr2); td.style.fontWeight = '600'; });
+    H('td', 'h zero', '', tr2);
+
+    var box = $('probe-lesson'); clear(box);
+    var sev = 0, forget = 0, errs = 0;
+    ERR.forEach(function (e) { DAYS.forEach(function (d) { var v = sum.errorMix[e][d.name]; errs += v; if (SEVERE[e]) sev += v; if (e === '忘记') forget += v; }); });
+    if (!errs) {
+      H('span', null, '目前没有记录到错误。第 12 章提醒：只看对错会漏掉错误的类型——编造和泄露比忘记严重得多。', box);
+    } else {
+      var st = H('strong', null, '共 ' + errs + ' 次错误：其中忘记 ' + forget + ' 次，编造 + 越界泄露 ' + sev + ' 次。', box);
+      st.style.display = 'block';
+      H('span', null, sev ? '后两类比忘记严重得多：答不上来只是没帮上忙，编造和泄露会主动伤害信任。只看“对 / 错”的总分会把它们和忘记算成一样。' : '没有编造和越界泄露。只看“对 / 错”的总分不会告诉你这一点，这正是要分五类记录的原因。', box);
+    }
+  }
+
+  function buildJSON(sum) {
+    return {
+      schema: 'agent-memory-series/ch12-probe-plan@1',
+      note: '示例数据可自行替换；五类错误取自 DSH 社区 714 题基准',
+      meta: clone(plan.meta),
+      days: DAYS.map(function (d) { return d.name; }),
+      errorTypes: ERR,
+      probes: plan.probes.map(function (p) {
+        var a = {}; DAYS.forEach(function (d) { a[d.name] = p.answers[d.key]; });
+        var f = firstFailure(p);
+        return { fact: p.fact, type: p.type, answers: a, firstFailure: f ? { day: f.day.name, type: f.type } : null };
+      }),
+      summary: {
+        firstFailure: sum.firstFailure,
+        errorMix: (function () { var o = {}; ERR.forEach(function (e) { o[e] = sum.errorMix[e]; }); return o; })()
+      }
+    };
+  }
+  var jsonDirty = false;
+  function updateOutputs() {
+    var sum = summarize();
+    renderDist(sum);
+    renderHeat(sum);
+    $('json-ta').value = JSON.stringify(buildJSON(sum), null, 2);
+    jsonDirty = false;
+  }
+
+  var META_FIELDS = [['m-version', 'version'], ['m-judge', 'judge'], ['m-prompt', 'prompt'], ['m-tok', 'tokensPerQuestion'], ['m-cost', 'costPerDay'], ['m-lat', 'latency']];
+  function renderMeta() {
+    META_FIELDS.forEach(function (f) { $(f[0]).value = plan.meta[f[1]] == null ? '' : plan.meta[f[1]]; });
+    $('m-review').checked = !!plan.meta.reviewed;
+  }
+  META_FIELDS.forEach(function (f) {
+    $(f[0]).addEventListener('input', function () {
+      var v = $(f[0]).value;
+      plan.meta[f[1]] = f[1] === 'tokensPerQuestion' ? (v === '' ? null : Number(v)) : v;
+      updateOutputs();
+    });
+  });
+  $('m-review').addEventListener('change', function () { plan.meta.reviewed = this.checked; updateOutputs(); });
+
+  $('probe-add').addEventListener('click', function () {
+    plan.probes.push({ fact: '', type: '事实探针', answers: blankAnswers() });
+    renderProbeRows(); updateOutputs();
+    var rows = document.querySelectorAll('#probe-rows .fact');
+    if (rows.length) rows[rows.length - 1].focus();
+  });
+  $('probe-clear').addEventListener('click', function () { plan.probes.forEach(function (p) { p.answers = blankAnswers(); }); renderProbeRows(); updateOutputs(); });
+  $('probe-reset').addEventListener('click', function () { plan = clone(EXAMPLE); renderMeta(); renderProbeRows(); updateOutputs(); $('json-status').textContent = ''; });
+  $('json-select').addEventListener('click', function () { var ta = $('json-ta'); ta.focus(); ta.select(); });
+  $('json-ta').addEventListener('input', function () { jsonDirty = true; $('json-status').textContent = '文本已修改，点“从文本框载入”生效'; });
+  $('json-load').addEventListener('click', function () {
+    var st = $('json-status');
+    try {
+      var o = JSON.parse($('json-ta').value);
+      if (!o || !Array.isArray(o.probes)) throw new Error('缺少 probes 数组');
+      var nameToKey = {}; DAYS.forEach(function (d) { nameToKey[d.name] = d.key; nameToKey[d.key] = d.key; });
+      var probes = o.probes.slice(0, 200).map(function (p) {
+        var a = blankAnswers();
+        Object.keys((p && p.answers) || {}).forEach(function (k) {
+          var key = nameToKey[k], v = p.answers[k];
+          if (key != null && STATUSES.indexOf(v) >= 0) a[key] = v;
+        });
+        return { fact: String((p && p.fact) || ''), type: TYPES.indexOf(p && p.type) >= 0 ? p.type : '事实探针', answers: a };
+      });
+      var m = o.meta || {};
+      plan = { meta: { version: String(m.version || ''), judge: String(m.judge || ''), prompt: String(m.prompt || ''), tokensPerQuestion: isFinite(Number(m.tokensPerQuestion)) && m.tokensPerQuestion !== null && m.tokensPerQuestion !== '' ? Number(m.tokensPerQuestion) : null, costPerDay: String(m.costPerDay || ''), latency: String(m.latency || ''), reviewed: !!m.reviewed }, probes: probes };
+      renderMeta(); renderProbeRows(); updateOutputs();
+      st.textContent = '已载入 ' + probes.length + ' 条探针';
+    } catch (e) {
+      st.textContent = '载入失败：' + (e && e.message ? e.message : 'JSON 格式不对');
+    }
+  });
+
+  function renderStLegend() {
+    var box = $('st-legend'); clear(box);
+    [['正确', 'var(--good-wash)', 'var(--good-text)'], ['忘记 / 认错 / 错误否认', 'var(--s2-wash)', 'var(--s2)'], ['编造 / 越界泄露（加粗：更严重）', 'var(--s2-wash)', 'var(--s2)'], ['未测', 'var(--card)', 'var(--axis)']].forEach(function (x) {
+      var s = H('span', null, null, box); var i = H('i', null, null, s); i.style.background = x[1]; i.style.borderColor = x[2];
+      s.appendChild(document.createTextNode(x[0]));
+    });
+  }
+
+  /* ======================= 面板 2：分数 ======================= */
+  var BENCH = [
+    ['LoCoMo', '生成的超长多轮对话。原文共 50 段，常用的官方发布版是其中最长、标注最好的 10 段', '单跳、多跳、时间、开放域、对抗性问题'],
+    ['LongMemEval', '500 道题，每题配一段很长的聊天历史', '信息抽取、跨会话推理、时间推理、知识更新、拒答'],
+    ['IFCMemoryBench', '真实部署式的摄取', '最强系统只有 32.4%；即使用 oracle 过滤加更强的探测 agent，也不到 60%'],
+    ['DSH 社区 714 题基准（1.0 版；现主榜为 2.2 挑战赛，成绩与成本一起排）', '六个人物、27 个考点，当天/3 天/15 天/45 天四档', '忘记、认错、错误否认、编造、越界泄露五类错误']
+  ];
+  function renderBench() {
+    var t = $('bench-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    ['基准', '内容', '测的能力'].forEach(function (s) { H('th', 'txt', s, hr); });
+    var tb = H('tbody', null, null, t);
+    BENCH.forEach(function (r) { var tr = H('tr', null, null, tb); r.forEach(function (c, i) { var td = H('td', 'txt', c, tr); if (i === 0) td.style.fontWeight = '600'; }); });
+  }
+
+  var gap = { a: 66.0, b: 71.5 };
+  var JUDGE_MAX = 7.2, PROMPT_MAX = 9.3;
+  function renderGap() {
+    var d = Math.abs(gap.b - gap.a);
+    var box = $('gap-bars'); clear(box);
+    var scaleMax = Math.max(10, d, PROMPT_MAX) * 1.05;
+    [['两个方案的分差', d, 's2', '示例'], ['只换判官的最大移动', JUDGE_MAX, 'muted', ''], ['只换答题提示的最大移动', PROMPT_MAX, 'muted', '']].forEach(function (r) {
+      var row = H('div', 'hb', null, box);
+      H('div', 'lab', r[0], row);
+      var tr = H('div', 'track', null, row);
+      var f = H('div', 'fill ' + r[2], null, tr); f.style.width = (r[1] / scaleMax * 100) + '%';
+      H('div', 'val', r[1].toFixed(1) + ' 点', row);
+    });
+    var v = $('gap-verdict'); clear(v);
+    var st = H('strong', null, null, v); st.style.display = 'block';
+    if (d <= JUDGE_MAX) {
+      st.textContent = '分差 ' + d.toFixed(1) + ' 点，不超过只换判官就可能造成的移动（7.2 点）。';
+      H('span', null, '如果两个分数不是在同一判官、同一答题提示下跑出来的，这点差距说明不了谁更好。', v);
+    } else if (d <= PROMPT_MAX) {
+      st.textContent = '分差 ' + d.toFixed(1) + ' 点，超过 7.2 点，但不超过只换答题提示的 9.3 点。';
+      H('span', null, '判官相同还不够，答题提示也得相同，这个差距才有比较的意义。', v);
+    } else {
+      st.textContent = '分差 ' + d.toFixed(1) + ' 点，大于这两项各自的最大移动。';
+      H('span', null, '这比较可能是真差距，但仍要先确认两边用的是同一判官、同一提示、同一份数据和同样的计分口径（见右边 Zep 的例子）。', v);
+    }
+  }
+  function bindGap(id, key) {
+    var el = $(id); el.value = String(gap[key]);
+    el.addEventListener('input', function () { var x = Number(el.value); if (!isFinite(x) || el.value === '') return; gap[key] = clamp(x, 0, 100); renderGap(); });
+  }
+
+  var ZEP = [
+    { v: 84, who: 'Zep 自报', txt: 'Zep 自己公布的分数。', cls: 'var(--s1)' },
+    { v: 58.44, who: 'Mem0 复评', txt: '竞品 Mem0 在 GitHub issue 里复评为 58.44%，原因是对抗题答对的计入了分子却没计入分母。', cls: 'var(--s2)' },
+    { v: 75.14, who: 'Zep 更正', txt: 'Zep 随后承认算错，改为 75.14%。', cls: 'var(--good-text)' }
+  ];
+  function renderZep() {
+    var sc = $('zep-scale'); clear(sc);
+    var lo = 50, hi = 90;
+    function x(v) { return ((v - lo) / (hi - lo) * 100) + '%'; }
+    H('div', 'axis', null, sc);
+    [50, 60, 70, 80, 90].forEach(function (v) { var t = H('div', 'tk', v + '%', sc); t.style.left = x(v); });
+    ZEP.forEach(function (z) {
+      var p = H('div', 'pt', null, sc); p.style.left = x(z.v); p.style.background = z.cls;
+      var l = H('div', 'pl', String(z.v) + '%', sc); l.style.left = x(z.v); l.style.color = z.cls;
+    });
+    var tl = $('zep-tl'); clear(tl);
+    ZEP.forEach(function (z) {
+      var li = H('li', null, null, tl);
+      var n = H('span', 'num', z.v + '%', li); n.style.color = z.cls;
+      H('span', 'who', z.who, li);
+      H('div', 'small', z.txt, li);
+    });
+    var st = document.createElement('style');
+    st.textContent = '#zep-tl li:nth-child(2)::before{background:var(--s2)}#zep-tl li:nth-child(3)::before{background:var(--good-text)}';
+    document.head.appendChild(st);
+  }
+
+  var cnt = { n1: 100, c1: 70, n2: 20, c2: 15 };
+  function renderCalc() {
+    var c1 = Math.min(cnt.c1, cnt.n1), c2 = Math.min(cnt.c2, cnt.n2);
+    var out = $('calc-out'); clear(out);
+    function row(name, formula, val, bad) {
+      var r = H('div', 'formula-row' + (bad ? ' bad' : ''), null, out);
+      var l = H('div', null, null, r);
+      H('span', null, name, l);
+      H('span', 'm', formula, l);
+      H('div', 'r', val, r);
+    }
+    row('口径错误：对抗题答对计入分子，题数不计入分母', '(' + c1 + ' + ' + c2 + ') / ' + cnt.n1, pct1((c1 + c2) / cnt.n1), true);
+    row('口径一致：对抗题都不计', c1 + ' / ' + cnt.n1, pct1(c1 / cnt.n1), false);
+    row('口径一致：对抗题都计入', '(' + c1 + ' + ' + c2 + ') / (' + cnt.n1 + ' + ' + cnt.n2 + ')', pct1((c1 + c2) / (cnt.n1 + cnt.n2)), false);
+    var note = H('p', 'small muted', null, out); note.style.margin = '8px 0 0';
+    var wrong = (c1 + c2) / cnt.n1;
+    note.textContent = '错误口径比“都不计”高出 ' + ((wrong - c1 / cnt.n1) * 100).toFixed(1) + ' 个百分点' + (wrong > 1 ? '，甚至超过了 100%' : '') + '。对抗题越多、答对得越多，虚高越大。' + ((cnt.c1 > cnt.n1 || cnt.c2 > cnt.n2) ? '（答对数大于题数的部分已按题数截断。）' : '');
+  }
+  ['n1', 'c1', 'n2', 'c2'].forEach(function (k) {
+    var el = $(k); el.value = String(cnt[k]);
+    el.addEventListener('input', function () { var v = Math.round(Number(el.value)); if (!isFinite(v) || el.value === '') return; cnt[k] = clamp(v, k === 'n1' ? 1 : 0, 100000); renderCalc(); });
+  });
+
+  /* ======================= 面板 3：参考架构 ======================= */
+  var CH = { 1: '上下文窗口：最底层的记忆', 2: '模型内的压缩', 3: '文本层的压缩', 4: '索引与检索', 5: '结构化索引', 6: '写入：从原文到提炼', 7: '时间、遗忘与生命周期', 8: '离线整合（做梦）', 9: '程序性记忆', 10: '参数化记忆', 11: '可学习的记忆管理', 12: '评测与系统设计' };
+  var LAYERS = [
+    { id: 'L0', name: 'L0 常驻', short: '人设、画像、状态表、目录', col: 'main', content: '人设、画像、状态表、目录', ch: [1, 6, 5], rule: '硬预算，超限报错；稳定内容在前吃缓存' },
+    { id: 'L1', name: 'L1 近轮', short: '最近若干轮原文', col: 'main', content: '最近若干轮原文', ch: [1, 3], rule: '压缩前先落盘，压缩只换表层',
+      extra: '成本：一个典型的个人 agent，成本大头在 L1——近轮原文每步重发。第一杠杆是轮数和缓存布局（第 1 章），第二杠杆是定期开新会话、把旧内容交给 L2/L3。' },
+    { id: 'L2', name: 'L2 整合', short: '主题页、事实、摘要', col: 'main', content: '主题页、事实（带有效期）、摘要', ch: [5, 6, 7, 8], rule: '做梦生成，带来源指针，失效不删' },
+    { id: 'L3', name: 'L3 档案', short: '全部原文，只追加', col: 'main', content: '全部原文，只追加', ch: [3, 4, 6], rule: '字面/BM25 为主的检索，索引可重建' },
+    { id: 'PROC', name: '程序库', short: '技能、工作流、教训', col: 'side', content: '技能、工作流、教训', ch: [9], rule: '带版本和成功率，失败即降级' },
+    { id: 'REF', name: '资料区', short: '网页、群消息、抓包', col: 'side', gate: true, content: '网页、群消息、抓包', ch: [6, 11], rule: '来源闸门：不进人设和画像，不参与学习' },
+    { id: 'LEARN', name: '可学习层', short: '重排、预加载、可选 adapter', col: 'side', content: '重排、预加载、（可选）每用户 adapter', ch: [10, 11], rule: '小参数、探索位、评估门、可回滚' },
+    { id: 'ROUTER', name: '路由层', short: '只有一个召回所有者', col: 'router', router: true, content: '多个记忆模块并存时，由一个路由层决定这一轮谁负责（OpenClaw 的单槽产权）。', ch: [], rule: '路由依据：按层固定、按意图升级、按来源分区',
+      note: '路由层不在第 12 章的分层表里，它来自第一条工程纪律“只有一个召回所有者”。' },
+    { id: 'DREAM', name: '做梦管线', short: '离线生成 L2', col: 'bottom', process: true, content: 'L2 整合层由做梦生成；类型、重要性、触发词在写入或做梦时打好。', ch: [8], rule: '做梦生成，带来源指针，失效不删（L2 的规则）',
+      extra: '成本：做梦和可学习层都在离线，通常是小头。', note: '第 12 章没有把做梦管线单列成一层；这里按配图建议（图 12-2）把它画在下方，内容取自 L2 一行和工程纪律。' },
+    { id: 'EVAL', name: '评估门', short: '更新前过固定探针', col: 'bottom', process: true, content: '可学习层的每次更新都要过评估门，变差就回滚。', ch: [11, 12], rule: '小参数、探索位、评估门、可回滚（可学习层的规则）',
+      extra: '评测本身也要算钱：一次 714 题的完整评测就是一笔不小的开支，所以日常回归用小规模探针，大版本再跑全量。', note: '同样按配图建议画在下方，内容取自可学习层一行和“成本”一节。' }
+  ];
+  var DISC = [
+    { t: '只有一个召回所有者', d: '多个记忆模块并存时，由一个路由层决定这一轮谁负责（OpenClaw 的单槽产权）。路由依据：按层固定、按意图升级、按来源分区。', lit: ['ROUTER'] },
+    { t: '写侧付成本，读侧走规则', d: '类型、重要性、触发词在写入或做梦时打好，读的时候不每轮调模型。', lit: ['L2', 'DREAM'] },
+    { t: '任何改写都可回滚', d: '原文只追加，整合层写前存 preimage，模型更新版本化。', lit: ['L3', 'L2', 'LEARN'] },
+    { t: '失败必须可见', d: '写入读回校验，预算超限报错，索引自检，晋升连续为 0 报警。OpenClaw 的问题清单几乎都是“静默失败”。', lit: ['L0', 'L3', 'DREAM'] },
+    { t: '用户看得见、改得了、删得掉', d: '一个“她记得什么”的清单，每条带来源和时间；删除要级联到所有派生物。', lit: ['L0', 'L1', 'L2', 'L3', 'PROC', 'REF', 'LEARN'] }
+  ];
+  var blocks = {}, curLayer = 'L0', curDisc = -1;
+  function renderArch() {
+    LAYERS.forEach(function (L) {
+      var parent = $(L.col === 'main' ? 'arch-main' : L.col === 'side' ? 'arch-side' : L.col === 'router' ? 'arch-router' : 'arch-bottom');
+      var b = H('button', 'blk' + (L.router ? ' router' : '') + (L.process ? ' process' : '') + (L.gate ? ' gate' : ''), null, parent);
+      b.type = 'button';
+      H('span', 'bn', L.name, b);
+      H('span', 'bc', L.short, b);
+      b.addEventListener('click', function () { curLayer = L.id; renderDetail(); });
+      blocks[L.id] = b;
+    });
+    var ol = $('disc'); clear(ol);
+    DISC.forEach(function (d, i) {
+      var li = H('li', null, null, ol);
+      var b = H('button', null, null, li); b.type = 'button';
+      H('span', 'dt', d.t, b);
+      H('span', 'dd', d.d, b);
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { curDisc = curDisc === i ? -1 : i; renderDisc(); });
+    });
+  }
+  function renderDisc() {
+    var btns = document.querySelectorAll('#disc button');
+    Array.prototype.forEach.call(btns, function (b, i) { b.setAttribute('aria-pressed', i === curDisc ? 'true' : 'false'); });
+    var lit = curDisc >= 0 ? DISC[curDisc].lit : [];
+    Object.keys(blocks).forEach(function (id) { blocks[id].classList.toggle('lit', lit.indexOf(id) >= 0); });
+  }
+  function renderDetail() {
+    Object.keys(blocks).forEach(function (id) { blocks[id].setAttribute('aria-pressed', id === curLayer ? 'true' : 'false'); });
+    var L = null; LAYERS.forEach(function (x) { if (x.id === curLayer) L = x; });
+    var box = $('detail'); clear(box);
+    H('h3', null, L.name, box);
+    var dl = H('dl', null, null, box);
+    H('dt', null, L.router ? '作用' : '内容', dl); H('dd', null, L.content, dl);
+    H('dt', null, '来自哪章', dl);
+    var dd = H('dd', null, null, dl);
+    if (L.ch.length) {
+      var chips = H('div', 'chips', null, dd);
+      L.ch.forEach(function (n) { var c = H('span', 'chip', null, chips); H('b', null, '第 ' + n + ' 章', c); c.appendChild(document.createTextNode(CH[n])); });
+    } else { dd.textContent = '贯穿各层的工程纪律（第 12 章）'; }
+    H('dt', null, '关键规则', dl);
+    var r = H('dd', null, null, dl); H('strong', null, L.rule, r);
+    var related = [];
+    DISC.forEach(function (d, i) { if (d.lit.indexOf(L.id) >= 0) related.push((i + 1) + '. ' + d.t); });
+    if (related.length) { H('dt', null, '相关纪律', dl); H('dd', null, related.join('；'), dl); }
+    if (L.extra) { var p = H('p', 'small', L.extra, box); p.style.margin = '10px 0 0'; }
+    if (L.note) { var p2 = H('p', 'small muted', L.note, box); p2.style.margin = '8px 0 0'; }
+    if (!L.router && !L.process) { var p3 = H('p', 'small muted', '“内容 / 来自哪章 / 关键规则”三栏取自第 12 章的参考架构表。', box); p3.style.margin = '8px 0 0'; }
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(i, focus, updateHash) {
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    if (updateHash !== false) { try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* 忽略 */ } }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var HASH = { '#probes': 0, '#scores': 1, '#architecture': 2 };
+  window.addEventListener('hashchange', function () { var h = HASH[location.hash]; if (h != null) selectTab(h, false, false); });
+
+  /* ---------------- 初始化 ---------------- */
+  plan = clone(EXAMPLE);
+  renderStLegend();
+  renderMeta();
+  renderProbeRows();
+  updateOutputs();
+  renderBench();
+  bindGap('sa', 'a'); bindGap('sb', 'b');
+  renderGap();
+  renderZep();
+  renderCalc();
+  renderArch();
+  renderDetail();
+  renderDisc();
+  var h0 = HASH[location.hash];
+  selectTab(h0 == null ? 0 : h0, false, h0 != null);
+
+  window.__ch12lab = { plan: function () { return plan; }, summarize: summarize };
+})();
+</script>
+</body>
+</html>

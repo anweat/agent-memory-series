@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="700" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700">做梦不只是改写：一份日志进，六类东西出</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400">整理后的记忆只是其中一种，其余产出服务于检索、检查、训练和第二天的主动行为</text>
+<rect x="48" y="300" width="220" height="120" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="158" y="350" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700">当天日志</text>
+<text x="158" y="384" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">自上次做梦以来</text>
+<text x="158" y="406" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">的全部事件</text>
+<line x1="270" y1="360" x2="330" y2="360" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="332" y="270" width="236" height="180" rx="12" fill="#ffffff" stroke="#1f2328" stroke-width="2" />
+<text x="450" y="336" font-size="32" fill="#1f2328" text-anchor="middle" font-weight="700">做梦</text>
+<text x="450" y="372" font-size="22" fill="#6b7280" text-anchor="middle" font-weight="400">离线编译器</text>
+<text x="450" y="412" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">空闲时批处理</text>
+<line x1="570" y1="360" x2="616" y2="360" stroke="#9ca3af" stroke-width="2" />
+<line x1="616" y1="201.0" x2="616" y2="571.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="616" y1="201.0" x2="648" y2="201.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="650" y="170" width="502" height="62" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="670" y="210" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">整理后的记忆</text>
+<text x="1132" y="210" font-size="20" fill="#6b7280" text-anchor="end" font-weight="400">去重、合并、晋升后的长期层</text>
+<line x1="616" y1="275.0" x2="648" y2="275.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="650" y="244" width="502" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="670" y="284" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">元数据</text>
+<text x="1132" y="284" font-size="20" fill="#1f2328" text-anchor="end" font-weight="400">重要性、有效期</text>
+<line x1="616" y1="349.0" x2="648" y2="349.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="650" y="318" width="502" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="670" y="358" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">知识缺口清单</text>
+<text x="1132" y="358" font-size="20" fill="#1f2328" text-anchor="end" font-weight="400">还缺哪些信息</text>
+<line x1="616" y1="423.0" x2="648" y2="423.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="650" y="392" width="502" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="670" y="432" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">回归测试题</text>
+<text x="1132" y="432" font-size="20" fill="#1f2328" text-anchor="end" font-weight="400">检查整理有没有把记忆改坏</text>
+<line x1="616" y1="497.0" x2="648" y2="497.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="650" y="466" width="502" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="670" y="506" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">监督信号</text>
+<text x="1132" y="506" font-size="20" fill="#1f2328" text-anchor="end" font-weight="400">用来训练召回层（第 11 章）</text>
+<line x1="616" y1="571.0" x2="648" y2="571.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="650" y="540" width="502" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="670" y="580" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">预加载包与触发队列</text>
+<text x="1132" y="580" font-size="20" fill="#1f2328" text-anchor="end" font-weight="400">第二天预加载、主动提醒</text>
+<rect x="48" y="522" width="22" height="22" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="82" y="540" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">改写记忆本身</text>
+<rect x="48" y="558" width="22" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="82" y="576" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">改写之外的产出</text>
+<text x="48" y="664" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">示意图；产出清单来自本章“对记忆系统的启示”第 3 条</text>
+<text x="1152" y="664" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 8 章</text>
+</svg>

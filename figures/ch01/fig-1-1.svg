@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >注意力就是一次软检索</text>
+<rect x="48.0" y="116.0" width="520.0" height="560.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<rect x="632.0" y="116.0" width="520.0" height="560.0" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="72.0" y="160.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >数据库查询</text>
+<text x="656.0" y="160.0" font-size="26" fill="#2563eb" text-anchor="start" font-weight="bold" >注意力</text>
+<text x="544.0" y="160.0" font-size="20" fill="#6b7280" text-anchor="end" >硬检索</text>
+<text x="1128.0" y="160.0" font-size="20" fill="#2563eb" text-anchor="end" >软检索</text>
+<rect x="254.0" y="210.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="399.0" y="244.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >查询</text>
+<text x="399.0" y="272.0" font-size="20" fill="#6b7280" text-anchor="middle" >关键词或查询向量</text>
+<rect x="656.0" y="210.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="801.0" y="244.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >Q（查询）</text>
+<text x="801.0" y="272.0" font-size="20" fill="#6b7280" text-anchor="middle" >当前 token 想找什么</text>
+<line x1="399.0" y1="286.0" x2="399.0" y2="318.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="801.0" y1="286.0" x2="801.0" y2="318.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="550.0" y1="248.0" x2="650.0" y2="248.0" stroke="#9ca3af" stroke-width="3" stroke-dasharray="0.1 9" stroke-linecap="round"/>
+<rect x="254.0" y="320.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="399.0" y="354.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >在索引里匹配</text>
+<text x="399.0" y="382.0" font-size="20" fill="#6b7280" text-anchor="middle" >逐条比对相似度</text>
+<rect x="656.0" y="320.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="801.0" y="354.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >QK<tspan dy="-11" font-size="18">T</tspan><tspan dy="11">/√d 打分</tspan></text>
+<text x="801.0" y="382.0" font-size="20" fill="#6b7280" text-anchor="middle" >和每个 K 算相似度</text>
+<line x1="399.0" y1="396.0" x2="399.0" y2="428.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="801.0" y1="396.0" x2="801.0" y2="428.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="550.0" y1="358.0" x2="650.0" y2="358.0" stroke="#9ca3af" stroke-width="3" stroke-dasharray="0.1 9" stroke-linecap="round"/>
+<rect x="254.0" y="430.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="399.0" y="464.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >选出 top-k</text>
+<text x="399.0" y="492.0" font-size="20" fill="#6b7280" text-anchor="middle" >硬选择：要么取，要么不取</text>
+<rect x="656.0" y="430.0" width="290.0" height="76.0" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="801.0" y="464.0" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="bold" >softmax 变权重</text>
+<text x="801.0" y="492.0" font-size="20" fill="#6b7280" text-anchor="middle" >软 top-k：权重加起来为 1</text>
+<line x1="399.0" y1="506.0" x2="399.0" y2="538.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="801.0" y1="506.0" x2="801.0" y2="538.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="550.0" y1="468.0" x2="650.0" y2="468.0" stroke="#9ca3af" stroke-width="3" stroke-dasharray="0.1 9" stroke-linecap="round"/>
+<rect x="254.0" y="540.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="399.0" y="574.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >取回这 k 条内容</text>
+<text x="399.0" y="602.0" font-size="20" fill="#6b7280" text-anchor="middle" >原样返回，其余丢掉</text>
+<rect x="656.0" y="540.0" width="290.0" height="76.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="801.0" y="574.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >加权混合 V</text>
+<text x="801.0" y="602.0" font-size="20" fill="#6b7280" text-anchor="middle" >按权重把所有 V 揉在一起</text>
+<line x1="550.0" y1="578.0" x2="650.0" y2="578.0" stroke="#9ca3af" stroke-width="3" stroke-dasharray="0.1 9" stroke-linecap="round"/>
+<rect x="72.0" y="328.0" width="140.0" height="60.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="142.0" y="366.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >索引</text>
+<rect x="988.0" y="328.0" width="140.0" height="60.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1058.0" y="366.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >K（索引）</text>
+<line x1="212.0" y1="358.0" x2="252.0" y2="358.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="988.0" y1="358.0" x2="948.0" y2="358.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="72.0" y="548.0" width="140.0" height="60.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="142.0" y="586.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >内容</text>
+<rect x="988.0" y="548.0" width="140.0" height="60.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1058.0" y="586.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >V（内容）</text>
+<line x1="212.0" y1="578.0" x2="252.0" y2="578.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="988.0" y1="578.0" x2="948.0" y2="578.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<text x="308.0" y="646.0" font-size="22" fill="#6b7280" text-anchor="middle" >结果：k 条原文，其余一条不看</text>
+<text x="892.0" y="646.0" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="bold" >softmax(QK<tspan dy="-11" font-size="18">T</tspan><tspan dy="11">/√d)·V</tspan></text>
+<text x="48.0" y="732.0" font-size="20" fill="#6b7280" text-anchor="start" >点线连接两边做同一件事的步骤；差别只在第 3 步：硬选 k 条 vs. 给每条打权重</text>
+<text x="1152.0" y="732.0" font-size="18" fill="#6b7280" text-anchor="end" >Agent 记忆原理系列 · 第 1 章</text>
+</svg>

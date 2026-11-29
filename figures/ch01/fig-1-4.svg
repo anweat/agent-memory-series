@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+<rect x="0" y="0" width="1200" height="790" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >稳定的放前面吃缓存，关键的放最后吃注意力</text>
+<text x="48.0" y="124.0" font-size="20" fill="#6b7280" text-anchor="start" >一次请求里 prompt 的排布：从上到下 = 模型读到的先后</text>
+<rect x="64.0" y="160.0" width="400.0" height="52.0" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="88.0" y="194.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >人设</text>
+<text x="440.0" y="193.0" font-size="20" fill="#6b7280" text-anchor="end" >系统提示</text>
+<rect x="64.0" y="222.0" width="400.0" height="52.0" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="88.0" y="256.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >长期记忆</text>
+<text x="440.0" y="255.0" font-size="20" fill="#6b7280" text-anchor="end" >用户画像、偏好</text>
+<rect x="64.0" y="284.0" width="400.0" height="52.0" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="88.0" y="318.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >工具定义</text>
+<text x="440.0" y="317.0" font-size="20" fill="#6b7280" text-anchor="end" >函数说明</text>
+<rect x="64.0" y="358.0" width="400.0" height="120.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="88.0" y="396.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >对话历史</text>
+<text x="440.0" y="395.0" font-size="20" fill="#6b7280" text-anchor="end" >旧轮次不再改动</text>
+<rect x="88.0" y="416.0" width="352.0" height="24.0" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="100.0" y="435.0" font-size="18" fill="#6b7280" text-anchor="start" >第 1 轮 … 第 n−1 轮</text>
+<rect x="88.0" y="446.0" width="352.0" height="24.0" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="100.0" y="465.0" font-size="18" fill="#6b7280" text-anchor="start" >第 n 轮（本轮新追加）</text>
+<rect x="64.0" y="522.0" width="400.0" height="52.0" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88.0" y="556.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >召回结果</text>
+<text x="440.0" y="555.0" font-size="20" fill="#6b7280" text-anchor="end" >本轮检索到的片段</text>
+<rect x="64.0" y="584.0" width="400.0" height="52.0" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88.0" y="618.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >状态表</text>
+<text x="440.0" y="617.0" font-size="20" fill="#6b7280" text-anchor="end" >当前任务进度</text>
+<rect x="64.0" y="646.0" width="400.0" height="52.0" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88.0" y="680.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >当前问题</text>
+<text x="440.0" y="679.0" font-size="20" fill="#6b7280" text-anchor="end" >用户这一轮说的话</text>
+<line x1="48.0" y1="500.0" x2="800.0" y2="500.0" stroke="#ea580c" stroke-width="2" stroke-dasharray="10 7"/>
+<path d="M488,162 h14 V334 h-14" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<line x1="502.0" y1="248.0" x2="514.0" y2="248.0" stroke="#2563eb" stroke-width="3" />
+<text x="528.0" y="244.0" font-size="24" fill="#2563eb" text-anchor="start" font-weight="bold" >稳定前缀 · 命中缓存</text>
+<text x="528.0" y="272.0" font-size="20" fill="#6b7280" text-anchor="start" >每轮都一样，直接复用</text>
+<path d="M488,360 h14 V476 h-14" fill="none" stroke="#9ca3af" stroke-width="3" stroke-linejoin="round"/>
+<line x1="502.0" y1="418.0" x2="514.0" y2="418.0" stroke="#9ca3af" stroke-width="3" />
+<text x="528.0" y="414.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >逐轮增长 · 大部分命中</text>
+<text x="528.0" y="442.0" font-size="20" fill="#6b7280" text-anchor="start" >只有末尾新增的要算</text>
+<path d="M488,524 h14 V696 h-14" fill="none" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+<line x1="502.0" y1="610.0" x2="514.0" y2="610.0" stroke="#ea580c" stroke-width="3" />
+<text x="528.0" y="606.0" font-size="24" fill="#ea580c" text-anchor="start" font-weight="bold" >每轮变化 · 需重算</text>
+<text x="528.0" y="634.0" font-size="22" fill="#ea580c" text-anchor="start" font-weight="bold" >最后读到 · 最受关注</text>
+<text x="528.0" y="490.0" font-size="20" fill="#ea580c" text-anchor="start" font-weight="bold" >第一个变化的 token</text>
+<rect x="846.0" y="160.0" width="306.0" height="446.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="866.0" y="200.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >反例</text>
+<text x="866.0" y="234.0" font-size="22" fill="#1f2328" text-anchor="start" >把召回结果插到前面</text>
+<text x="866.0" y="264.0" font-size="22" fill="#ea580c" text-anchor="start" font-weight="bold" >→ 后面全部重算</text>
+<rect x="866.0" y="288.0" width="266.0" height="34.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="880.0" y="312.0" font-size="18" fill="#1f2328" text-anchor="start" >人设</text>
+<text x="1118.0" y="312.0" font-size="18" fill="#2563eb" text-anchor="end" >命中</text>
+<rect x="866.0" y="328.0" width="266.0" height="34.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="880.0" y="352.0" font-size="18" fill="#1f2328" text-anchor="start" >召回结果</text>
+<text x="1118.0" y="352.0" font-size="18" fill="#ea580c" text-anchor="end" >← 第一个变化</text>
+<rect x="866.0" y="368.0" width="266.0" height="34.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="880.0" y="392.0" font-size="18" fill="#1f2328" text-anchor="start" >长期记忆</text>
+<rect x="866.0" y="408.0" width="266.0" height="34.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="880.0" y="432.0" font-size="18" fill="#1f2328" text-anchor="start" >工具定义</text>
+<rect x="866.0" y="448.0" width="266.0" height="34.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="880.0" y="472.0" font-size="18" fill="#1f2328" text-anchor="start" >对话历史</text>
+<rect x="866.0" y="488.0" width="266.0" height="34.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="880.0" y="512.0" font-size="18" fill="#1f2328" text-anchor="start" >状态表 · 当前问题</text>
+<text x="866.0" y="554.0" font-size="18" fill="#6b7280" text-anchor="start" >缓存只认完全相同的前缀，</text>
+<text x="866.0" y="578.0" font-size="18" fill="#6b7280" text-anchor="start" >变化点之后一律失效</text>
+<text x="1152.0" y="762.0" font-size="18" fill="#6b7280" text-anchor="end" >Agent 记忆原理系列 · 第 1 章</text>
+</svg>

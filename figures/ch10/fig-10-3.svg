@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="720" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">事实留在外面，“怎么用”压进每用户的小 adapter</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >主干不动；参数只从可信信号学；每次更新先过评估门，变差就回滚。</text>
+<rect x="48" y="176" width="280" height="262" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="72" y="218" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >外部库（原文为主）</text>
+<rect x="72" y="250" width="232" height="38" rx="8" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="88" y="277" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >事实</text>
+<rect x="72" y="300" width="232" height="38" rx="8" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="88" y="327" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >原话</text>
+<rect x="72" y="350" width="232" height="38" rx="8" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="88" y="377" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >可删除的东西</text>
+<text x="72" y="420" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >说“忘掉”就删一行</text>
+<rect x="452" y="176" width="300" height="110" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="602.0" y="222" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >主干模型</text>
+<text x="602.0" y="256" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >不动</text>
+<rect x="452" y="306" width="300" height="132" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="602.0" y="346" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="700" >每用户 adapter / 召回层</text>
+<text x="602.0" y="382" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >偏好、风格、</text>
+<text x="602.0" y="412" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >哪类问题该召回哪类记忆</text>
+<line x1="334" y1="231" x2="442" y2="231" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="390.0" y="216" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >检索</text>
+<text x="390.0" y="262" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >注入上下文</text>
+<rect x="826" y="306" width="326" height="132" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="850" y="344" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >版本化，可回滚</text>
+<rect x="850" y="368" width="80" height="44" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="890" y="398" font-size="22" fill="#6b7280" text-anchor="middle" font-weight="400" >v1</text>
+<rect x="946" y="368" width="80" height="44" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="986" y="398" font-size="22" fill="#6b7280" text-anchor="middle" font-weight="400" >v2</text>
+<rect x="1042" y="368" width="80" height="44" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="1082" y="398" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="400" >v3</text>
+<line x1="820" y1="372" x2="762" y2="372" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="789.0" y="358" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >加载</text>
+<rect x="826" y="176" width="326" height="110" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<circle cx="866" cy="222" r="14" fill="#dc2626"/><path d="M861,217 L871,227 M871,217 L861,227" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="892" y="230" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >网页、群消息</text>
+<text x="850" y="266" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >不可信来源，不用来更新参数</text>
+<rect x="48" y="520" width="300" height="118" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="70" y="558" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >训练信号</text>
+<text x="70" y="592" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >用户自己的对话</text>
+<text x="70" y="620" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >+ 客观的成败信号</text>
+<rect x="410" y="520" width="290" height="118" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="432" y="558" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >训练新版 adapter</text>
+<text x="432" y="592" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >只动小的部分，</text>
+<text x="432" y="620" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >不动主干</text>
+<rect x="762" y="520" width="390" height="118" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="784" y="558" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >评估门</text>
+<text x="784" y="592" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >固定事实探针</text>
+<text x="784" y="620" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >+ 人格一致性对话做回归</text>
+<line x1="354" y1="579.0" x2="400" y2="579.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="706" y1="579.0" x2="752" y2="579.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="960" y1="514" x2="960" y2="448" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="1132" y1="514" x2="1132" y2="448" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<circle cx="800" cy="482" r="12" fill="#dc2626"/><path d="M795,477 L805,487 M805,477 L795,487" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="820" y="489" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >变差就回滚</text>
+<circle cx="990" cy="482" r="12" fill="#16a34a"/><path d="M984,483 L988,487 L997,477" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1010" y="489" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >通过才切换</text>
+<path d="M108,444 V510" fill="none" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 6"/>
+<text x="124" y="486" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >参数坏了，可从原文重训</text>
+<text x="48" y="684" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；依据本章“对记忆系统的启示”五条</text>
+<text x="1152" y="684" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 10 章</text>
+</svg>

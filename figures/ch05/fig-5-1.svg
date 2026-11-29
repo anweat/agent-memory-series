@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="740" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">两条记忆没有共同的词，平铺检索只能拿到一条</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >问题要先找到“小林推荐的医院”，再找到“我的旧家”，两条记忆各管一跳</text>
+<line x1="600" y1="164" x2="600" y2="652" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="48" y="186" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >平铺检索</text>
+<text x="168" y="186" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >只看每条记忆和问题像不像</text>
+<rect x="48" y="210" width="520" height="56" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="66" y="245" font-size="20" fill="#1f2328">问：<tspan fill="#2563eb" font-weight="700">小林</tspan>推荐的那家<tspan fill="#2563eb" font-weight="700">宠物医院</tspan>，离我<tspan fill="#ea580c" font-weight="700">旧家</tspan>远吗？</text>
+<rect x="48" y="290" width="520" height="112" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="66" y="322" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >记忆 A · 3 个月前</text>
+<text x="66" y="356" font-size="22" fill="#1f2328"><tspan fill="#2563eb" font-weight="700">小林</tspan>说她家猫一直在「安和<tspan fill="#2563eb" font-weight="700">宠物医院</tspan>」</text>
+<text x="66" y="388" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >看病，挺靠谱</text>
+<circle cx="528" cy="346" r="18" fill="#16a34a"/><path d="M520,347 L525,353 L537,340" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="502" y="322" font-size="20" fill="#16a34a" text-anchor="end" font-weight="700" >取回</text>
+<rect x="48" y="418" width="520" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="66" y="450" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >记忆 B · 6 个月前</text>
+<text x="66" y="484" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >搬家前我住在「西湖区文三路」</text>
+<circle cx="528" cy="460" r="18" fill="#dc2626"/><path d="M522,454 L534,466 M534,454 L522,466" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<text x="502" y="450" font-size="20" fill="#dc2626" text-anchor="end" font-weight="700" >漏掉</text>
+<text x="48" y="538" font-size="20" fill="#dc2626" text-anchor="start" font-weight="400" >B 里没有“小林”“医院”“旧家”，排不进前几名</text>
+<rect x="48" y="568" width="520" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="66" y="602" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >只拿到一半</text>
+<text x="66" y="634" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >知道是哪家医院，不知道旧家在哪，没法比远近</text>
+<text x="632" y="186" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >加上结构</text>
+<text x="752" y="186" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >写入时抽出实体和关系</text>
+<text x="632" y="236" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >问题里的“小林”“我”当入口，沿边各走一跳</text>
+<rect x="648.0" y="273.0" width="80.0" height="46" rx="23.0" fill="#ffffff" stroke="#2563eb" stroke-width="3" />
+<text x="688" y="303.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >小林</text>
+<rect x="958.0" y="273.0" width="168.0" height="46" rx="23.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1042" y="303.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >安和宠物医院</text>
+<line x1="734.0" y1="296" x2="952.0" y2="296" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="843.0" y="284" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >推荐</text>
+<text x="843.0" y="326" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >出自记忆 A</text>
+<rect x="659.0" y="353.0" width="58.0" height="46" rx="23.0" fill="#ffffff" stroke="#2563eb" stroke-width="3" />
+<text x="688" y="383.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >我</text>
+<rect x="958.0" y="353.0" width="168.0" height="46" rx="23.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1042" y="383.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >西湖区文三路</text>
+<line x1="723.0" y1="376" x2="952.0" y2="376" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="837.5" y="364" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >旧家</text>
+<text x="837.5" y="406" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >出自记忆 B</text>
+<rect x="632" y="434" width="250" height="68" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="666" cy="468" r="18" fill="#16a34a"/><path d="M658,469 L663,475 L675,462" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="696" y="464" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >记忆 A</text>
+<text x="696" y="490" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >医院是哪家</text>
+<rect x="902" y="434" width="250" height="68" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="936" cy="468" r="18" fill="#16a34a"/><path d="M928,469 L933,475 L945,462" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="966" y="464" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >记忆 B</text>
+<text x="966" y="490" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >旧家在哪</text>
+<text x="632" y="538" font-size="20" fill="#16a34a" text-anchor="start" font-weight="700" >两条都取回</text>
+<rect x="632" y="568" width="520" height="84" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="650" y="602" font-size="24" fill="#2563eb" text-anchor="start" font-weight="700" >两跳拼起来</text>
+<text x="650" y="634" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >安和宠物医院 ↔ 西湖区文三路，再算距离</text>
+<text x="48" y="704" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；记忆内容为本章虚构示例</text>
+<text x="1152" y="704" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 5 章</text>
+</svg>

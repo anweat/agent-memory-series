@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1200" height="700" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >按词找靠卡片目录，按意思找靠距离</text>
+<text x="48.0" y="126.0" font-size="22" fill="#6b7280" text-anchor="start" font-weight="normal" >倒排索引查“有没有这个词”，向量检索查“意思近不近”——近的不一定是对的。</text>
+<text x="48.0" y="182.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >倒排索引：词 → 文档列表</text>
+<rect x="48.0" y="196.0" width="500.0" height="312.0" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<path d="M60,196 H536 A12,12 0 0 1 548,208 V252 H48 V208 A12,12 0 0 1 60,196 Z" fill="#e5e7eb"/>
+<rect x="48.0" y="196.0" width="500.0" height="312.0" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<text x="123.0" y="233.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="bold" >词</text>
+<text x="222.0" y="233.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >出现在哪些记忆里</text>
+<line x1="198.0" y1="196.0" x2="198.0" y2="508.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="48.0" y1="252.0" x2="548.0" y2="252.0" stroke="#9ca3af" stroke-width="2" />
+<text x="123.0" y="293.0" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="normal" >猫</text>
+<rect x="222.0" y="266.0" width="72.0" height="36.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="258.0" y="292.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="normal" >#2</text>
+<rect x="310.0" y="266.0" width="72.0" height="36.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="346.0" y="292.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="normal" >#7</text>
+<line x1="48.0" y1="316.0" x2="548.0" y2="316.0" stroke="#9ca3af" stroke-width="1" />
+<text x="123.0" y="357.0" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="normal" >橘子</text>
+<rect x="222.0" y="330.0" width="72.0" height="36.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="258.0" y="356.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="normal" >#7</text>
+<line x1="48.0" y1="380.0" x2="548.0" y2="380.0" stroke="#9ca3af" stroke-width="1" />
+<text x="123.0" y="421.0" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="normal" >搬家</text>
+<rect x="222.0" y="394.0" width="72.0" height="36.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="258.0" y="420.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="normal" >#3</text>
+<rect x="310.0" y="394.0" width="72.0" height="36.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="346.0" y="420.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="normal" >#9</text>
+<line x1="48.0" y1="444.0" x2="548.0" y2="444.0" stroke="#9ca3af" stroke-width="1" />
+<text x="123.0" y="485.0" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="normal" >面试</text>
+<rect x="222.0" y="458.0" width="72.0" height="36.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="258.0" y="484.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="normal" >#5</text>
+<text x="48.0" y="548.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >玩具语料：#7「我家的猫叫橘子」  #5「下周三面试」…</text>
+<text x="48.0" y="580.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >查“橘子”→ 翻到这一行，直接拿到 #7；</text>
+<text x="48.0" y="610.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >没出现这个词的记忆，一条也找不回来。</text>
+<text x="620.0" y="182.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >向量空间（示意）</text>
+<rect x="620.0" y="196.0" width="532.0" height="330.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<line x1="753.0" y1="198.0" x2="753.0" y2="524.0" stroke="#e5e7eb" stroke-width="1" />
+<line x1="622.0" y1="278.5" x2="1150.0" y2="278.5" stroke="#e5e7eb" stroke-width="1" />
+<line x1="886.0" y1="198.0" x2="886.0" y2="524.0" stroke="#e5e7eb" stroke-width="1" />
+<line x1="622.0" y1="361.0" x2="1150.0" y2="361.0" stroke="#e5e7eb" stroke-width="1" />
+<line x1="1019.0" y1="198.0" x2="1019.0" y2="524.0" stroke="#e5e7eb" stroke-width="1" />
+<line x1="622.0" y1="443.5" x2="1150.0" y2="443.5" stroke="#e5e7eb" stroke-width="1" />
+<circle cx="680" cy="256" r="9" fill="#9ca3af"/>
+<circle cx="730" cy="446" r="9" fill="#9ca3af"/>
+<circle cx="790" cy="306" r="9" fill="#9ca3af"/>
+<circle cx="690" cy="376" r="9" fill="#9ca3af"/>
+<circle cx="1070" cy="256" r="9" fill="#9ca3af"/>
+<circle cx="1100" cy="466" r="9" fill="#9ca3af"/>
+<circle cx="1020" cy="486" r="9" fill="#9ca3af"/>
+<circle cx="820" cy="486" r="9" fill="#9ca3af"/>
+<line x1="920.0" y1="366.0" x2="882.0" y2="334.0" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 4" />
+<line x1="920.0" y1="366.0" x2="958.0" y2="346.0" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 4" />
+<line x1="920.0" y1="366.0" x2="910.0" y2="410.0" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 4" />
+<circle cx="882" cy="334" r="9" fill="#2563eb"/>
+<circle cx="882" cy="334" r="17" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="958" cy="346" r="9" fill="#2563eb"/>
+<circle cx="958" cy="346" r="17" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="910" cy="410" r="9" fill="#2563eb"/>
+<circle cx="910" cy="410" r="17" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="992" cy="402" r="10" fill="#ea580c"/>
+<polygon points="920.0,346.0 925.3,358.7 939.0,359.8 928.6,368.8 931.8,382.2 920.0,375.0 908.2,382.2 911.4,368.8 901.0,359.8 914.7,358.7" fill="#2563eb" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="894.0" y="374.0" font-size="20" fill="#2563eb" text-anchor="end" font-weight="bold" >查询</text>
+<line x1="1002.0" y1="410.0" x2="1050.0" y2="444.0" stroke="#ea580c" stroke-width="1.5" />
+<rect x="916.0" y="444.0" width="228.0" height="70.0" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="1030.0" y="473.0" font-size="20" fill="#ea580c" text-anchor="middle" font-weight="bold" >话题相近但事实无关</text>
+<text x="1030.0" y="500.0" font-size="20" fill="#ea580c" text-anchor="middle" font-weight="bold" >像 ≠ 是</text>
+<text x="620.0" y="566.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >★ 查询「橘子打过疫苗吗？」</text>
+<text x="620.0" y="598.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >蓝圈：离查询最近的 3 条记忆</text>
+<text x="620.0" y="628.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >橙点：「邻居家的狗打了疫苗」——话题像，事实不对</text>
+<text x="48.0" y="660.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >示意图，非实测数据；点的位置仅表示相对远近。</text>
+<text x="1152.0" y="660.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >Agent 记忆原理系列 · 第 4 章</text>
+</svg>

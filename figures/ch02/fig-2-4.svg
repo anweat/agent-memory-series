@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="700" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">注意力的记忆随时间变长，SSM 的状态大小不变</text>
+<rect x="48" y="130" width="520" height="480" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<rect x="632" y="130" width="520" height="480" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="76" y="178" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >注意力：KV 缓存</text>
+<text x="660" y="178" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >SSM（如 Mamba）：状态 h</text>
+<text x="88" y="239" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >t=1</text>
+<rect x="158" y="214" width="50" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88" y="283" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >t=2</text>
+<rect x="158" y="258" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="216" y="258" width="50" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88" y="327" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >t=3</text>
+<rect x="158" y="302" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="216" y="302" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="274" y="302" width="50" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88" y="371" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >t=4</text>
+<rect x="158" y="346" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="216" y="346" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="274" y="346" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="332" y="346" width="50" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88" y="415" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >t=5</text>
+<rect x="158" y="390" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="216" y="390" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="274" y="390" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="332" y="390" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="390" y="390" width="50" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="88" y="459" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >t=6</text>
+<rect x="158" y="434" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="216" y="434" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="274" y="434" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="332" y="434" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="390" y="434" width="50" height="34" rx="6" fill="#ffedd5" stroke="#9ca3af" stroke-width="2" />
+<rect x="448" y="434" width="50" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="183.0" y="238" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >1</text>
+<text x="183.0" y="282" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >1</text>
+<text x="241.0" y="282" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >2</text>
+<text x="183.0" y="326" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >1</text>
+<text x="241.0" y="326" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >2</text>
+<text x="299.0" y="326" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >3</text>
+<text x="183.0" y="370" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >1</text>
+<text x="241.0" y="370" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >2</text>
+<text x="299.0" y="370" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >3</text>
+<text x="357.0" y="370" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >4</text>
+<text x="183.0" y="414" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >1</text>
+<text x="241.0" y="414" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >2</text>
+<text x="299.0" y="414" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >3</text>
+<text x="357.0" y="414" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >4</text>
+<text x="415.0" y="414" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >5</text>
+<text x="183.0" y="458" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >1</text>
+<text x="241.0" y="458" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >2</text>
+<text x="299.0" y="458" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >3</text>
+<text x="357.0" y="458" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >4</text>
+<text x="415.0" y="458" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >5</text>
+<text x="473.0" y="458" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >6</text>
+<line x1="158" y1="484" x2="498" y2="484" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="328.0" y="512" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >缓存长度 = t</text>
+<text x="76" y="556" font-size="24" fill="#ea580c" text-anchor="start" font-weight="700" >KV 缓存线性增长 · 可精确回看</text>
+<text x="76" y="590" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >每来一个 token 多存一份 K/V，随时能翻回原文</text>
+<text x="660" y="364.0" font-size="26" fill="#1f2328" font-style="italic">x<tspan font-size="18" dy="6">t</tspan></text>
+<line x1="688" y1="355.0" x2="720" y2="355.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="724" y="333.0" width="100" height="44" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="774" y="363.0" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >写入门</text>
+<line x1="824" y1="355.0" x2="864" y2="355.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="868" y="300" width="190" height="110" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="963.0" y="352" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="700" >状态 h</text>
+<text x="963.0" y="384" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >固定大小</text>
+<line x1="1058" y1="355.0" x2="1102" y2="355.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="1110" y="364.0" font-size="26" fill="#1f2328" font-style="italic">y<tspan font-size="18" dy="6">t</tspan></text>
+<path d="M1038,300 L1038,220 L1013.0,220" fill="none" stroke="#9ca3af" stroke-width="2"/>
+<rect x="913.0" y="198" width="100" height="44" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="963.0" y="228" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >遗忘门</text>
+<path d="M913.0,220 L888,220 L888,296" fill="none" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1050" y="266" font-size="20" fill="#6b7280" font-style="italic">h<tspan font-size="16" dy="5">t−1</tspan></text>
+<text x="892.0" y="480" font-size="28" fill="#1f2328" text-anchor="middle" font-style="italic" xml:space="preserve">h<tspan font-size="20" dy="7">t</tspan><tspan dy="-7"> = </tspan><tspan text-decoration="overline">A</tspan><tspan font-size="20" dy="7">t</tspan><tspan dy="-7"> h</tspan><tspan font-size="20" dy="7">t−1</tspan><tspan dy="-7"> + </tspan><tspan text-decoration="overline">B</tspan><tspan font-size="20" dy="7">t</tspan><tspan dy="-7"> x</tspan><tspan font-size="20" dy="7">t</tspan></text>
+<text x="660" y="556" font-size="24" fill="#2563eb" text-anchor="start" font-weight="700" >固定大小 · 历史被折叠</text>
+<text x="660" y="590" font-size="20" fill="#6b7280"><tspan text-decoration="overline" font-style="italic">A</tspan> 管遗忘多少，<tspan text-decoration="overline" font-style="italic">B</tspan> 管写入多少（都随输入变化）</text>
+<text x="48" y="664" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意，非实测数据；参考 Gu &amp; Dao 2023（Mamba）</text>
+<text x="1152" y="664" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 2 章</text>
+</svg>

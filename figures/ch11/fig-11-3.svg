@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="756" viewBox="0 0 1200 756" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="756" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">记忆系统每天都在自己产生训练数据</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >白天用出日志，夜里做梦把日志变成正负样本，训练小模型，过了评估门才进入第二天。</text>
+<rect x="48" y="172" width="330" height="140" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="70" y="214" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >① 白天召回与使用</text>
+<text x="70" y="254" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >开局预加载记忆，</text>
+<text x="70" y="284" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >白天用工具补召回</text>
+<rect x="435" y="172" width="330" height="140" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="457" y="214" font-size="24" fill="#2563eb" text-anchor="start" font-weight="700" >② 日志</text>
+<text x="457" y="254" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >每次预加载、工具召回、</text>
+<text x="457" y="284" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >被采用或被纠正</text>
+<rect x="822" y="172" width="330" height="140" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="844" y="214" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >③ 做梦：判定正负样本</text>
+<text x="844" y="254" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >引用 ID / LLM 逐条判定</text>
+<text x="844" y="284" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >/ 反事实重放</text>
+<rect x="48" y="430" width="330" height="140" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="70" y="472" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >⑥ 第二天的召回</text>
+<text x="70" y="512" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >用新版本，</text>
+<text x="70" y="542" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >并留探索位</text>
+<rect x="435" y="430" width="330" height="140" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="457" y="472" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >⑤ 评估门</text>
+<text x="457" y="512" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >跑固定探针，比前后两版；</text>
+<text x="457" y="542" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >变差就回滚</text>
+<rect x="822" y="430" width="330" height="140" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="844" y="472" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >④ 训练重排 / 预加载</text>
+<text x="844" y="512" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >只训小参数：偏置、伪查询</text>
+<text x="844" y="542" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >扩展、小型重排或 adapter</text>
+<line x1="384" y1="242.0" x2="425" y2="242.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="771" y1="242.0" x2="812" y2="242.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="987.0" y1="318" x2="987.0" y2="420" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="816" y1="500.0" x2="775" y2="500.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="429" y1="500.0" x2="388" y2="500.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="213.0" y1="424" x2="213.0" y2="322" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="229.0" y="379.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >第二天又产生新日志</text>
+<text x="1003.0" y="379.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >每晚离线</text>
+<text x="48" y="620" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不学的部分：候选生成（字面/BM25 为主、卡片向量为辅）和来源闸门（硬规则，</text>
+<text x="48" y="650" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不可信内容不能成为可学习的特征）。</text>
+<text x="48" y="720" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；依据本章“一个设计草图”</text>
+<text x="1152" y="720" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 11 章</text>
+</svg>

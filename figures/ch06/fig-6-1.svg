@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="830" viewBox="0 0 1200 830" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="830" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >写入本身也是一次判断，判错了记忆就被拆碎</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >Mem0 式写入：抽取 → 找相似 → LLM 四选一 → 写入</text>
+<rect x="48.0" y="160" width="188" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="142.0" y="211" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >新对话</text>
+<rect x="277.0" y="160" width="188" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="371.0" y="198" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >抽取候选事实</text>
+<text x="371.0" y="228" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >extract</text>
+<line x1="240.0" y1="202.0" x2="271.0" y2="202.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="506.0" y="160" width="188" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="198" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >找相似旧事实</text>
+<text x="600.0" y="228" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >k = 5</text>
+<line x1="469.0" y1="202.0" x2="500.0" y2="202.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="735.0" y="160" width="188" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="829.0" y="198" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >LLM 四选一</text>
+<text x="829.0" y="228" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >LLM_choose</text>
+<line x1="698.0" y1="202.0" x2="729.0" y2="202.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="964.0" y="160" width="188" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1058.0" y="198" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >写入库</text>
+<text x="1058.0" y="228" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >apply</text>
+<line x1="927.0" y1="202.0" x2="958.0" y2="202.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="829.0" y1="244" x2="829.0" y2="266" stroke="#9ca3af" stroke-width="2" />
+<rect x="651.6" y="269.0" width="61.6" height="38" rx="19.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="682.4" y="295.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >ADD</text>
+<rect x="723.2" y="269.0" width="95.2" height="38" rx="19.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="770.8000000000001" y="295.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >UPDATE</text>
+<rect x="828.4" y="269.0" width="95.2" height="38" rx="19.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="876.0000000000001" y="295.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >DELETE</text>
+<rect x="933.6" y="269.0" width="72.8" height="38" rx="19.0" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="970.0000000000001" y="295.2" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >NOOP</text>
+<line x1="48" y1="352" x2="1152" y2="352" stroke="#e5e7eb" stroke-width="2" />
+<text x="48" y="396" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700" >例子：用户说“我又领养了一只狗”</text>
+<rect x="48" y="424" width="300" height="76" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="68" y="454" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >库里的旧事实</text>
+<text x="68" y="486" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >用户养了一只狗</text>
+<rect x="48" y="520" width="300" height="76" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="68" y="550" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >新抽出的事实</text>
+<text x="68" y="582" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >用户又领养了一只狗</text>
+<path d="M348,462 C380,462 380,510.0 404,510.0" fill="none" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<path d="M348,558 C380,558 380,510.0 404,510.0" fill="none" stroke="#9ca3af" stroke-width="2" />
+<rect x="410" y="478" width="150" height="64" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="485.0" y="519" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="700" >LLM 判断</text>
+<path d="M560,498.0 H578 Q590,498.0 590,486.0 V464 Q590,452 602,452 H850" fill="none" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="612" y="436" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >看成新增 → ADD</text>
+<path d="M560,522.0 H578 Q590,522.0 590,534.0 V628 Q590,640 602,640 H850" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arr)" />
+<text x="612" y="590" font-size="22" fill="#ea580c" text-anchor="start" font-weight="700" >误判为“和旧事实矛盾”</text>
+<text x="612" y="622" font-size="22" fill="#ea580c" text-anchor="start" font-weight="700" >→ DELETE 旧 + ADD 新</text>
+<rect x="856" y="410" width="296" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="890" cy="452" r="16" fill="#16a34a"/><path d="M883,453 L888,458 L898,447" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="920" y="444" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >两条狗的记录都在</text>
+<text x="920" y="474" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >记忆完整</text>
+<rect x="856" y="592" width="296" height="96" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<circle cx="890" cy="640" r="16" fill="#dc2626"/><path d="M884.5,634.5 L895.5,645.5 M895.5,634.5 L884.5,645.5" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="920" y="630" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >原来那只的记录被删</text>
+<text x="920" y="662" font-size="20" fill="#dc2626" text-anchor="start" font-weight="700" >记忆被拆碎</text>
+<text x="48" y="740" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >只靠提示词，模型常犯这条错；Memory-R1 因此用强化学习来训练这一步。</text>
+<text x="48" y="794" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意，非实测数据；流程据 Mem0 论文，误判例子据 Memory-R1 论文</text>
+<text x="1152" y="794" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 6 章</text>
+</svg>

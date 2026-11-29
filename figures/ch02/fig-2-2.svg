@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="600" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">越往右越省，也越难找回原话</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >模型内部“记住上文”的几种做法，按保留下来的信息量从多到少排列</text>
+<rect x="48" y="168" width="196" height="168" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="146.0" y="220" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >全部保留</text>
+<line x1="72" y1="240" x2="220" y2="240" stroke="#e5e7eb" stroke-width="2"/>
+<text x="146.0" y="276" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >标准注意力</text>
+<text x="146.0" y="308" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >KV 线性增长</text>
+<line x1="248" y1="252.0" x2="271" y2="252.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="275" y="168" width="196" height="168" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="373.0" y="220" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >删·压·共享</text>
+<line x1="299" y1="240" x2="447" y2="240" stroke="#e5e7eb" stroke-width="2"/>
+<text x="373.0" y="276" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >H2O · KIVI</text>
+<text x="373.0" y="308" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >GQA · MLA</text>
+<line x1="475" y1="252.0" x2="498" y2="252.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="502" y="168" width="196" height="168" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="220" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >压成少量 token</text>
+<line x1="526" y1="240" x2="674" y2="240" stroke="#e5e7eb" stroke-width="2"/>
+<text x="600.0" y="276" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >Gist</text>
+<text x="600.0" y="308" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >ICAE</text>
+<line x1="702" y1="252.0" x2="725" y2="252.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="729" y="168" width="196" height="168" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="827.0" y="220" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >分段循环</text>
+<line x1="753" y1="240" x2="901" y2="240" stroke="#e5e7eb" stroke-width="2"/>
+<text x="827.0" y="276" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >RMT</text>
+<text x="827.0" y="308" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >Infini-attention</text>
+<line x1="929" y1="252.0" x2="952" y2="252.0" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="956" y="168" width="196" height="168" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="1054.0" y="220" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="700" >固定状态</text>
+<line x1="980" y1="240" x2="1128" y2="240" stroke="#e5e7eb" stroke-width="2"/>
+<text x="1054.0" y="276" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >线性注意力</text>
+<text x="1054.0" y="308" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >Mamba</text>
+<text x="48" y="404" font-size="22" fill="#16a34a" text-anchor="start" font-weight="700" >内存越小、每步越快</text>
+<line x1="48" y1="418" x2="1146" y2="418" stroke="#16a34a" stroke-width="3"/>
+<path d="M1152,418 L1136,410 L1136,426 z" fill="#16a34a"/>
+<text x="48" y="480" font-size="22" fill="#dc2626" text-anchor="start" font-weight="700" >越难精确召回某一句原话（Zoology、Repeat After Me）</text>
+<line x1="48" y1="494" x2="1146" y2="494" stroke="#dc2626" stroke-width="3"/>
+<path d="M1152,494 L1136,486 L1136,502 z" fill="#dc2626"/>
+<text x="48" y="564" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意，非实测数据；按机制粗略排序，同一类内差异很大</text>
+<text x="1152" y="564" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 2 章</text>
+</svg>

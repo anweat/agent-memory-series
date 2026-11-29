@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">不探索，排在下面的记忆永远没机会证明自己有用</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >记忆系统只能从自己召回过的东西里拿到反馈，和推荐系统的曝光偏差是同一个问题。</text>
+<text x="48" y="186" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >没有探索位：预加载前 3 名</text>
+<text x="68" y="216" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >按当前分数排序的候选</text>
+<text x="568" y="216" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >反馈</text>
+<rect x="48" y="230" width="360" height="44" rx="10" fill="#e5e7eb" stroke="#1f2328" stroke-width="2" />
+<text x="66" y="260" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >候选 #1</text>
+<rect x="198" y="246" width="180" height="12" rx="6" fill="#9ca3af"/>
+<circle cx="462" cy="252.0" r="13" fill="#16a34a"/><path d="M456,253.0 L460,257.0 L469,247.0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="486" y="259" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >用上了</text>
+<rect x="48" y="284" width="360" height="44" rx="10" fill="#e5e7eb" stroke="#1f2328" stroke-width="2" />
+<text x="66" y="314" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >候选 #2</text>
+<rect x="198" y="300" width="158" height="12" rx="6" fill="#9ca3af"/>
+<circle cx="462" cy="306.0" r="13" fill="#16a34a"/><path d="M456,307.0 L460,311.0 L469,301.0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="486" y="313" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >用上了</text>
+<rect x="48" y="338" width="360" height="44" rx="10" fill="#e5e7eb" stroke="#1f2328" stroke-width="2" />
+<text x="66" y="368" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >候选 #3</text>
+<rect x="198" y="354" width="136" height="12" rx="6" fill="#9ca3af"/>
+<circle cx="462" cy="360.0" r="13" fill="#dc2626"/><path d="M457,355.0 L467,365.0 M467,355.0 L457,365.0" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="486" y="367" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >没用</text>
+<rect x="48" y="392" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="66" y="422" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #4</text>
+<rect x="198" y="408" width="114" height="12" rx="6" fill="#e5e7eb"/>
+<text x="452" y="421" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<rect x="48" y="446" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="66" y="476" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #5</text>
+<rect x="198" y="462" width="92" height="12" rx="6" fill="#e5e7eb"/>
+<text x="452" y="475" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<rect x="48" y="500" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="66" y="530" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #6</text>
+<rect x="198" y="516" width="70" height="12" rx="6" fill="#e5e7eb"/>
+<text x="452" y="529" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<rect x="48" y="554" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="66" y="584" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #7</text>
+<rect x="198" y="570" width="48" height="12" rx="6" fill="#e5e7eb"/>
+<text x="452" y="583" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<text x="48" y="634" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >只有前 3 名拿到反馈，越学越确信它们；</text>
+<text x="48" y="664" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >#4 以下从没被看到，也就永远没机会。</text>
+<text x="624" y="186" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >留 1 个探索位：随机抽一个排名稍低的</text>
+<text x="644" y="216" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >按当前分数排序的候选</text>
+<text x="1144" y="216" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >反馈</text>
+<rect x="624" y="230" width="360" height="44" rx="10" fill="#e5e7eb" stroke="#1f2328" stroke-width="2" />
+<text x="642" y="260" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >候选 #1</text>
+<rect x="774" y="246" width="180" height="12" rx="6" fill="#9ca3af"/>
+<circle cx="1038" cy="252.0" r="13" fill="#16a34a"/><path d="M1032,253.0 L1036,257.0 L1045,247.0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1062" y="259" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >用上了</text>
+<rect x="624" y="284" width="360" height="44" rx="10" fill="#e5e7eb" stroke="#1f2328" stroke-width="2" />
+<text x="642" y="314" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >候选 #2</text>
+<rect x="774" y="300" width="158" height="12" rx="6" fill="#9ca3af"/>
+<circle cx="1038" cy="306.0" r="13" fill="#16a34a"/><path d="M1032,307.0 L1036,311.0 L1045,301.0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1062" y="313" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >用上了</text>
+<rect x="624" y="338" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="642" y="368" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #3</text>
+<rect x="774" y="354" width="136" height="12" rx="6" fill="#e5e7eb"/>
+<text x="1028" y="367" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<rect x="624" y="392" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="642" y="422" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #4</text>
+<rect x="774" y="408" width="114" height="12" rx="6" fill="#e5e7eb"/>
+<text x="1028" y="421" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<rect x="624" y="446" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="642" y="476" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #5</text>
+<rect x="774" y="462" width="92" height="12" rx="6" fill="#e5e7eb"/>
+<text x="1028" y="475" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<rect x="624" y="500" width="360" height="44" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="642" y="530" font-size="20" fill="#ea580c" text-anchor="start" font-weight="700" >候选 #6</text>
+<rect x="774" y="516" width="70" height="12" rx="6" fill="#9ca3af"/>
+<circle cx="1038" cy="522.0" r="13" fill="#16a34a"/><path d="M1032,523.0 L1036,527.0 L1045,517.0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1062" y="529" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >用上了</text>
+<rect x="624" y="554" width="360" height="44" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="642" y="584" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >候选 #7</text>
+<rect x="774" y="570" width="48" height="12" rx="6" fill="#e5e7eb"/>
+<text x="1028" y="583" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >无反馈</text>
+<text x="970" y="496" font-size="18" fill="#ea580c" text-anchor="end" font-weight="400" ></text>
+<text x="624" y="634" font-size="20" fill="#ea580c" text-anchor="start" font-weight="400" >#6 被随机放进来，才发现它其实有用；</text>
+<text x="624" y="664" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >这条反馈要按被展示的概率修正（IPS）。</text>
+<text x="48" y="712" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700" >反倾向性加权（IPS）：</text>
+<path d="M271,693 L275.5,689 L280,693" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="268" y="712" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" xml:space="preserve"><tspan font-size="22">L = (1/N) Σ</tspan><tspan font-size="15" dy="6.2">i=1..N</tspan><tspan font-size="22" dy="-6.2"> ℓ</tspan><tspan font-size="15" dy="6.2">i</tspan><tspan font-size="22" dy="-6.2"> / p</tspan><tspan font-size="15" dy="6.2">i</tspan></text>
+<text x="580" y="712" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" xml:space="preserve"><tspan font-size="20">p</tspan><tspan font-size="14" dy="5.6">i</tspan><tspan font-size="20" dy="-5.6"> 是它被展示的概率：常被展示的权重小，少被展示的权重大</tspan></text>
+<text x="48" y="764" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意，非实测数据；IPS 参考 Joachims 等（2017）无偏排序学习</text>
+<text x="1152" y="764" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 11 章</text>
+</svg>

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="640" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">五种搭桥方式，都是先把相关记忆连好，查的时候顺着走</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >让没有共同词的记忆也能被一起找到；区别在于“桥”是什么、什么时候建</text>
+<rect x="48" y="164" width="208" height="388" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="152.0" y="208" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >实体图</text>
+<text x="152.0" y="238" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >HippoRAG</text>
+<line x1="68" y1="256" x2="236" y2="256" stroke="#e5e7eb" stroke-width="2" />
+<circle cx="142.0" cy="354" r="44" fill="none" stroke="#2563eb" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="142.0" cy="354" r="28" fill="none" stroke="#2563eb" stroke-width="2" stroke-opacity="0.6"/>
+<line x1="142.0" y1="354" x2="92.0" y2="312" stroke="#9ca3af" stroke-width="2" />
+<line x1="142.0" y1="354" x2="162.0" y2="302" stroke="#9ca3af" stroke-width="2" />
+<line x1="142.0" y1="354" x2="112.0" y2="392" stroke="#9ca3af" stroke-width="2" />
+<line x1="142.0" y1="354" x2="218.0" y2="352" stroke="#9ca3af" stroke-width="2" />
+<line x1="162.0" y1="302" x2="218.0" y2="352" stroke="#9ca3af" stroke-width="2" />
+<line x1="112.0" y1="392" x2="182.0" y2="412" stroke="#9ca3af" stroke-width="2" />
+<line x1="218.0" y1="352" x2="182.0" y2="412" stroke="#9ca3af" stroke-width="2" />
+<line x1="92.0" y1="312" x2="112.0" y2="392" stroke="#9ca3af" stroke-width="2" />
+<circle cx="92.0" cy="312" r="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="162.0" cy="302" r="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<circle cx="218.0" cy="352" r="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="112.0" cy="392" r="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<circle cx="182.0" cy="412" r="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="142.0" cy="354" r="12" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<line x1="68" y1="456" x2="236" y2="456" stroke="#e5e7eb" stroke-width="2" />
+<text x="152.0" y="490" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >三元组 + PPR</text>
+<rect x="272" y="164" width="208" height="388" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="376.0" y="208" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >社区摘要</text>
+<text x="376.0" y="238" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >GraphRAG</text>
+<line x1="292" y1="256" x2="460" y2="256" stroke="#e5e7eb" stroke-width="2" />
+<circle cx="332.0" cy="330" r="40" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="318.0" cy="318" r="7" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="346.0" cy="322" r="7" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="328.0" cy="344" r="7" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<line x1="318.0" y1="318" x2="346.0" y2="322" stroke="#9ca3af" stroke-width="2" />
+<line x1="346.0" y1="322" x2="328.0" y2="344" stroke="#9ca3af" stroke-width="2" />
+<circle cx="422.0" cy="384" r="40" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="408.0" cy="372" r="7" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="436.0" cy="376" r="7" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="418.0" cy="398" r="7" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+<line x1="408.0" y1="372" x2="436.0" y2="376" stroke="#9ca3af" stroke-width="2" />
+<line x1="436.0" y1="376" x2="418.0" y2="398" stroke="#9ca3af" stroke-width="2" />
+<rect x="398.0" y="282" width="50" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<line x1="407.0" y1="298" x2="439.0" y2="298" stroke="#2563eb" stroke-width="2" />
+<line x1="407.0" y1="311" x2="439.0" y2="311" stroke="#2563eb" stroke-width="2" />
+<line x1="407.0" y1="324" x2="427.0" y2="324" stroke="#2563eb" stroke-width="2" />
+<rect x="290.0" y="376" width="50" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<line x1="299.0" y1="392" x2="331.0" y2="392" stroke="#2563eb" stroke-width="2" />
+<line x1="299.0" y1="405" x2="331.0" y2="405" stroke="#2563eb" stroke-width="2" />
+<line x1="299.0" y1="418" x2="319.0" y2="418" stroke="#2563eb" stroke-width="2" />
+<line x1="362.0" y1="316" x2="394.0" y2="310" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 4"/>
+<line x1="382.0" y1="392" x2="342.0" y2="408" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 4"/>
+<line x1="292" y1="456" x2="460" y2="456" stroke="#e5e7eb" stroke-width="2" />
+<text x="376.0" y="490" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >社区分块</text>
+<text x="376.0" y="520" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >+ 预生成摘要</text>
+<rect x="496" y="164" width="208" height="388" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="208" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >摘要树</text>
+<text x="600.0" y="238" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >RAPTOR</text>
+<line x1="516" y1="256" x2="684" y2="256" stroke="#e5e7eb" stroke-width="2" />
+<line x1="556.0" y1="337.0" x2="600.0" y2="301.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="644.0" y1="337.0" x2="600.0" y2="301.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="528.0" y1="395.0" x2="556.0" y2="359.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="576.0" y1="395.0" x2="556.0" y2="359.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="624.0" y1="395.0" x2="644.0" y2="359.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="672.0" y1="395.0" x2="644.0" y2="359.0" stroke="#9ca3af" stroke-width="2" />
+<rect x="577.0" y="279.0" width="46" height="22" rx="5" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<rect x="539.0" y="337.0" width="34" height="22" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<rect x="627.0" y="337.0" width="34" height="22" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<rect x="515.0" y="395.0" width="26" height="22" rx="5" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<rect x="563.0" y="395.0" width="26" height="22" rx="5" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<rect x="611.0" y="395.0" width="26" height="22" rx="5" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<rect x="659.0" y="395.0" width="26" height="22" rx="5" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<line x1="516" y1="456" x2="684" y2="456" stroke="#e5e7eb" stroke-width="2" />
+<text x="600.0" y="490" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >聚类再摘要</text>
+<text x="600.0" y="520" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >逐层向上</text>
+<rect x="720" y="164" width="208" height="388" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="824.0" y="208" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >主题页 + 链接</text>
+<text x="824.0" y="238" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >wiki</text>
+<line x1="740" y1="256" x2="908" y2="256" stroke="#e5e7eb" stroke-width="2" />
+<rect x="738" y="286" width="60" height="140" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<line x1="748" y1="308" x2="788" y2="308" stroke="#2563eb" stroke-width="2" />
+<line x1="748" y1="332" x2="788" y2="332" stroke="#2563eb" stroke-width="2" />
+<line x1="748" y1="356" x2="788" y2="356" stroke="#2563eb" stroke-width="2" />
+<line x1="748" y1="380" x2="788" y2="380" stroke="#2563eb" stroke-width="2" />
+<line x1="748" y1="404" x2="788" y2="404" stroke="#2563eb" stroke-width="2" />
+<rect x="838" y="282" width="70" height="66" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<line x1="848" y1="300" x2="896" y2="300" stroke="#9ca3af" stroke-width="2" />
+<text x="873" y="332" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="700" >[[ ]]</text>
+<rect x="838" y="364" width="70" height="66" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<line x1="848" y1="382" x2="896" y2="382" stroke="#9ca3af" stroke-width="2" />
+<text x="873" y="414" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="700" >[[ ]]</text>
+<line x1="800" y1="316" x2="834" y2="312" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="800" y1="396" x2="834" y2="394" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="880" y1="350" x2="880" y2="360" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="740" y1="456" x2="908" y2="456" stroke="#e5e7eb" stroke-width="2" />
+<text x="824.0" y="490" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >[[链接]]</text>
+<text x="824.0" y="520" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >+ 常驻目录</text>
+<rect x="944" y="164" width="208" height="388" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1048.0" y="208" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >关键词触发</text>
+<text x="1048.0" y="238" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >World Info</text>
+<line x1="964" y1="256" x2="1132" y2="256" stroke="#e5e7eb" stroke-width="2" />
+<rect x="962" y="280" width="172" height="36" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<line x1="974" y1="298" x2="1012" y2="298" stroke="#9ca3af" stroke-width="3" />
+<rect x="1020" y="287" width="50" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<line x1="1078" y1="298" x2="1120" y2="298" stroke="#9ca3af" stroke-width="3" />
+<line x1="1045" y1="320" x2="1045" y2="348" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="968" y="354" width="120" height="50" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<line x1="980" y1="370" x2="1074" y2="370" stroke="#2563eb" stroke-width="2" />
+<line x1="980" y1="386" x2="1034" y2="386" stroke="#2563eb" stroke-width="2" />
+<rect x="1042" y="379" width="34" height="14" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<path d="M1090,386 C1136,386 1136,344 1114,324" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="1048.0" y="434" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >条目里的词再触发</text>
+<line x1="964" y1="456" x2="1132" y2="456" stroke="#e5e7eb" stroke-width="2" />
+<text x="1048.0" y="490" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >命中关键词就注入</text>
+<text x="1048.0" y="520" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >可递归</text>
+<text x="48" y="604" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；每种方法只画出最核心的结构</text>
+<text x="1152" y="604" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 5 章</text>
+</svg>

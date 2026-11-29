@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章实验室：文本层的压缩 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #191919;
+  --text2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --s1: #257de0;
+  --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12);
+  --bad: #dc3c3d;
+  --bad-wash: rgba(220, 60, 61, 0.10);
+  --muted-bar: #c2c2c2;
+  --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3;
+  --good-text: #006c10;
+  --bad-text: #b42324;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --card: #191919;
+    --text: #efefef;
+    --text2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #338ced;
+    --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18);
+    --bad: #dc3c3d;
+    --bad-wash: rgba(220, 60, 61, 0.16);
+    --muted-bar: #4a4a4a;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323;
+    --good-text: #53c556;
+    --bad-text: #f07171;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --bad: #dc3c3d; --bad-wash: rgba(220, 60, 61, 0.10);
+  --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --bad-text: #b42324;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --bad: #dc3c3d; --bad-wash: rgba(220, 60, 61, 0.16);
+  --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --bad-text: #f07171;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack { min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+
+/* controls */
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted, .ctl > .lbl .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; }
+.ctl.disabled { opacity: 0.45; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"] {
+  width: 7.2em; font: inherit; font-size: 0.92rem; padding: 4px 6px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+input[type="number"].narrow { width: 5.6em; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.sm { font-size: 0.8rem; padding: 3px 9px; border-radius: 6px; }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.tile.on { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); }
+.tile .label { font-size: 0.82rem; color: var(--text2); }
+.tile .value { font-size: 1.35rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tile .value.big { font-size: 2rem; }
+.tile .value .unit { font-size: 0.95rem; font-weight: 500; color: var(--text2); margin-left: 2px; }
+.tile .sub { font-size: 0.8rem; color: var(--text2); overflow-wrap: anywhere; }
+.tile .flag { display: inline-block; font-size: 0.72rem; font-weight: 600; color: var(--s1); border: 1px solid var(--s1); border-radius: 999px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; }
+.pos { color: var(--good-text); }
+.neg { color: var(--bad-text); }
+
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 0.98rem; font-weight: 600; margin-bottom: 4px; }
+.formula .eq + .eq { margin-top: 2px; }
+
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout strong { font-weight: 650; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.lesson { font-size: 1.08rem; font-weight: 650; }
+.badge-demo { display: inline-block; font-size: 0.78rem; font-weight: 650; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--s2); color: var(--text); background: var(--s2-wash); vertical-align: 2px; margin-left: 6px; }
+
+/* charts */
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.chart-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 6px; }
+.chart-title h3 { margin: 0; }
+svg text { font-family: inherit; }
+.g-grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.g-axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.t-tick { fill: var(--text2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.t-title { fill: var(--text2); font-size: 11.5px; }
+.t-label { fill: var(--text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-label2 { fill: var(--text2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.ln-s1 { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-s2 { fill: none; stroke: var(--s2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-ref { fill: none; stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ln-ref2 { fill: none; stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.ln-mark { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+.f-wash { fill: var(--s1); fill-opacity: 0.10; }
+.dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
+.dot2 { fill: var(--s2); stroke: var(--card); stroke-width: 2; }
+.dot-ref { fill: var(--text2); stroke: var(--card); stroke-width: 2; }
+.dot-x { fill: var(--card); stroke: var(--text); stroke-width: 2; }
+.crosshair { stroke: var(--axis); stroke-width: 1; }
+.hit { fill: transparent; cursor: crosshair; }
+
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5; background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); min-width: 140px; max-width: 240px;
+}
+.tooltip[hidden] { display: none; }
+.tooltip .tt-head { color: var(--text2); margin-bottom: 2px; }
+.tooltip .tt-row { display: flex; align-items: center; gap: 6px; }
+.tooltip .tt-row b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tooltip .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; flex: none; }
+.tooltip .tt-note { color: var(--text2); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; color: var(--text2); margin: 4px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.s1 { background: var(--s1); }
+.sw.s2 { background: var(--s2); }
+.sw.ln { height: 3px; border-radius: 2px; width: 16px; }
+.sw.dash { height: 0; width: 16px; border-top: 2px dashed var(--text2); border-radius: 0; }
+.sw.dot2 { height: 0; width: 16px; border-top: 2px dotted var(--text2); border-radius: 0; }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+tr.hl td { background: var(--s1-wash); }
+
+.sizes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 0.88rem; margin-bottom: 12px; }
+.sizes label { min-width: 0; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); flex: none; }
+.note-price { font-size: 0.8rem; color: var(--text2); border: 1px dashed var(--axis); padding: 6px 8px; border-radius: 6px; margin-top: 4px; }
+
+/* strategy options */
+.layout-opt { display: block; padding: 8px 10px; border: 1px solid var(--axis); border-radius: 8px; cursor: pointer; margin-bottom: 6px; font-size: 0.9rem; }
+.layout-opt:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); }
+.layout-opt:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.layout-opt input { margin: 0 6px 0 0; accent-color: var(--s1); vertical-align: -2px; }
+.layout-opt .order { display: block; color: var(--text2); font-size: 0.78rem; margin-left: 22px; line-height: 1.45; }
+.seed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.86rem; }
+.derived { font-size: 0.82rem; color: var(--text2); margin: -4px 0 12px; }
+
+/* detail strip */
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.dcell { position: relative; border-radius: 6px; padding: 6px 8px 6px 12px; font-size: 0.8rem; line-height: 1.4; min-width: 0; overflow: hidden; border: 1px solid var(--border); }
+.dcell::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+.dcell.ctx { background: var(--s1-wash); }
+.dcell.ctx::before { background: var(--s1); }
+.dcell.arc { background: var(--s2-wash); }
+.dcell.arc::before { background: var(--s2); }
+.dcell.lost { background: var(--bad-wash); }
+.dcell.lost::before { background: var(--bad); }
+.dcell .dh { display: flex; justify-content: space-between; gap: 6px; color: var(--text2); }
+.dcell .st { font-weight: 650; color: var(--text); white-space: nowrap; }
+.dcell .dk { font-weight: 600; overflow-wrap: anywhere; }
+.dcell.lost .dk { text-decoration: line-through; text-decoration-color: var(--bad); }
+.dcell .dm { color: var(--text2); }
+.sw.ctx { background: var(--s1); }
+.sw.arc { background: var(--s2); }
+.sw.lost { background: var(--bad); }
+
+/* context snapshot */
+.snap { max-height: 420px; overflow-y: auto; border: 1px solid var(--grid); border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.sblk { position: relative; padding: 5px 8px 5px 13px; border-radius: 6px; font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
+.sblk::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 2px; }
+.sblk.gone { color: var(--text2); border: 1px dashed var(--axis); }
+.sblk.sum { background: var(--hover-wash); }
+.sblk.sum::before { background: var(--text2); }
+.sblk.raw::before { background: var(--grid); }
+.sblk.rawkey { background: var(--s1-wash); }
+.sblk.rawkey::before { background: var(--s1); }
+.sblk .who { color: var(--text2); font-variant-numeric: tabular-nums; }
+.sblk .meta { color: var(--text2); font-size: 0.76rem; }
+.chip { display: inline-block; font-size: 0.76rem; padding: 0 6px; border-radius: 999px; margin: 1px 3px 1px 0; border: 1px solid var(--s1); background: var(--s1-wash); color: var(--text); white-space: normal; }
+.chip.off { border-color: var(--axis); background: none; color: var(--text2); text-decoration: line-through; text-decoration-color: var(--bad); }
+.tagk { display: inline-block; font-size: 0.72rem; font-weight: 650; padding: 0 5px; border-radius: 4px; background: var(--s1); color: #ffffff; margin-right: 4px; vertical-align: 1px; }
+
+/* version list */
+.vlist { display: flex; flex-direction: column; gap: 4px; max-height: 440px; overflow-y: auto; padding-right: 2px; }
+.vrow { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.82rem; }
+.vrow.cur { border-color: var(--s1); background: var(--s1-wash); }
+.vrow.undone { opacity: 0.5; }
+.vrow.overwritten { color: var(--text2); border-style: dashed; }
+.vrow .vn { font-weight: 650; font-variant-numeric: tabular-nums; }
+.vrow .vc { color: var(--text2); font-variant-numeric: tabular-nums; }
+.vrow .chips { grid-column: 2 / 3; }
+.vrow .act { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+@media (max-width: 480px) {
+  .vrow { grid-template-columns: 3em minmax(0, 1fr); }
+  .vrow .act { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+}
+
+ul.tight { margin: 4px 0 0; padding-left: 1.2em; }
+ul.tight li { margin: 3px 0; }
+.conv { max-height: 360px; overflow-y: auto; font-size: 0.82rem; }
+.conv div { padding: 2px 0; border-bottom: 1px solid var(--grid); overflow-wrap: anywhere; }
+
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .tile .value { font-size: 1.18rem; }
+  .tile .value.big { font-size: 1.6rem; }
+  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (forced-colors: active) {
+  .dcell::before, .sblk::before, .sw, .tagk { forced-color-adjust: none; }
+}
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 3 章 · 文本层的压缩</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 3 章实验室：文本层的压缩</h1>
+  <p>三个小实验，配合「第 3 章 文本层的压缩」使用：压缩一次什么时候能回本？四种常见的压缩策略各自会丢掉什么？为什么摘要“越摘越糊”，以及为什么重写摘要时要留着上一版。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-be" aria-controls="panel-be" aria-selected="true" data-hash="breakeven"><span class="num">1</span>压缩回本计算器</button>
+  <button class="tab" role="tab" id="tab-st" aria-controls="panel-st" aria-selected="false" tabindex="-1" data-hash="strategies"><span class="num">2</span>四种策略对照</button>
+  <button class="tab" role="tab" id="tab-dc" aria-controls="panel-dc" aria-selected="false" tabindex="-1" data-hash="decay"><span class="num">3</span>越摘越糊</button>
+</div>
+
+<!-- ======================= 面板 1：回本计算器 ======================= -->
+<section id="panel-be" role="tabpanel" aria-labelledby="tab-be">
+  <div class="intro">
+    <h2>压缩回本计算器</h2>
+    <p>把一段长历史压缩成摘要，本身就要花钱：模型得把整段历史读一遍，再把摘要写出来（输出 token 通常比输入贵得多）。之后每一轮只需带着短摘要，而不是长历史，每轮都省一点。<strong>压缩要过几轮才能把这笔一次性开销赚回来？</strong>有没有前缀缓存，答案差别很大。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ctl">
+        <label for="be-H-n">历史长度 <span class="mono">H</span> <span class="muted small">（tokens）</span></label>
+        <input type="range" id="be-H-r" min="1000" max="200000" step="1000" aria-label="历史长度滑块">
+        <input type="number" id="be-H-n" min="0" max="2000000" step="1000">
+      </div>
+      <div class="ctl">
+        <label for="be-S-n">摘要长度 <span class="mono">S</span> <span class="muted small">（tokens）</span></label>
+        <input type="range" id="be-S-r" min="100" max="20000" step="100" aria-label="摘要长度滑块">
+        <input type="number" id="be-S-n" min="0" max="2000000" step="100">
+      </div>
+      <fieldset>
+        <legend>相对价格 <span class="muted small" style="font-weight:400">（以输入单价为 1，可编辑）</span></legend>
+        <div class="sizes" style="margin-bottom:4px">
+          <label for="be-pin">输入（未命中缓存）</label><input type="number" class="narrow" id="be-pin" min="0" max="1000" step="0.05">
+          <label for="be-pout">输出</label><input type="number" class="narrow" id="be-pout" min="0" max="1000" step="0.05">
+          <label for="be-pread">缓存读取</label><input type="number" class="narrow" id="be-pread" min="0" max="1000" step="0.05">
+          <label for="be-pwrite">缓存写入</label><input type="number" class="narrow" id="be-pwrite" min="0" max="1000" step="0.05">
+        </div>
+        <div class="note-price">相对价格为示例假设，各家实际价格不同；未计后续新增对话。成本单位 = 每 1K token × 相对价格。</div>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="be-cache">是否有前缀缓存</label>
+      <p class="small muted" style="margin:-4px 0 12px">开启后：历史本来就躺在缓存里，按缓存读取价计；新摘要要写进缓存，另付一次缓存写入。</p>
+      <div class="ctl" style="margin-bottom:0">
+        <label for="be-N-n">观察轮数 <span class="muted small">（压缩之后再聊几轮）</span></label>
+        <input type="range" id="be-N-r" min="1" max="50" step="1" aria-label="观察轮数滑块">
+        <input type="number" id="be-N-n" class="narrow" min="1" max="200" step="1">
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="tiles" aria-live="polite">
+        <div class="tile" id="be-tile-nc"><div class="label">无前缀缓存：回本轮数</div><div class="value big" id="be-t-nc"></div><div class="sub" id="be-t-nc-sub"></div></div>
+        <div class="tile" id="be-tile-c"><div class="label">有前缀缓存：回本轮数</div><div class="value big" id="be-t-c"></div><div class="sub" id="be-t-c-sub"></div></div>
+        <div class="tile"><div class="label" id="be-t-save-label">观察期内净节省</div><div class="value" id="be-t-save"></div><div class="sub" id="be-t-save-sub"></div></div>
+        <div class="tile"><div class="label">压缩一次性成本（当前设置）</div><div class="value" id="be-t-once"></div><div class="sub" id="be-t-once-sub"></div></div>
+      </div>
+
+      <div class="card formula" aria-live="polite">
+        <div class="eq big" id="be-eq-0"></div>
+        <div class="eq" id="be-eq-1"></div>
+        <div class="eq" id="be-eq-2"></div>
+        <div class="eq" id="be-eq-3"></div>
+        <p class="small muted" style="margin:8px 0 0">每轮“历史部分”的成本：不压缩 = H × 读历史价；压缩后 = S × 读历史价（读历史价 = 有缓存时取缓存读取价，否则取输入价）。两条路径里相同的部分（系统提示词、当前问题、模型回复）互相抵消，不画出来。</p>
+      </div>
+
+      <div class="card">
+        <div class="chart-title">
+          <h3>累计成本：压缩 vs 不压缩</h3>
+          <span class="small muted">第 0 轮 = 做压缩的那一刻 · 悬停查看每轮</span>
+        </div>
+        <div class="legend">
+          <span><i class="sw s1 ln"></i>压缩（先付一次性成本）</span>
+          <span><i class="sw s2 ln"></i>不压缩（一直带着长历史）</span>
+        </div>
+        <div class="chart-wrap" id="be-chart">
+          <svg id="be-svg" role="img" aria-label="压缩与不压缩两条累计成本折线，标出交叉的回本点"></svg>
+          <div class="tooltip" id="be-tt" hidden></div>
+        </div>
+        <details>
+          <summary>查看逐轮数据表</summary>
+          <div class="tbl-wrap"><table id="be-table"></table></div>
+        </details>
+      </div>
+
+      <div class="callout small" id="be-insight"></div>
+      <p class="small muted">简化模型：一次压缩之后不再压缩；忽略压缩指令本身的 token、缓存过期（TTL）与最小缓存长度；有缓存时假设“不压缩”路径每轮都命中缓存（新增对话的写入在两条路径里相同，忽略）。未计后续新增对话：实际上历史会继续变长，不压缩的那条线会越来越陡，回本只会更快。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 2：四种策略 ======================= -->
+<section id="panel-st" role="tabpanel" aria-labelledby="tab-st" hidden>
+  <div class="intro">
+    <h2>四种策略对照 <span class="badge-demo">示意模型</span></h2>
+    <p>一段 60 条消息的虚构长对话（用户和助手交替），其中 12 条用户消息里藏着<strong>关键细节</strong>：人名、日期、约定、原话。选一种压缩策略和一个上下文预算，看对话结束时还剩多少细节在模型眼前、多少只能去档案里找、多少彻底没了。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <fieldset>
+        <legend>压缩策略</legend>
+        <label class="layout-opt"><input type="radio" name="st-strat" value="window">① 滑动窗口
+          <span class="order">只保留最近 N 条原文，更早的直接丢掉。不调用模型做摘要。</span></label>
+        <label class="layout-opt"><input type="radio" name="st-strat" value="buffer">② 摘要缓冲
+          <span class="order">滚动摘要 + 最近 K 条原文。每次溢出把最老 4 条并进摘要并<strong>整体重写</strong>：摘要里已有的细节每次以概率 p 留下。</span></label>
+        <label class="layout-opt"><input type="radio" name="st-strat" value="tree">③ 分层摘要
+          <span class="order">原文 → Layer0 → Layer1 …：每 3 条合成 1 条上一层摘要，每层最多 4 条，满了再往上合。每次合并细节以概率 p 留下。思路参考 Summaryception。</span></label>
+        <label class="layout-opt"><input type="radio" name="st-strat" value="perline">④ 逐条摘要
+          <span class="order">每条移出窗口的消息单独压成一行摘要，之后不再重写：细节保留概率 p 只作用一次。摘要区满了就丢最老的行。</span></label>
+      </fieldset>
+
+      <div class="ctl">
+        <label for="st-B-n">上下文预算 <span class="muted small">（tokens，留给对话历史的部分）</span></label>
+        <input type="range" id="st-B-r" min="400" max="5000" step="100" aria-label="上下文预算滑块">
+        <input type="number" id="st-B-n" class="narrow" min="200" max="20000" step="100">
+      </div>
+      <div class="derived" id="st-derived"></div>
+      <div class="ctl" id="st-p-ctl">
+        <label for="st-p-n">每次压缩时细节的保留概率 <span class="mono">p</span></label>
+        <input type="range" id="st-p-r" min="0.5" max="1" step="0.01" aria-label="保留概率滑块">
+        <input type="number" id="st-p-n" class="narrow" min="0" max="1" step="0.01">
+      </div>
+      <label class="chk"><input type="checkbox" id="st-arc">原文另存档案（可检索）</label>
+      <p class="small muted" style="margin:-4px 0 12px">开启后：每条消息原文都另存一份到上下文之外的档案。上下文里丢了的细节，还能检索回来。</p>
+      <div class="seed-row">
+        <span>随机种子 <b class="mono" id="st-seed"></b></span>
+        <button type="button" class="btn sm" id="st-regen">重新生成</button>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">同一种子下，对话内容、细节位置和每次压缩的抽签结果都固定，便于对照；点「重新生成」换一组。</p>
+    </div>
+
+    <div class="stack">
+      <div class="callout warn small"><strong>示意模型，非实测数据。</strong>对话、token 数都是虚构的；“每次压缩以概率 p 独立保留一个细节”是为了看清趋势的简化——真实摘要丢什么、留什么，取决于模型、提示词和细节本身。档案按“总能检索到”计，实际取决于检索质量。</div>
+
+      <div class="tiles" aria-live="polite">
+        <div class="tile"><div class="label">对话结束时上下文 tokens</div><div class="value" id="st-t-tok"></div><div class="sub" id="st-t-tok-sub"></div></div>
+        <div class="tile"><div class="label">关键细节仍在上下文</div><div class="value" id="st-t-ctx"></div><div class="sub" id="st-t-ctx-sub"></div></div>
+        <div class="tile"><div class="label">只能从档案找回</div><div class="value" id="st-t-arc"></div><div class="sub" id="st-t-arc-sub"></div></div>
+        <div class="tile"><div class="label">彻底丢失</div><div class="value" id="st-t-lost"></div><div class="sub" id="st-t-lost-sub"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-title"><h3>每个关键细节的最终状态</h3><span class="small muted">按出现顺序排列</span></div>
+        <div class="legend">
+          <span><i class="sw ctx"></i>在上下文（原文或摘要里）</span>
+          <span><i class="sw arc"></i>只在档案</span>
+          <span><i class="sw lost"></i>丢失</span>
+        </div>
+        <div class="strip" id="st-strip"></div>
+      </div>
+
+      <div class="card">
+        <div class="chart-title"><h3>同一份对话，四种策略对照</h3><span class="small muted">当前预算、p 和种子</span></div>
+        <div class="tbl-wrap"><table id="st-cmp"></table></div>
+        <p class="small muted" style="margin:8px 0 0">“摘要调用”= 为了压缩额外调用模型的次数，是压缩的成本（见实验 1）。滑动窗口一次都不用调，但窗口外的细节全丢；摘要缓冲调用最少，可老细节要熬过一次次重写；分层摘要让每个细节只经历几次合并；逐条摘要只压一次，却要为每条消息调一次，摘要区满了照样得丢最老的行。</p>
+      </div>
+
+      <div class="card">
+        <div class="chart-title"><h3>对话结束时，模型实际看到的上下文</h3><span class="small muted" id="st-snap-note"></span></div>
+        <div class="snap" id="st-snap"></div>
+      </div>
+
+      <details class="card">
+        <summary>查看完整对话（60 条，虚构）</summary>
+        <div class="conv" id="st-conv"></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 3：越摘越糊 ======================= -->
+<section id="panel-dc" role="tabpanel" aria-labelledby="tab-dc" hidden>
+  <div class="intro">
+    <h2>越摘越糊</h2>
+    <p>滚动摘要每次都是“在上一版摘要的基础上重写”。哪怕每次只有很小的概率漏掉某个细节，重写的次数一多，损失就会连乘起来：一个细节熬过 k 次重写的概率是 <span class="mono">p<sup>k</sup></span>。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ctl">
+        <label for="dc-p-n">每次重写保留某个细节的概率 <span class="mono">p</span></label>
+        <input type="range" id="dc-p-r" min="0.8" max="0.99" step="0.01" aria-label="保留概率 p 滑块">
+        <input type="number" id="dc-p-n" class="narrow" min="0.8" max="0.99" step="0.01">
+      </div>
+      <div class="ctl" style="margin-bottom:6px">
+        <label for="dc-k-n">重写次数 <span class="mono">k</span></label>
+        <input type="range" id="dc-k-r" min="0" max="30" step="1" aria-label="重写次数 k 滑块">
+        <input type="number" id="dc-k-n" class="narrow" min="0" max="30" step="1">
+      </div>
+      <p class="note-price" style="margin:6px 0 0">示意计算：假设每次独立地以概率 p 保留某个细节；实际丢失并不独立（不起眼的细节往往一起消失，被反复提到的细节更容易留下）。</p>
+    </div>
+    <div class="stack">
+      <div class="tiles" aria-live="polite">
+        <div class="tile"><div class="label" id="dc-t-k-label"></div><div class="value" id="dc-t-k"></div><div class="sub" id="dc-t-k-sub"></div></div>
+        <div class="tile on"><div class="label" id="dc-t-10-label"></div><div class="value" id="dc-t-10"></div><div class="sub" id="dc-t-10-sub"></div></div>
+        <div class="tile"><div class="label">只剩一半要几次重写</div><div class="value" id="dc-t-half"></div><div class="sub">ln 0.5 ÷ ln p</div></div>
+        <div class="tile"><div class="label" id="dc-t-n-label"></div><div class="value" id="dc-t-n"></div><div class="sub">期望值 = 20 × p<sup>k</sup></div></div>
+      </div>
+      <div class="card">
+        <div class="chart-title">
+          <h3>细节熬过 k 次重写的概率 <span class="mono">p<sup>k</sup></span></h3>
+          <span class="small muted">示意计算 · 悬停查看</span>
+        </div>
+        <div class="legend" id="dc-legend"></div>
+        <div class="chart-wrap" id="dc-chart">
+          <svg id="dc-svg" role="img" aria-label="三条 p 的 k 次方衰减曲线，k 等于 10 处高亮"></svg>
+          <div class="tooltip" id="dc-tt" hidden></div>
+        </div>
+        <details>
+          <summary>查看数据表</summary>
+          <div class="tbl-wrap"><table id="dc-table"></table></div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="chart-title">
+      <h3>留着上一版：摘要的“原像”</h3>
+      <span class="small muted">用上面的 p 和 k 抽一次样</span>
+    </div>
+    <p class="small">一份初始摘要 v0 记着 8 个细节，之后每重写一次得到新版本（v1…v<span id="dc-kk">k</span>）。如果每次重写都<strong>保留上一版</strong>，发现新版漏了东西时就能回滚，或者拿旧版对照把漏掉的补回来；只留最新版的话，丢掉的就再也找不回。</p>
+    <div class="seed-row" style="margin-bottom:10px">
+      <label class="chk" style="margin:0"><input type="checkbox" id="dc-keep" checked>重写时保留历史版本</label>
+      <button type="button" class="btn sm" id="dc-resample">重新抽样</button>
+      <button type="button" class="btn sm" id="dc-latest">回到最新版</button>
+    </div>
+    <div class="callout small" id="dc-status" aria-live="polite" style="margin-bottom:10px"></div>
+    <div class="vlist" id="dc-vlist"></div>
+  </div>
+</section>
+
+<footer>本页为单文件离线页面，不加载任何外部资源，也不发起网络请求。Agent 记忆原理系列 · 第 3 章</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 通用工具 ---------------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function $(id) { return document.getElementById(id); }
+  function S(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) { for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); } }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function T(parent, attrs, text) { var t = S('text', attrs, parent); t.textContent = text; return t; }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function fmtInt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function fmtU(c) { // 成本单位
+    var a = Math.abs(c);
+    return a >= 1000 ? fmtInt(c) : a >= 100 ? c.toFixed(1) : a >= 10 ? c.toFixed(1) : c.toFixed(2);
+  }
+  function fmtSigned(c) { return (c > 0 ? '+' : c < 0 ? '−' : '') + fmtU(Math.abs(c)); }
+  function fmtPct(p) { var v = p * 100; return (v >= 10 || v === 0 ? v.toFixed(0) : v.toFixed(1)) + '%'; }
+  function fmtPrice(x) { return String(Math.round(x * 1000) / 1000); }
+  function niceStep(max, target) {
+    var raw = max / target, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  function fmtTick(v) {
+    if (v >= 1000) { var k = v / 1000; return (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + 'K'; }
+    if (v % 1 === 0) return String(v);
+    return String(Math.round(v * 100) / 100);
+  }
+  // 可复现的伪随机数（mulberry32）
+  function rngFrom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function randInt(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
+  function shuffle(rng, arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+
+  function showTip(tt, wrap, x, y, build) {
+    clear(tt);
+    build(tt);
+    tt.hidden = false;
+    var W = wrap.clientWidth;
+    var tw = tt.offsetWidth, th = tt.offsetHeight;
+    var left = x + 14;
+    if (left + tw > W) left = x - tw - 14;
+    if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
+    var top = y - th - 10;
+    if (top < 0) top = y + 14;
+    tt.style.left = left + 'px';
+    tt.style.top = top + 'px';
+  }
+  function hideTip(tt) { tt.hidden = true; }
+  function ttRow(parent, color, value, label) {
+    var r = H('div', 'tt-row', null, parent);
+    if (color) { var k = H('span', 'key', null, r); k.style.background = color; }
+    H('b', null, value, r);
+    H('span', 'tt-note', label, r);
+    return r;
+  }
+
+  // 滑块 + 数字框联动
+  function bindPair(rangeId, numId, opts, onChange) {
+    var r = $(rangeId), n = $(numId);
+    var api = {
+      set: function (v) { r.value = v; n.value = opts.fmt ? opts.fmt(v) : v; }
+    };
+    r.addEventListener('input', function () {
+      var v = parseFloat(r.value);
+      n.value = opts.fmt ? opts.fmt(v) : v;
+      onChange(v);
+    });
+    n.addEventListener('input', function () {
+      var v = parseFloat(n.value);
+      if (!isFinite(v)) return;
+      v = clamp(v, opts.min, opts.max);
+      if (opts.int) v = Math.round(v);
+      r.value = v;
+      onChange(v);
+    });
+    n.addEventListener('change', function () { n.value = opts.fmt ? opts.fmt(opts.get()) : opts.get(); });
+    return api;
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var current = 0;
+  function selectTab(i, focus) {
+    current = i;
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 等环境下忽略 */ }
+    drawVisible();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+
+  /* =========================================================
+     面板 1：压缩回本计算器
+     ========================================================= */
+  var be = { H: 40000, S: 2000, pin: 1, pout: 5, pread: 0.1, pwrite: 1.25, cache: false, N: 10 };
+
+  // 纯函数：给定参数和是否有缓存，算一次性成本、每轮成本、回本轮数（单位：token × 相对价格）
+  function beCalc(s, cache) {
+    var q = cache ? s.pread : s.pin;            // 读历史（及读摘要）的单价
+    var readH = s.H * q;
+    var outS = s.S * s.pout;
+    var writeS = cache ? s.S * s.pwrite : 0;
+    var once = readH + outS + writeS;            // 压缩那一刻的一次性成本
+    var perNo = s.H * q;                         // 不压缩：之后每轮带着历史
+    var perYes = s.S * q;                        // 压缩后：之后每轮带着摘要
+    var saving = perNo - perYes;
+    var breakeven = saving > 0 ? once / saving : Infinity;
+    return { q: q, readH: readH, outS: outS, writeS: writeS, once: once, perNo: perNo, perYes: perYes, saving: saving, breakeven: breakeven };
+  }
+  function cumNo(r, n) { return r.perNo * n; }
+  function cumYes(r, n) { return r.once + r.perYes * n; }
+  function firstWinTurn(r) { return isFinite(r.breakeven) ? Math.floor(r.breakeven) + 1 : null; }
+  function fmtBE(x) { return isFinite(x) ? (x >= 100 ? x.toFixed(0) : x.toFixed(1)) : '∞'; }
+
+  var bePairs = {
+    H: bindPair('be-H-r', 'be-H-n', { min: 0, max: 2000000, int: true, get: function () { return be.H; } }, function (v) { be.H = v; updateBE(); }),
+    S: bindPair('be-S-r', 'be-S-n', { min: 0, max: 2000000, int: true, get: function () { return be.S; } }, function (v) { be.S = v; updateBE(); }),
+    N: bindPair('be-N-r', 'be-N-n', { min: 1, max: 200, int: true, get: function () { return be.N; } }, function (v) { be.N = v; updateBE(); })
+  };
+  ['pin', 'pout', 'pread', 'pwrite'].forEach(function (k) {
+    var el = $('be-' + k);
+    el.value = be[k];
+    el.addEventListener('input', function () {
+      var v = parseFloat(el.value);
+      if (!isFinite(v) || v < 0) return;
+      be[k] = v;
+      updateBE();
+    });
+    el.addEventListener('change', function () { el.value = be[k]; });
+  });
+  $('be-cache').addEventListener('change', function () { be.cache = $('be-cache').checked; updateBE(); });
+
+  function updateBE() {
+    var U = 1000;
+    var rNC = beCalc(be, false), rC = beCalc(be, true), r = be.cache ? rC : rNC;
+    [['nc', rNC], ['c', rC]].forEach(function (pair) {
+      var id = pair[0], x = pair[1];
+      var v = $('be-t-' + id);
+      clear(v);
+      v.appendChild(document.createTextNode(fmtBE(x.breakeven)));
+      H('span', 'unit', ' 轮', v);
+      var fw = firstWinTurn(x);
+      $('be-t-' + id + '-sub').textContent = fw == null ? '摘要不比历史短，永远回不了本'
+        : '第 ' + fw + ' 轮起累计更省 · 每轮省 ' + fmtU(x.saving / U);
+      var tile = $('be-tile-' + id);
+      var on = (id === 'c') === be.cache;
+      tile.className = 'tile' + (on ? ' on' : '');
+      var lab = tile.querySelector('.label');
+      clear(lab);
+      lab.appendChild(document.createTextNode(id === 'c' ? '有前缀缓存：回本轮数' : '无前缀缓存：回本轮数'));
+      if (on) H('span', 'flag', '当前', lab);
+    });
+
+    var nNo = cumNo(r, be.N) / U, nYes = cumYes(r, be.N) / U, diff = nNo - nYes;
+    $('be-t-save-label').textContent = '压缩后 ' + be.N + ' 轮的净节省（' + (be.cache ? '有缓存' : '无缓存') + '）';
+    var sv = $('be-t-save');
+    sv.textContent = fmtSigned(diff);
+    sv.className = 'value ' + (diff > 0 ? 'pos' : diff < 0 ? 'neg' : '');
+    $('be-t-save-sub').textContent = '不压缩 ' + fmtU(nNo) + ' vs 压缩 ' + fmtU(nYes) + (diff < 0 ? ' · 观察期内亏' : '');
+    $('be-t-once').textContent = fmtU(r.once / U);
+    $('be-t-once-sub').textContent = '读历史 ' + fmtU(r.readH / U) + ' + 写摘要 ' + fmtU(r.outS / U) + (be.cache ? ' + 写缓存 ' + fmtU(r.writeS / U) : '');
+
+    // 公式
+    var qName = be.cache ? '缓存读取价' : '输入价';
+    $('be-eq-0').textContent = '一次性成本 = H × ' + qName + ' + S × 输出价' + (be.cache ? ' + S × 缓存写入价' : '');
+    $('be-eq-1').textContent = '= ' + fmtInt(be.H) + ' × ' + fmtPrice(r.q) + ' + ' + fmtInt(be.S) + ' × ' + fmtPrice(be.pout) +
+      (be.cache ? ' + ' + fmtInt(be.S) + ' × ' + fmtPrice(be.pwrite) : '') + ' = ' + fmtInt(r.once) + '（' + fmtU(r.once / U) + ' 单位）';
+    $('be-eq-2').textContent = '之后每轮省 = (H − S) × ' + qName + ' = ' + fmtInt(be.H - be.S) + ' × ' + fmtPrice(r.q) + ' = ' + fmtInt(r.saving) + '（' + fmtU(r.saving / U) + ' 单位）';
+    $('be-eq-3').textContent = '回本轮数 = 一次性成本 ÷ 每轮省 = ' + (isFinite(r.breakeven) ? fmtInt(r.once) + ' ÷ ' + fmtInt(r.saving) + ' ≈ ' + r.breakeven.toFixed(2) + ' 轮' : '每轮省 ≤ 0，永不回本');
+
+    // 洞察
+    var ins = $('be-insight');
+    clear(ins);
+    var b1 = H('div', null, null, ins);
+    if (isFinite(rNC.breakeven) && isFinite(rC.breakeven)) {
+      b1.textContent = '读法：没有缓存时，压缩约 ' + fmtBE(rNC.breakeven) + ' 轮就回本；有前缀缓存时要 ' + fmtBE(rC.breakeven) + ' 轮。' +
+        '缓存让“不压缩”本身变便宜了（历史按 ' + fmtPrice(be.pread) + ' 的价格读），压缩每轮省下的钱跟着变少，可写摘要的输出费一分没少。';
+    } else {
+      b1.textContent = '摘要长度不小于历史长度时，压缩之后每轮不会更省，压缩永远回不了本。';
+    }
+    var b2 = H('div', null, null, ins);
+    b2.style.marginTop = '4px';
+    b2.textContent = '另外别忘了：压缩会改写前缀，压缩那一轮之后的缓存要重新建（见第 1 章实验 2）；如果压完很快就结束对话，压缩反而是亏的。';
+
+    // 数据表
+    var tbl = $('be-table');
+    clear(tbl);
+    var tr = H('tr', null, null, H('thead', null, null, tbl));
+    ['压缩后第几轮', '不压缩·累计', '压缩·累计', '压缩净节省'].forEach(function (t) { H('th', null, t, tr); });
+    var tb = H('tbody', null, null, tbl);
+    for (var n = 0; n <= be.N; n++) {
+      var a = cumNo(r, n) / U, b = cumYes(r, n) / U;
+      var row = H('tr', n === firstWinTurn(r) ? 'hl' : null, null, tb);
+      H('td', null, n === 0 ? '0（压缩时）' : String(n) + (n === firstWinTurn(r) ? ' · 开始更省' : ''), row);
+      H('td', null, fmtU(a), row);
+      H('td', null, fmtU(b), row);
+      H('td', null, fmtSigned(a - b), row);
+    }
+    drawBE();
+  }
+
+  function drawBE() {
+    var wrap = $('be-chart'), svgEl = $('be-svg'), tt = $('be-tt');
+    var W = wrap.clientWidth;
+    if (!W) return;
+    var U = 1000;
+    var r = beCalc(be, be.cache);
+    var N = be.N;
+    var Hh = W < 480 ? 250 : 300;
+    var m = { l: W < 480 ? 42 : 52, r: 14, t: 24, b: 44 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    clear(svgEl);
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+    svgEl.setAttribute('width', W);
+    svgEl.setAttribute('height', Hh);
+
+    var maxV = Math.max(cumNo(r, N), cumYes(r, N), 1e-9) / U;
+    var st = niceStep(maxV, 4);
+    var yMax = Math.ceil(maxV / st) * st;
+    if (yMax <= 0) yMax = 1;
+    function xs(n) { return m.l + n / N * pw; }
+    function ys(v) { return m.t + ph - v / yMax * ph; }
+
+    var grid = S('g', { 'class': 'g-grid' }, svgEl);
+    for (var v = 0; v <= yMax + 1e-9; v += st) {
+      var y = ys(v);
+      if (v > 0) S('line', { x1: m.l, x2: m.l + pw, y1: y, y2: y }, grid);
+      T(svgEl, { x: m.l - 6, y: y + 4, 'text-anchor': 'end', 'class': 't-tick' }, fmtTick(Math.round(v * 1000) / 1000));
+    }
+    T(svgEl, { x: 4, y: 12, 'class': 't-title' }, '累计成本（单位）');
+    S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, 'class': 'g-axis' }, svgEl);
+    var every = Math.max(1, Math.ceil(N / Math.max(2, Math.floor(pw / 34))));
+    var nice = [1, 2, 5, 10, 20, 25, 50, 100];
+    for (var ni = 0; ni < nice.length; ni++) { if (nice[ni] >= every) { every = nice[ni]; break; } }
+    for (var k = 0; k <= N; k += every) {
+      T(svgEl, { x: xs(k), y: m.t + ph + 16, 'text-anchor': k === 0 ? 'start' : (k === N ? 'end' : 'middle'), 'class': 't-tick' }, String(k));
+    }
+    if (N % every !== 0) T(svgEl, { x: xs(N), y: m.t + ph + 16, 'text-anchor': 'end', 'class': 't-tick' }, String(N));
+    T(svgEl, { x: m.l + pw / 2, y: Hh - 6, 'text-anchor': 'middle', 'class': 't-title' }, '压缩之后的轮数');
+
+    var be0 = r.breakeven;
+    var inRange = isFinite(be0) && be0 <= N;
+    // 回本之后的节省区
+    if (inRange && be0 < N) {
+      var yc0 = ys(cumYes(r, be0) / U);
+      S('path', {
+        d: 'M' + xs(be0) + ',' + yc0 + 'L' + xs(N) + ',' + ys(cumNo(r, N) / U) + 'L' + xs(N) + ',' + ys(cumYes(r, N) / U) + 'Z',
+        'class': 'f-wash'
+      }, svgEl);
+    }
+    // 两条线
+    S('path', { d: 'M' + xs(0) + ',' + ys(0) + 'L' + xs(N) + ',' + ys(cumNo(r, N) / U), 'class': 'ln-s2' }, svgEl);
+    S('path', { d: 'M' + xs(0) + ',' + ys(cumYes(r, 0) / U) + 'L' + xs(N) + ',' + ys(cumYes(r, N) / U), 'class': 'ln-s1' }, svgEl);
+    // 端点直接标注
+    var yEndNo = ys(cumNo(r, N) / U), yEndYes = ys(cumYes(r, N) / U);
+    var noAbove = yEndNo <= yEndYes;
+    T(svgEl, { x: xs(N) - 4, y: noAbove ? yEndNo - 8 : yEndNo + 16, 'text-anchor': 'end', 'class': 't-label2 halo' }, '不压缩 ' + fmtU(cumNo(r, N) / U));
+    T(svgEl, { x: xs(N) - 4, y: noAbove ? yEndYes + 16 : yEndYes - 8, 'text-anchor': 'end', 'class': 't-label2 halo' }, '压缩 ' + fmtU(cumYes(r, N) / U));
+    // 起点：压缩一次性成本
+    S('circle', { cx: xs(0), cy: ys(cumYes(r, 0) / U), r: 4, 'class': 'dot' }, svgEl);
+
+    if (inRange) {
+      var cx = xs(be0), cy = ys(cumYes(r, be0) / U);
+      S('line', { x1: cx, x2: cx, y1: cy, y2: m.t + ph, 'class': 'ln-mark' }, svgEl);
+      S('circle', { cx: cx, cy: cy, r: 6, 'class': 'dot-x' }, svgEl);
+      var right = cx > m.l + pw * 0.6;
+      T(svgEl, { x: right ? cx - 10 : cx + 10, y: cy - 10, 'text-anchor': right ? 'end' : 'start', 'class': 't-label halo' }, '回本点 ≈ 第 ' + be0.toFixed(2) + ' 轮');
+    } else {
+      T(svgEl, { x: m.l + 8, y: m.t + 14, 'class': 't-label halo' },
+        isFinite(be0) ? '观察范围内未回本（需约 ' + fmtBE(be0) + ' 轮）' : '永不回本：摘要不比历史短');
+    }
+
+    // 悬停层
+    var hover = S('g', { visibility: 'hidden' }, svgEl);
+    var vline = S('line', { y1: m.t, y2: m.t + ph, 'class': 'crosshair' }, hover);
+    var hd1 = S('circle', { r: 4.5, 'class': 'dot2' }, hover);
+    var hd2 = S('circle', { r: 4.5, 'class': 'dot' }, hover);
+    var hit = S('rect', { x: m.l, y: m.t, width: pw, height: ph, 'class': 'hit' }, svgEl);
+    hit.addEventListener('pointermove', function (evt) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (evt.clientX - rect.left) * (W / rect.width);
+      var n = clamp(Math.round((px - m.l) / pw * N), 0, N);
+      var a = cumNo(r, n) / U, b = cumYes(r, n) / U;
+      var x = xs(n);
+      vline.setAttribute('x1', x); vline.setAttribute('x2', x);
+      hd1.setAttribute('cx', x); hd1.setAttribute('cy', ys(a));
+      hd2.setAttribute('cx', x); hd2.setAttribute('cy', ys(b));
+      hover.setAttribute('visibility', 'visible');
+      var sc = rect.width / W;
+      showTip(tt, wrap, x * sc, Math.min(ys(a), ys(b)) * sc, function (box) {
+        H('div', 'tt-head', n === 0 ? '压缩那一刻' : '压缩后第 ' + n + ' 轮', box);
+        ttRow(box, 'var(--s2)', fmtU(a), '不压缩·累计');
+        ttRow(box, 'var(--s1)', fmtU(b), '压缩·累计');
+        ttRow(box, null, fmtSigned(a - b), a - b >= 0 ? '压缩净节省' : '压缩还在亏');
+      });
+    });
+    hit.addEventListener('pointerleave', function () { hover.setAttribute('visibility', 'hidden'); hideTip(tt); });
+  }
+
+  /* =========================================================
+     面板 2：四种策略对照（示意模型）
+     ========================================================= */
+  var MSG_COUNT = 60;
+  var DETAILS = [
+    { type: '人名', key: '对接人：周明远', msg: '顺便说一下，客户那边的对接人叫周明远，有问题直接找他。' },
+    { type: '日期', key: '初稿截止：3 月 14 日', msg: '初稿最晚 3 月 14 日（周五）要交，别忘了。' },
+    { type: '约定', key: '金额用万元、保留一位小数', msg: '以后所有金额都用万元，保留一位小数。' },
+    { type: '原话', key: '“宁可晚一天，不要错一个数。”', msg: '老板原话是：“宁可晚一天，不要错一个数。”' },
+    { type: '人名', key: '设计稿：找王一帆', msg: '封面和配图的设计稿找王一帆要。' },
+    { type: '日期', key: '评审会：4 月 2 日上午', msg: '评审会定在 4 月 2 日上午十点。' },
+    { type: '约定', key: '图表一律不用饼图', msg: '我们约定一下：图表一律不用饼图。' },
+    { type: '原话', key: '“标题写结论，不写话题。”', msg: '评审组长说过：“标题写结论，不写话题。”' },
+    { type: '人名', key: '财务口径：问李婷', msg: '财务口径的问题去问李婷，她最清楚。' },
+    { type: '日期', key: '发布日：4 月 18 日', msg: '对外发布日已经定了，4 月 18 日。' },
+    { type: '约定', key: '对外版不出现客户名', msg: '对外版本里不要出现任何客户的名字。' },
+    { type: '原话', key: '“这一版先别给老板看。”', msg: '同事特意叮嘱：“这一版先别给老板看。”' }
+  ];
+  var USER_FILLER = [
+    '这一节的结构我觉得还可以再理一理。', '帮我把第二部分压缩到三段以内。', '开头那段太啰嗦了，能不能更直接一点？',
+    '数据那块再核对一下来源。', '我们先把大纲定下来，细节后面再补。', '这个说法有点绝对，换个更稳妥的表达。',
+    '把刚才的三点改成一个对比表格吧。', '结论部分再加一句风险提示。', '术语前后要统一，别一会儿一个叫法。',
+    '这段能举个具体例子吗？', '先跳过附录，回头再弄。', '整体语气再正式一点。', '第三节的小标题改一下。',
+    '帮我检查有没有错别字。', '参考文献的格式统一成一种。', '这个图的坐标轴说明不够清楚。', '把背景介绍砍掉一半。',
+    '再想想有没有遗漏的反方观点。', '这两段的顺序对调一下。', '好的，这部分先这样。'
+  ];
+  var ASSIST_FILLER = [
+    '好的，已按你的意见调整了结构，主要改动在第二节。', '已压缩为三段，删去了重复的背景描述。', '改好了，开头直接给出结论，再展开理由。',
+    '已核对，其中两处数据更新为最新口径。', '这是调整后的大纲，共五个部分，每部分附了一句要点。', '已改为更稳妥的表述，并补充了适用条件。',
+    '表格已生成，三行分别对应三个方案，列出了成本、周期和风险。', '已在结论末尾加入风险提示。', '已统一术语，全文共替换 7 处。',
+    '补充了一个具体案例，放在第二段之后。', '明白，附录先留空，目录里先占个位。', '已调整语气，去掉了口语化的表达。',
+    '小标题已改为更具体的写法。', '检查完毕，修正了 3 处错别字和 1 处标点。', '参考文献已统一格式。', '坐标轴已补充单位和说明。'
+  ];
+  var STRATS = ['window', 'buffer', 'tree', 'perline'];
+  var STRAT_NAMES = { window: '① 滑动窗口', buffer: '② 摘要缓冲', tree: '③ 分层摘要', perline: '④ 逐条摘要' };
+  var SUM_SHARE = 0.4;     // ②③④：摘要区最多占预算的 40%，其余留给最近的原文
+  var CHUNK_BUF = 4;       // ②：每次把最老 4 条并进摘要
+  var TREE_FAN = 3;        // ③：每 3 条合 1
+  var TREE_CAP = 4;        // ③：每层最多 4 条
+  var TREE_ENTRY_TOK = 45; // ③：每条分层摘要约 45 tokens
+
+  var st = { strat: 'buffer', B: 1600, p: 0.9, archive: false, seed: 20261 };
+
+  function genConversation(seed) {
+    var rng = rngFrom(seed * 2654435761 + 17);
+    var odd = [];
+    for (var i = 1; i <= MSG_COUNT; i += 2) odd.push(i);
+    var pos = shuffle(rng, odd.slice()).slice(0, DETAILS.length).sort(function (a, b) { return a - b; });
+    var order = shuffle(rng, DETAILS.map(function (_, j) { return j; }));
+    var byIdx = {};
+    pos.forEach(function (idx, j) { byIdx[idx] = order[j]; });
+    var msgs = [];
+    for (var t = 1; t <= MSG_COUNT; t++) {
+      var user = t % 2 === 1;
+      var m = { idx: t, who: user ? '用户' : '助手', detail: null, text: '', tokens: 0 };
+      if (byIdx[t] != null) {
+        m.detail = byIdx[t];
+        m.text = DETAILS[byIdx[t]].msg;
+        m.tokens = randInt(rng, 35, 60);
+      } else if (user) {
+        m.text = USER_FILLER[Math.floor(rng() * USER_FILLER.length)];
+        m.tokens = randInt(rng, 20, 60);
+      } else {
+        m.text = ASSIST_FILLER[Math.floor(rng() * ASSIST_FILLER.length)];
+        m.tokens = randInt(rng, 50, 130);
+      }
+      msgs.push(m);
+    }
+    var details = pos.map(function (idx) { return { id: byIdx[idx], idx: idx }; });
+    return { msgs: msgs, details: details };
+  }
+
+  function sumTok(arr) { return arr.reduce(function (s, x) { return s + x.tokens; }, 0); }
+
+  // 纯函数：按策略模拟整段对话
+  function simulate(conv, strat, B, p, archive, seed) {
+    var rng = rngFrom((seed * 7919 + STRATS.indexOf(strat) * 104729 + 3) >>> 0);
+    var info = {};   // detailId -> { comps, lostAt }
+    conv.details.forEach(function (d) { info[d.id] = { comps: 0, lostAt: null, dropped: false }; });
+    var calls = 0, raw = [], dropped = [];
+    var summary = null;          // ②
+    var layers = [];             // ③：layers[0] 是 Layer0
+    var lines = [];              // ④
+    var sumCap = Math.round(B * SUM_SHARE);
+    var rawCap = strat === 'window' ? B : B - sumCap;
+
+    // 一次“压缩”作用在一组细节上：每个以概率 p 留下
+    function squeeze(ids, label) {
+      var out = [];
+      ids.forEach(function (id) {
+        info[id].comps++;
+        if (rng() < p) out.push(id);
+        else info[id].lostAt = label;
+      });
+      return out;
+    }
+    function detailsOf(msgsArr) { return msgsArr.filter(function (m) { return m.detail != null; }).map(function (m) { return m.detail; }); }
+    function treeTok() { return layers.reduce(function (s, L) { return s + L.length * TREE_ENTRY_TOK; }, 0); }
+    function mergeTree(li) {
+      var src = layers[li].splice(0, Math.min(TREE_FAN, layers[li].length));
+      if (!layers[li + 1]) layers[li + 1] = [];
+      var ids = [];
+      src.forEach(function (e) { ids = ids.concat(e.details); });
+      calls++;
+      layers[li + 1].push({ layer: li + 1, from: src[0].from, to: src[src.length - 1].to, details: squeeze(ids, 'Layer' + (li + 1) + ' 合并') });
+    }
+    function cascade() {
+      for (var li = 0; li < layers.length; li++) {
+        while (layers[li].length > TREE_CAP) mergeTree(li);
+      }
+    }
+
+    for (var t = 0; t < conv.msgs.length; t++) {
+      raw.push(conv.msgs[t]);
+      if (strat === 'window') {
+        while (sumTok(raw) > rawCap && raw.length > 1) {
+          var m0 = raw.shift();
+          dropped.push(m0);
+          if (m0.detail != null) { info[m0.detail].lostAt = '移出窗口'; info[m0.detail].dropped = true; }
+        }
+      } else if (strat === 'buffer') {
+        while (sumTok(raw) > rawCap && raw.length > 1) {
+          var chunk = raw.splice(0, Math.min(CHUNK_BUF, raw.length - 1));
+          var kept = summary ? squeeze(summary.details, '重写摘要') : [];
+          var fresh = squeeze(detailsOf(chunk), '并入摘要');
+          var covered = (summary ? summary.covered : 0) + sumTok(chunk);
+          calls++;
+          summary = {
+            from: summary ? summary.from : chunk[0].idx, to: chunk[chunk.length - 1].idx,
+            details: kept.concat(fresh), covered: covered, rewrites: summary ? summary.rewrites + 1 : 0,
+            tokens: Math.min(sumCap, Math.round(50 + 0.12 * covered))
+          };
+        }
+      } else if (strat === 'tree') {
+        while (sumTok(raw) > rawCap && raw.length > 1) {
+          var ch = raw.splice(0, Math.min(TREE_FAN, raw.length - 1));
+          if (!layers[0]) layers[0] = [];
+          calls++;
+          layers[0].push({ layer: 0, from: ch[0].idx, to: ch[ch.length - 1].idx, details: squeeze(detailsOf(ch), 'Layer0 合并') });
+          cascade();
+        }
+        // 摘要区超出份额：先把最高层（最老）里能合的再合，实在不行丢掉最老的一条
+        while (treeTok() > sumCap) {
+          var target = -1;
+          for (var li = layers.length - 1; li >= 0; li--) { if (layers[li].length >= 2) { target = li; break; } }
+          if (target >= 0) { mergeTree(target); cascade(); }
+          else {
+            var top = -1;
+            for (var lj = layers.length - 1; lj >= 0; lj--) { if (layers[lj].length) { top = lj; break; } }
+            if (top < 0) break;
+            var gone = layers[top].shift();
+            gone.details.forEach(function (id) { info[id].lostAt = '摘要区满，被丢弃'; info[id].dropped = true; });
+            dropped.push({ summaryEntry: gone });
+          }
+        }
+      } else if (strat === 'perline') {
+        while (sumTok(raw) > rawCap && raw.length > 1) {
+          var mm = raw.shift();
+          calls++;
+          lines.push({ idx: mm.idx, who: mm.who, details: squeeze(detailsOf([mm]), '压成一行'), tokens: Math.max(10, Math.round(mm.tokens * 0.25)) });
+        }
+        while (sumTok(lines) > sumCap && lines.length) {
+          var ln = lines.shift();
+          ln.details.forEach(function (id) { info[id].lostAt = '摘要区满，被丢弃'; info[id].dropped = true; });
+          dropped.push({ line: ln });
+        }
+      }
+    }
+
+    // 最终状态
+    var inCtx = {};
+    raw.forEach(function (m) { if (m.detail != null) inCtx[m.detail] = 'raw'; });
+    if (summary) summary.details.forEach(function (id) { inCtx[id] = 'sum'; });
+    layers.forEach(function (L) { L.forEach(function (e) { e.details.forEach(function (id) { inCtx[id] = 'sum'; }); }); });
+    lines.forEach(function (l) { l.details.forEach(function (id) { inCtx[id] = 'sum'; }); });
+
+    var res = { strat: strat, raw: raw, summary: summary, layers: layers, lines: lines, calls: calls, rawCap: rawCap, sumCap: sumCap, perDetail: [] };
+    res.tokens = sumTok(raw) + (summary ? summary.tokens : 0) + treeTok() + sumTok(lines);
+    res.rawTokens = sumTok(raw);
+    var nCtx = 0, nArc = 0, nLost = 0;
+    conv.details.forEach(function (d) {
+      var s = inCtx[d.id] ? 'ctx' : (archive ? 'arc' : 'lost');
+      if (s === 'ctx') nCtx++; else if (s === 'arc') nArc++; else nLost++;
+      res.perDetail.push({ id: d.id, idx: d.idx, status: s, where: inCtx[d.id] || null, comps: info[d.id].comps, lostAt: inCtx[d.id] ? null : info[d.id].lostAt });
+    });
+    res.nCtx = nCtx; res.nArc = nArc; res.nLost = nLost;
+    res.firstRaw = raw.length ? raw[0].idx : null;
+    return res;
+  }
+
+  var conv = genConversation(st.seed);
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="st-strat"]'), function (r) {
+    r.checked = r.value === st.strat;
+    r.addEventListener('change', function () { if (r.checked) { st.strat = r.value; updateST(); } });
+  });
+  var stB = bindPair('st-B-r', 'st-B-n', { min: 200, max: 20000, int: true, get: function () { return st.B; } }, function (v) { st.B = v; updateST(); });
+  var stP = bindPair('st-p-r', 'st-p-n', { min: 0, max: 1, fmt: function (v) { return v.toFixed(2); }, get: function () { return st.p; } }, function (v) { st.p = v; updateST(); });
+  $('st-arc').addEventListener('change', function () { st.archive = $('st-arc').checked; updateST(); });
+  $('st-regen').addEventListener('click', function () {
+    st.seed = (Math.imul(st.seed, 1103515245) + 12345) >>> 0;
+    st.seed = st.seed % 90000 + 10000;
+    conv = genConversation(st.seed);
+    updateST();
+  });
+
+  function detailChip(id, off, parent) {
+    var c = H('span', 'chip' + (off ? ' off' : ''), DETAILS[id].key, parent);
+    c.title = DETAILS[id].type;
+    return c;
+  }
+  function rangeTxt(a, b) { return a === b ? '第 ' + a + ' 条' : '第 ' + a + '–' + b + ' 条'; }
+
+  function updateST() {
+    $('st-seed').textContent = String(st.seed);
+    $('st-p-ctl').className = 'ctl' + (st.strat === 'window' ? ' disabled' : '');
+    $('st-p-r').disabled = $('st-p-n').disabled = st.strat === 'window';
+    var r = simulate(conv, st.strat, st.B, st.p, st.archive, st.seed);
+    var all = STRATS.map(function (s) { return s === st.strat ? r : simulate(conv, s, st.B, st.p, st.archive, st.seed); });
+
+    var derived = st.strat === 'window'
+      ? '按预算推得：最近 N = ' + r.raw.length + ' 条原文（' + fmtInt(r.rawTokens) + ' tokens）'
+      : '按预算推得：摘要区 ≤ ' + fmtInt(r.sumCap) + ' tokens，最近 K = ' + r.raw.length + ' 条原文（≤ ' + fmtInt(r.rawCap) + ' tokens）';
+    $('st-derived').textContent = derived;
+
+    var total = conv.details.length;
+    $('st-t-tok').textContent = fmtInt(r.tokens);
+    $('st-t-tok-sub').textContent = '预算 ' + fmtInt(st.B) + ' · 全部原文 ' + fmtInt(sumTok(conv.msgs));
+    $('st-t-ctx').textContent = r.nCtx + ' / ' + total;
+    var nRaw = r.perDetail.filter(function (d) { return d.where === 'raw'; }).length;
+    $('st-t-ctx-sub').textContent = '原文 ' + nRaw + ' 个 · 摘要里 ' + (r.nCtx - nRaw) + ' 个';
+    $('st-t-arc').textContent = st.archive ? String(r.nArc) : '—';
+    $('st-t-arc-sub').textContent = st.archive ? '上下文里没了，档案里还有原文' : '未开启原文存档';
+    var lv = $('st-t-lost');
+    lv.textContent = String(r.nLost);
+    lv.className = 'value' + (r.nLost > 0 ? ' neg' : '');
+    $('st-t-lost-sub').textContent = r.nLost > 0 ? '上下文和档案里都找不到' : (st.archive ? '有档案兜底，一个没丢' : '一个没丢');
+
+    // 细节条
+    var strip = $('st-strip');
+    clear(strip);
+    r.perDetail.forEach(function (d) {
+      var c = H('div', 'dcell ' + d.status, null, strip);
+      var hd = H('div', 'dh', null, c);
+      H('span', null, DETAILS[d.id].type, hd);
+      H('span', 'st', d.status === 'ctx' ? (d.where === 'raw' ? '✓ 原文在' : '✓ 摘要里') : d.status === 'arc' ? '↩ 只在档案' : '✕ 丢失', hd);
+      H('div', 'dk', DETAILS[d.id].key, c);
+      var meta = '第 ' + d.idx + ' 条 · ';
+      if (d.status === 'ctx') meta += d.where === 'raw' ? '未压缩' : '熬过 ' + d.comps + ' 次压缩';
+      else meta += d.lostAt ? d.lostAt + (d.comps ? '（第 ' + d.comps + ' 次压缩）' : '') : '';
+      H('div', 'dm', meta, c);
+      c.setAttribute('aria-label', DETAILS[d.id].type + '：' + DETAILS[d.id].key + '，' + (d.status === 'ctx' ? '在上下文' : d.status === 'arc' ? '只在档案' : '丢失') + '，' + meta);
+    });
+
+    // 对照表
+    var tbl = $('st-cmp');
+    clear(tbl);
+    var tr = H('tr', null, null, H('thead', null, null, tbl));
+    ['策略', '上下文 tokens', '在上下文', '档案可找回', '丢失', '摘要调用'].forEach(function (t) { H('th', null, t, tr); });
+    var tb = H('tbody', null, null, tbl);
+    all.forEach(function (x) {
+      var row = H('tr', x.strat === st.strat ? 'hl' : null, null, tb);
+      H('td', null, STRAT_NAMES[x.strat] + (x.strat === st.strat ? ' · 当前' : ''), row);
+      H('td', null, fmtInt(x.tokens), row);
+      H('td', null, x.nCtx + ' / ' + total, row);
+      H('td', null, st.archive ? String(x.nArc) : '—', row);
+      H('td', null, String(x.nLost), row);
+      H('td', null, String(x.calls), row);
+    });
+
+    renderSnapshot(r);
+    renderConv();
+  }
+
+  function renderSnapshot(r) {
+    var box = $('st-snap');
+    clear(box);
+    var first = r.firstRaw || (MSG_COUNT + 1);
+    $('st-snap-note').textContent = '约 ' + fmtInt(r.tokens) + ' tokens';
+    var arcTxt = st.archive ? '原文都在档案里，可以检索。' : '没有存档，原文已不可找回。';
+    if (r.strat === 'window') {
+      if (first > 1) H('div', 'sblk gone', rangeTxt(1, first - 1) + '：已移出窗口。' + arcTxt, box);
+    } else if (r.strat === 'buffer') {
+      if (r.summary) {
+        var b = H('div', 'sblk sum', null, box);
+        H('div', 'meta', '滚动摘要 · 覆盖' + rangeTxt(r.summary.from, r.summary.to) + ' · 已重写 ' + r.summary.rewrites + ' 次 · ' + r.summary.tokens + ' tokens', b);
+        var c1 = H('div', null, null, b);
+        if (r.summary.details.length) {
+          H('span', 'muted', '记得：', c1);
+          r.summary.details.slice().sort(function (a, b2) { return a - b2; }).forEach(function (id) { detailChip(id, false, c1); });
+        } else H('span', 'muted', '（只剩笼统的进展描述，没有任何关键细节）', c1);
+        H('div', 'meta', '其余内容被概括为“讨论并修改了报告结构、数据和措辞”。原文：' + arcTxt, b);
+      }
+    } else if (r.strat === 'tree') {
+      var firstCovered = MSG_COUNT + 1;
+      r.layers.forEach(function (L) { L.forEach(function (e) { firstCovered = Math.min(firstCovered, e.from); }); });
+      if (r.layers.length && firstCovered > 1) H('div', 'sblk gone', rangeTxt(1, firstCovered - 1) + '：摘要区满，最老的摘要被丢弃。' + arcTxt, box);
+      for (var li = r.layers.length - 1; li >= 0; li--) {
+        r.layers[li].forEach(function (e) {
+          var b = H('div', 'sblk sum', null, box);
+          H('span', 'meta', 'Layer' + e.layer + ' · ' + rangeTxt(e.from, e.to) + ' · ' + TREE_ENTRY_TOK + ' tokens　', b);
+          if (e.details.length) e.details.forEach(function (id) { detailChip(id, false, b); });
+          else H('span', 'muted', '（一般性进展）', b);
+        });
+      }
+    } else if (r.strat === 'perline') {
+      var firstLine = r.lines.length ? r.lines[0].idx : first;
+      if (firstLine > 1) H('div', 'sblk gone', rangeTxt(1, firstLine - 1) + '：摘要区满，这些行摘要被丢弃。' + arcTxt, box);
+      r.lines.forEach(function (l) {
+        var b = H('div', 'sblk sum', null, box);
+        H('span', 'meta', '第 ' + l.idx + ' 条（' + l.who + '）→ 一行摘要 · ' + l.tokens + ' tokens　', b);
+        if (l.details.length) l.details.forEach(function (id) { detailChip(id, false, b); });
+        else {
+          var orig = conv.msgs[l.idx - 1];
+          if (orig.detail != null) detailChip(orig.detail, true, b);
+          else H('span', 'muted', '（一般性内容）', b);
+        }
+      });
+    }
+    r.raw.forEach(function (m) {
+      var b = H('div', 'sblk ' + (m.detail != null ? 'rawkey' : 'raw'), null, box);
+      H('span', 'who', '第 ' + m.idx + ' 条 · ' + m.who + '：', b);
+      if (m.detail != null) H('span', 'tagk', DETAILS[m.detail].type, b);
+      b.appendChild(document.createTextNode(m.text));
+    });
+  }
+
+  function renderConv() {
+    var box = $('st-conv');
+    clear(box);
+    conv.msgs.forEach(function (m) {
+      var d = H('div', null, null, box);
+      H('span', 'muted', m.idx + ' · ' + m.who + '（' + m.tokens + ' tok）：', d);
+      if (m.detail != null) H('span', 'tagk', DETAILS[m.detail].type, d);
+      d.appendChild(document.createTextNode(m.text));
+    });
+  }
+
+  /* =========================================================
+     面板 3：越摘越糊
+     ========================================================= */
+  var dc = { p: 0.95, k: 10, keep: true, cur: null, vseed: 36 };
+  var dcP = bindPair('dc-p-r', 'dc-p-n', { min: 0.8, max: 0.99, fmt: function (v) { return v.toFixed(2); }, get: function () { return dc.p; } }, function (v) { dc.p = Math.round(v * 100) / 100; dc.cur = null; updateDC(); });
+  var dcK = bindPair('dc-k-r', 'dc-k-n', { min: 0, max: 30, int: true, get: function () { return dc.k; } }, function (v) { dc.k = v; dc.cur = null; updateDC(); });
+  $('dc-keep').addEventListener('change', function () { dc.keep = $('dc-keep').checked; if (!dc.keep) dc.cur = null; updateDC(); });
+  $('dc-resample').addEventListener('click', function () { dc.vseed = (dc.vseed * 48271) % 2147483647; dc.cur = null; updateDC(); });
+  $('dc-latest').addEventListener('click', function () { dc.cur = null; updateDC(); });
+
+  function refPs(p) {
+    var a = Math.abs(p - 0.90) < 1e-9 ? 0.85 : 0.90;
+    var b = Math.abs(p - 0.98) < 1e-9 ? 0.99 : 0.98;
+    return [a, b];
+  }
+  function surv(p, k) { return Math.pow(p, k); }
+  function fmtP2(p) { return p.toFixed(2); }
+
+  // 版本演示：每个细节在每次重写时抽一个 u，u ≥ p 即在那次丢失（同一种子下 p 越大留得越多）
+  var V_DETAILS = [0, 1, 2, 3, 4, 5, 6, 7];
+  function versionData(p, k, seed) {
+    var rng = rngFrom(seed * 9973 + 11);
+    var lostAt = V_DETAILS.map(function () {
+      var at = Infinity;
+      for (var i = 1; i <= 30; i++) { var u = rng(); if (at === Infinity && u >= p) at = i; }
+      return at;
+    });
+    var vers = [];
+    for (var v = 0; v <= k; v++) vers.push(V_DETAILS.map(function (_, j) { return lostAt[j] > v; }));
+    return vers;
+  }
+
+  function updateDC() {
+    dcP.set(dc.p); dcK.set(dc.k);
+    $('dc-p-n').value = dc.p.toFixed(2);
+    var p = dc.p, k = dc.k;
+    $('dc-t-k-label').textContent = '熬过 k = ' + k + ' 次重写';
+    $('dc-t-k').textContent = fmtPct(surv(p, k));
+    $('dc-t-k-sub').textContent = fmtP2(p) + '^' + k + ' = ' + surv(p, k).toFixed(4);
+    $('dc-t-10-label').textContent = '熬过 10 次重写（高亮）';
+    $('dc-t-10').textContent = fmtPct(surv(p, 10));
+    var rp = refPs(p);
+    $('dc-t-10-sub').textContent = '对照：p=' + fmtP2(rp[0]) + ' → ' + fmtPct(surv(rp[0], 10)) + '，p=' + fmtP2(rp[1]) + ' → ' + fmtPct(surv(rp[1], 10));
+    $('dc-t-half').textContent = (Math.log(0.5) / Math.log(p)).toFixed(1) + ' 次';
+    $('dc-t-n-label').textContent = '20 个细节，' + k + ' 次后期望剩';
+    $('dc-t-n').textContent = (20 * surv(p, k)).toFixed(1) + ' 个';
+
+    var lg = $('dc-legend');
+    clear(lg);
+    var l1 = H('span', null, null, lg); H('i', 'sw s1 ln', null, l1); l1.appendChild(document.createTextNode('当前 p = ' + fmtP2(p)));
+    var l2 = H('span', null, null, lg); H('i', 'sw dash', null, l2); l2.appendChild(document.createTextNode('对照 p = ' + fmtP2(rp[0])));
+    var l3 = H('span', null, null, lg); H('i', 'sw dot2', null, l3); l3.appendChild(document.createTextNode('对照 p = ' + fmtP2(rp[1])));
+
+    var tbl = $('dc-table');
+    clear(tbl);
+    var tr = H('tr', null, null, H('thead', null, null, tbl));
+    ['重写次数 k', 'p = ' + fmtP2(p) + '（当前）', 'p = ' + fmtP2(rp[0]), 'p = ' + fmtP2(rp[1])].forEach(function (t) { H('th', null, t, tr); });
+    var tb = H('tbody', null, null, tbl);
+    [0, 1, 2, 5, 10, 15, 20, 25, 30].concat([k]).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; }).forEach(function (kk) {
+      var row = H('tr', kk === 10 ? 'hl' : null, null, tb);
+      H('td', null, String(kk) + (kk === 10 ? ' · 高亮' : '') + (kk === k ? ' · 当前 k' : ''), row);
+      [p, rp[0], rp[1]].forEach(function (pp) { H('td', null, fmtPct(surv(pp, kk)), row); });
+    });
+
+    drawDC();
+    renderVersions();
+  }
+
+  function drawDC() {
+    var wrap = $('dc-chart'), svgEl = $('dc-svg'), tt = $('dc-tt');
+    var W = wrap.clientWidth;
+    if (!W) return;
+    var p = dc.p, rp = refPs(p), K = 30;
+    var Hh = W < 480 ? 264 : 304;
+    var m = { l: 40, r: W < 480 ? 54 : 64, t: 38, b: 40 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    clear(svgEl);
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+    svgEl.setAttribute('width', W);
+    svgEl.setAttribute('height', Hh);
+    function xs(k) { return m.l + k / K * pw; }
+    function ys(v) { return m.t + ph - v * ph; }
+    var grid = S('g', { 'class': 'g-grid' }, svgEl);
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      if (v > 0) S('line', { x1: m.l, x2: m.l + pw, y1: ys(v), y2: ys(v) }, grid);
+      T(svgEl, { x: m.l - 6, y: ys(v) + 4, 'text-anchor': 'end', 'class': 't-tick' }, (v * 100) + '%');
+    });
+    T(svgEl, { x: 4, y: 12, 'class': 't-title' }, '细节仍被保留的概率');
+    S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, 'class': 'g-axis' }, svgEl);
+    for (var k = 0; k <= K; k += 5) T(svgEl, { x: xs(k), y: m.t + ph + 16, 'text-anchor': 'middle', 'class': 't-tick' }, String(k));
+    T(svgEl, { x: m.l + pw / 2, y: Hh - 4, 'text-anchor': 'middle', 'class': 't-title' }, '重写次数 k');
+
+    // k = 10 高亮
+    S('rect', { x: xs(10) - 6, y: m.t, width: 12, height: ph, fill: 'var(--s1)', 'fill-opacity': 0.08 }, svgEl);
+    S('line', { x1: xs(10), x2: xs(10), y1: m.t, y2: m.t + ph, 'class': 'ln-mark' }, svgEl);
+    T(svgEl, { x: xs(10), y: m.t - 6, 'text-anchor': 'middle', 'class': 't-label2' }, 'k = 10');
+
+    function curve(pp) {
+      var d = '';
+      for (var i = 0; i <= K * 4; i++) { var kk = i / 4; d += (i ? 'L' : 'M') + xs(kk).toFixed(1) + ',' + ys(surv(pp, kk)).toFixed(1); }
+      return d;
+    }
+    var series = [
+      { p: rp[0], cls: 'ln-ref', dot: 'dot-ref', main: false },
+      { p: rp[1], cls: 'ln-ref2', dot: 'dot-ref', main: false },
+      { p: p, cls: 'ln-s1', dot: 'dot', main: true }
+    ];
+    series.forEach(function (s) { S('path', { d: curve(s.p), 'class': s.cls }, svgEl); });
+
+    // 右端直接标注（避免重叠）
+    var ends = series.map(function (s) { return { s: s, y: ys(surv(s.p, K)) + 4 }; }).sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    ends.forEach(function (e) {
+      T(svgEl, { x: m.l + pw + 6, y: e.y, 'class': e.s.main ? 't-label' : 't-label2' }, 'p=' + fmtP2(e.s.p));
+    });
+
+    // k = 10 处三个点 + 数值（避免重叠）
+    var labs = series.map(function (s) { return { s: s, v: surv(s.p, 10), y: ys(surv(s.p, 10)) }; });
+    labs.forEach(function (l) { S('circle', { cx: xs(10), cy: l.y, r: l.s.main ? 5.5 : 4, 'class': l.s.dot }, svgEl); });
+    labs.sort(function (a, b) { return a.y - b.y; });
+    var ly = labs.map(function (l) { return l.y + 4; });
+    for (var j = 1; j < ly.length; j++) if (ly[j] - ly[j - 1] < 14) ly[j] = ly[j - 1] + 14;
+    labs.forEach(function (l, j) {
+      T(svgEl, { x: xs(10) + 9, y: ly[j], 'class': (l.s.main ? 't-label' : 't-label2') + ' halo' }, fmtPct(l.v));
+    });
+
+    // 当前 k
+    if (dc.k !== 10) {
+      S('line', { x1: xs(dc.k), x2: xs(dc.k), y1: ys(surv(p, dc.k)), y2: m.t + ph, 'class': 'crosshair' }, svgEl);
+      S('circle', { cx: xs(dc.k), cy: ys(surv(p, dc.k)), r: 5, 'class': 'dot-x' }, svgEl);
+    }
+
+    // 悬停层
+    var hover = S('g', { visibility: 'hidden' }, svgEl);
+    var vline = S('line', { y1: m.t, y2: m.t + ph, 'class': 'crosshair' }, hover);
+    var hdots = series.map(function (s) { return S('circle', { r: 4, 'class': s.dot }, hover); });
+    var hit = S('rect', { x: m.l, y: m.t, width: pw, height: ph, 'class': 'hit' }, svgEl);
+    hit.addEventListener('pointermove', function (evt) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (evt.clientX - rect.left) * (W / rect.width);
+      var kk = clamp(Math.round((px - m.l) / pw * K), 0, K);
+      var x = xs(kk);
+      vline.setAttribute('x1', x); vline.setAttribute('x2', x);
+      series.forEach(function (s, i2) { hdots[i2].setAttribute('cx', x); hdots[i2].setAttribute('cy', ys(surv(s.p, kk))); });
+      hover.setAttribute('visibility', 'visible');
+      var sc = rect.width / W;
+      showTip(tt, wrap, x * sc, ys(surv(p, kk)) * sc, function (box) {
+        H('div', 'tt-head', '重写 ' + kk + ' 次后', box);
+        ttRow(box, 'var(--s1)', fmtPct(surv(p, kk)), 'p = ' + fmtP2(p));
+        ttRow(box, 'var(--text2)', fmtPct(surv(rp[0], kk)), 'p = ' + fmtP2(rp[0]));
+        ttRow(box, 'var(--text2)', fmtPct(surv(rp[1], kk)), 'p = ' + fmtP2(rp[1]));
+      });
+    });
+    hit.addEventListener('pointerleave', function () { hover.setAttribute('visibility', 'hidden'); hideTip(tt); });
+  }
+
+  function renderVersions() {
+    var k = dc.k;
+    $('dc-kk').textContent = String(k);
+    var vers = versionData(dc.p, k, dc.vseed);
+    var cur = dc.cur == null ? k : dc.cur;
+    var box = $('dc-vlist');
+    clear(box);
+    function cnt(v) { return v.filter(Boolean).length; }
+    for (var v = k; v >= 0; v--) {
+      (function (v) {
+        var visible = dc.keep || v === k;
+        var cls = 'vrow' + (v === cur ? ' cur' : '') + (v > cur ? ' undone' : '') + (!visible ? ' overwritten' : '');
+        var row = H('div', cls, null, box);
+        H('div', 'vn', 'v' + v, row);
+        var head = H('div', 'vc', null, row);
+        if (!visible) {
+          head.textContent = '已被 v' + (v + 1) + ' 覆盖，原文不存在了';
+          return;
+        }
+        head.textContent = (v === 0 ? '初始摘要' : '第 ' + v + ' 次重写') + ' · 记得 ' + cnt(vers[v]) + ' / ' + V_DETAILS.length + ' 个细节' +
+          (v === cur ? ' · 当前使用' : '') + (v > cur ? ' · 已撤销' : '');
+        var act = H('div', 'act', null, row);
+        if (v < cur) {
+          var btn = H('button', 'btn sm', '回滚', act);
+          btn.type = 'button';
+          btn.setAttribute('aria-label', '回滚到 v' + v);
+          btn.addEventListener('click', function () { dc.cur = v; updateDC(); });
+        }
+        var chips = H('div', 'chips', null, row);
+        V_DETAILS.forEach(function (id, j) { detailChip(id, !vers[v][j], chips); });
+      })(v);
+    }
+    var status = $('dc-status');
+    clear(status);
+    var latest = cnt(vers[k]);
+    if (k === 0) {
+      status.textContent = '还没有重写过：v0 记着全部 ' + V_DETAILS.length + ' 个细节。把 k 调大试试。';
+    } else if (!dc.keep) {
+      status.textContent = '只保留最新版：v' + k + ' 记得 ' + latest + ' / ' + V_DETAILS.length + ' 个细节。之前的版本都被覆盖了，漏掉的 ' + (V_DETAILS.length - latest) + ' 个细节没有任何办法找回。';
+    } else if (cur === k) {
+      status.textContent = '当前用的是最新版 v' + k + '，记得 ' + latest + ' / ' + V_DETAILS.length + ' 个细节。点任意旧版本的「回滚」看看能找回多少。';
+    } else {
+      var back = cnt(vers[cur]) - latest;
+      status.textContent = '已回滚到 v' + cur + '：比 v' + k + ' 多找回 ' + back + ' 个细节。之后的重写应以 v' + cur + ' 为底稿，或拿它和新版对照，把漏掉的补回去——前提是重写时留着上一版。';
+    }
+  }
+
+  /* ---------------- 绘制与初始化 ---------------- */
+  function drawVisible() {
+    if (current === 0) drawBE();
+    else if (current === 2) drawDC();
+  }
+  var rz = null;
+  window.addEventListener('resize', function () {
+    if (rz) cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(drawVisible);
+  });
+
+  bePairs.H.set(be.H); bePairs.S.set(be.S); bePairs.N.set(be.N);
+  $('be-cache').checked = be.cache;
+  stB.set(st.B); stP.set(st.p);
+  $('st-arc').checked = st.archive;
+  updateBE();
+  updateST();
+  updateDC();
+  var HASHES = { '#breakeven': 0, '#strategies': 1, '#decay': 2 };
+  var hashIdx = HASHES[location.hash];
+  selectTab(hashIdx == null ? 0 : hashIdx, false);
+  window.addEventListener('hashchange', function () {
+    var i = HASHES[location.hash];
+    if (i != null && i !== current) selectTab(i, false);
+  });
+
+  // 供测试使用的只读接口（不影响页面）
+  window.__ch3lab = { beCalc: beCalc, genConversation: genConversation, simulate: simulate, versionData: versionData, surv: surv, state: { be: be, st: st, dc: dc } };
+})();
+</script>
+</body>
+</html>

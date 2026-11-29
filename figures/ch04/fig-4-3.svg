@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1200" height="820" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >中文检索的第一道坑：怎么切词</text>
+<text x="48.0" y="126.0" font-size="22" fill="#6b7280" text-anchor="start" font-weight="normal" >同一句话，三种分词器切出完全不同的 token，直接决定搜“橘子”能不能命中。</text>
+<text x="48.0" y="196.0" font-size="24" fill="#6b7280" text-anchor="start" font-weight="bold" >原句</text>
+<rect x="140.0" y="160.0" width="440.0" height="56.0" rx="12" fill="#ffffff" stroke="#1f2328" stroke-width="2" />
+<text x="360.0" y="198.0" font-size="28" fill="#1f2328" text-anchor="middle" font-weight="normal" >我家橘子昨天去宠物医院打疫苗</text>
+<text x="612.0" y="196.0" font-size="24" fill="#2563eb" text-anchor="start" font-weight="bold" >查询：橘子</text>
+<text x="48.0" y="288.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >unicode61</text>
+<text x="48.0" y="320.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >按 FTS5 默认规则推断</text>
+<rect x="330.0" y="262.0" width="364.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="512.0" y="297.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >我家橘子昨天去宠物医院打疫苗</text>
+<text x="330.0" y="360.0" font-size="22" fill="#dc2626" text-anchor="start" font-weight="normal" >✗ 整串只有一个 token：搜“橘子”匹配不到</text>
+<line x1="48.0" y1="398.0" x2="1152.0" y2="398.0" stroke="#e5e7eb" stroke-width="2" />
+<text x="48.0" y="458.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >trigram</text>
+<text x="48.0" y="490.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >每 3 个字滑一格</text>
+<rect x="330.0" y="432.0" width="100.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="380.0" y="467.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >我家橘</text>
+<rect x="442.0" y="432.0" width="100.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="492.0" y="467.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >家橘子</text>
+<rect x="554.0" y="432.0" width="100.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="604.0" y="467.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >橘子昨</text>
+<rect x="666.0" y="432.0" width="100.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="716.0" y="467.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >子昨天</text>
+<rect x="778.0" y="432.0" width="100.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="828.0" y="467.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >昨天去</text>
+<rect x="890.0" y="432.0" width="100.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="940.0" y="467.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >天去宠</text>
+<text x="1006.0" y="469.0" font-size="26" fill="#6b7280" text-anchor="start" font-weight="normal" >…</text>
+<text x="1046.0" y="467.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >共 12 个</text>
+<text x="330.0" y="530.0" font-size="22" fill="#6b7280" text-anchor="start" font-weight="normal" >“橘子”只有 2 个字，凑不出 3 字窗口：2 字词靠 bigram 兜底</text>
+<line x1="48.0" y1="568.0" x2="1152.0" y2="568.0" stroke="#e5e7eb" stroke-width="2" />
+<text x="48.0" y="628.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >jieba 分词</text>
+<text x="48.0" y="660.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >按词典切成词</text>
+<rect x="330.0" y="602.0" width="76.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="368.0" y="637.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >我家</text>
+<rect x="418.0" y="602.0" width="76.0" height="52.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="456.0" y="637.0" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="normal" >橘子</text>
+<rect x="506.0" y="602.0" width="76.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="544.0" y="637.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >昨天</text>
+<rect x="594.0" y="602.0" width="52.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="620.0" y="637.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >去</text>
+<rect x="658.0" y="602.0" width="124.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="720.0" y="637.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >宠物医院</text>
+<rect x="794.0" y="602.0" width="52.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="820.0" y="637.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >打</text>
+<rect x="858.0" y="602.0" width="76.0" height="52.0" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="896.0" y="637.0" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="normal" >疫苗</text>
+<text x="330.0" y="700.0" font-size="22" fill="#6b7280" text-anchor="start" font-weight="normal" >“橘子”正好是一个词，能命中；但需要词典，新词可能切错</text>
+<text x="48.0" y="780.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >示意图。参考：SQLite FTS5 文档（unicode61 / trigram 分词器）；jieba 中文分词。</text>
+<text x="1152.0" y="780.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >Agent 记忆原理系列 · 第 4 章</text>
+</svg>

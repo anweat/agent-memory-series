@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="860" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">两个种子一起扩散，在答案附近汇合</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >个性化 PageRank（PPR）：从问题里的实体出发随机游走，颜色越深分数越高</text>
+<line x1="218.0" y1="230.0" x2="364.0" y2="230.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="170.0" y1="254.0" x2="170.0" y2="356.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="170.0" y1="404.0" x2="170.0" y2="506.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="218.0" y1="530.0" x2="364.0" y2="530.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="450.0" y1="254.0" x2="450.0" y2="356.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="405.2" y1="404.0" x2="214.8" y2="506.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="536.0" y1="230.0" x2="682.0" y2="230.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="685.2" y1="254.0" x2="494.8" y2="356.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="525.0" y1="380.0" x2="682.0" y2="380.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="536.0" y1="530.0" x2="682.0" y2="530.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="778.0" y1="530.0" x2="962.0" y2="530.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="1010.0" y1="506.0" x2="1010.0" y2="404.0" stroke="#9ca3af" stroke-width="2" />
+<line x1="1010.0" y1="356.0" x2="1010.0" y2="254.0" stroke="#9ca3af" stroke-width="2" />
+<rect x="122.0" y="206.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="122.0" y="206.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.55" stroke="#ea580c" stroke-width="4"/>
+<text x="170" y="238" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="700" >小林</text>
+<text x="170" y="194.0" font-size="18" fill="#ea580c" text-anchor="middle" font-weight="700" >种子</text>
+<rect x="122.0" y="356.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="122.0" y="356.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.30" stroke="#9ca3af" stroke-width="2"/>
+<text x="170" y="388" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >周末</text>
+<rect x="122.0" y="506.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="122.0" y="506.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.55" stroke="#ea580c" stroke-width="4"/>
+<text x="170" y="538" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="700" >我</text>
+<text x="170" y="582.0" font-size="18" fill="#ea580c" text-anchor="middle" font-weight="700" >种子</text>
+<rect x="364.0" y="206.0" width="172.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="364.0" y="206.0" width="172.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.95" stroke="#9ca3af" stroke-width="2"/>
+<text x="450" y="238" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="700" >安和宠物医院</text>
+<rect x="375.0" y="356.0" width="150.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="375.0" y="356.0" width="150.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.45" stroke="#9ca3af" stroke-width="2"/>
+<text x="450" y="388" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >橘子（猫）</text>
+<rect x="364.0" y="506.0" width="172.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="364.0" y="506.0" width="172.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.90" stroke="#9ca3af" stroke-width="2"/>
+<text x="450" y="538" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="700" >西湖区文三路</text>
+<rect x="682.0" y="206.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="682.0" y="206.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.22" stroke="#9ca3af" stroke-width="2"/>
+<text x="730" y="238" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >疫苗</text>
+<rect x="682.0" y="356.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="682.0" y="356.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.12" stroke="#9ca3af" stroke-width="2"/>
+<text x="730" y="388" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >猫粮</text>
+<rect x="682.0" y="506.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="682.0" y="506.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.25" stroke="#9ca3af" stroke-width="2"/>
+<text x="730" y="538" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >搬家</text>
+<rect x="962.0" y="206.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="962.0" y="206.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.04" stroke="#9ca3af" stroke-width="2"/>
+<text x="1010" y="238" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >公司</text>
+<rect x="957.0" y="356.0" width="106.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="957.0" y="356.0" width="106.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.06" stroke="#9ca3af" stroke-width="2"/>
+<text x="1010" y="388" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >咖啡店</text>
+<rect x="962.0" y="506.0" width="96.0" height="48" rx="24.0" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="962.0" y="506.0" width="96.0" height="48" rx="24.0" fill="#2563eb" fill-opacity="0.12" stroke="#9ca3af" stroke-width="2"/>
+<text x="1010" y="538" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400" >新家</text>
+<text x="450" y="194" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="700" >答案</text>
+<text x="450" y="582" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="700" >答案</text>
+<text x="48" y="644" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >PPR 分数</text>
+<rect x="140" y="624" width="40" height="26" rx="6" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="140" y="624" width="40" height="26" rx="6" fill="#2563eb" fill-opacity="0.05" stroke="#9ca3af" stroke-width="1"/>
+<rect x="184" y="624" width="40" height="26" rx="6" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="184" y="624" width="40" height="26" rx="6" fill="#2563eb" fill-opacity="0.25" stroke="#9ca3af" stroke-width="1"/>
+<rect x="228" y="624" width="40" height="26" rx="6" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="228" y="624" width="40" height="26" rx="6" fill="#2563eb" fill-opacity="0.45" stroke="#9ca3af" stroke-width="1"/>
+<rect x="272" y="624" width="40" height="26" rx="6" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="272" y="624" width="40" height="26" rx="6" fill="#2563eb" fill-opacity="0.7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="316" y="624" width="40" height="26" rx="6" fill="#ffffff" stroke="none" stroke-width="0" />
+<rect x="316" y="624" width="40" height="26" rx="6" fill="#2563eb" fill-opacity="0.95" stroke="#9ca3af" stroke-width="1"/>
+<text x="140" y="674" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >低</text>
+<text x="356" y="674" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >高</text>
+<rect x="420" y="624" width="56" height="26" rx="13" fill="#ffffff" stroke="#ea580c" stroke-width="4"/>
+<text x="488" y="644" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >种子 = 问题里提到的实体（小林、我）</text>
+<rect x="48" y="698" width="1104" height="72" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="72" y="744" font-size="26" fill="#1f2328" font-weight="700">π = α·e<tspan font-size="16" dy="6">seed</tspan><tspan dy="-6" dx="8">+ (1 − α)·P</tspan><tspan font-size="16" dy="-12">T</tspan><tspan dy="12">π</tspan></text>
+<text x="430" y="730" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >每一步以概率 α 跳回种子，否则沿边走到邻居；</text>
+<text x="430" y="756" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >两个种子各分一半起点概率，反复迭代到 π 稳定</text>
+<text x="48" y="824" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意，节点分数非实测；方法参考 HippoRAG（Gutiérrez 等，2024）</text>
+<text x="1152" y="824" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 5 章</text>
+</svg>

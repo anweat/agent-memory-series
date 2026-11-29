@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+<rect x="0" y="0" width="1200" height="740" fill="#ffffff"/>
+<text x="48.0" y="76.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >晋升规则可预测：每 3 条合成上一层 1 条</text>
+<text x="309.0" y="130.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >旧</text>
+<line x1="340.0" y1="123.0" x2="1110.0" y2="123.0" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" marker-end="url(#ag)"/>
+<text x="1130.0" y="130.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >新</text>
+<text x="270.0" y="200.0" font-size="24" fill="#1f2328" text-anchor="end" font-weight="bold" >Layer 2</text>
+<text x="270.0" y="320.0" font-size="24" fill="#1f2328" text-anchor="end" font-weight="bold" >Layer 1</text>
+<text x="270.0" y="440.0" font-size="24" fill="#1f2328" text-anchor="end" font-weight="bold" >Layer 0</text>
+<text x="270.0" y="548.0" font-size="24" fill="#1f2328" text-anchor="end" font-weight="bold" >最近原文</text>
+<text x="270.0" y="578.0" font-size="20" fill="#6b7280" text-anchor="end" font-weight="normal" >（默认 10 轮）</text>
+<rect x="309.0" y="170.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="365.0" y="170.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="309.0" y="290.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="365.0" y="290.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="421.0" y="290.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="477.0" y="290.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="421.0" y="410.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="477.0" y="410.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="533.0" y="410.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="589.0" y="410.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="645.0" y="410.0" width="46.0" height="44.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="477.0" y="290.0" width="46.0" height="44.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<rect x="365.0" y="170.0" width="46.0" height="44.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<rect x="645.0" y="410.0" width="46.0" height="44.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<rect x="688.0" y="518.0" width="465.0" height="68.0" rx="12" fill="none" stroke="#9ca3af" stroke-width="2"/>
+<rect x="700.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="745.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="790.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="835.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="880.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="925.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="970.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="1015.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="1060.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="1105.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<rect x="632.0" y="530.0" width="36.0" height="44.0" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M421,406 L421,396 L579,396 L579,406" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+<line x1="500.0" y1="396.0" x2="500.0" y2="342.0" stroke="#ea580c" stroke-width="2" stroke-linecap="round" marker-end="url(#ao)"/>
+<text x="514.0" y="373.0" font-size="20" fill="#ea580c" text-anchor="start" font-weight="bold" >3 条 → 1 条</text>
+<path d="M309,286 L309,276 L467,276 L467,286" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+<line x1="388.0" y1="276.0" x2="388.0" y2="222.0" stroke="#ea580c" stroke-width="2" stroke-linecap="round" marker-end="url(#ao)"/>
+<text x="402.0" y="253.0" font-size="20" fill="#ea580c" text-anchor="start" font-weight="bold" >3 条 → 1 条</text>
+<line x1="650.0" y1="526.0" x2="650.0" y2="462.0" stroke="#ea580c" stroke-width="2" stroke-linecap="round" marker-end="url(#ao)"/>
+<text x="664.0" y="500.0" font-size="20" fill="#ea580c" text-anchor="start" font-weight="bold" >移出窗口 → 摘成 1 条</text>
+<text x="750.0" y="200.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >最粗：整段早期历史的概览</text>
+<text x="750.0" y="320.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >每条由 3 条 Layer 0 合成</text>
+<text x="750.0" y="440.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >每条对应一轮移出窗口的原文</text>
+<text x="688.0" y="622.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >窗口内原样保留</text>
+<text x="48.0" y="660.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="normal" >每层最多 30 条；只写相对已有摘要的新增内容（参考 Summaryception）。</text>
+<text x="48.0" y="694.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >橙色 = 刚写入的新条目。示意，非实测数据；每层只画出几条。</text>
+<text x="1152.0" y="710.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >Agent 记忆原理系列 · 第 3 章</text>
+</svg>

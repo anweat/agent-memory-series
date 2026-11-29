@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">个人 agent 可以直接照抄的 wiki 结构</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >一份常驻上下文的目录，指向若干主题页；每页都写清来源、触发词和有效期</text>
+<rect x="48" y="160" width="1104" height="182" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<path d="M48,172 a12,12 0 0 1 12,-12 h1080 a12,12 0 0 1 12,12 v34 h-1104 z" fill="#e5e7eb"/>
+<text x="66" y="192" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >目录.md</text>
+<text x="1134" y="192" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >每轮对话都常驻上下文</text>
+<text x="70" y="244" font-size="22" fill="#1f2328"><tspan fill="#2563eb" font-weight="700">橘子</tspan>：家里的猫，健康与就诊记录</text>
+<text x="70" y="280" font-size="22" fill="#1f2328"><tspan fill="#2563eb" font-weight="700">搬家</tspan>：旧家、新家与时间线</text>
+<text x="70" y="316" font-size="22" fill="#1f2328"><tspan fill="#2563eb" font-weight="700">朋友·小林</tspan>：推荐过的店与医院</text>
+<rect x="736" y="218" width="400" height="108" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="756" y="254" font-size="24" fill="#ea580c" text-anchor="start" font-weight="700" >目录有硬预算，超限报错</text>
+<text x="756" y="288" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >一页只占一行；写超了就报错，</text>
+<text x="756" y="314" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >逼 agent 合并精简，而不是悄悄截断</text>
+<rect x="200" y="412" width="304" height="280" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="216" y="450" font-size="22" fill="#2563eb" text-anchor="start" font-weight="700" >橘子.md</text>
+<text x="216" y="486" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >· 家里的猫，3 岁</text>
+<text x="216" y="514" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >· 在安和宠物医院看病</text>
+<line x1="216" y1="536" x2="488" y2="536" stroke="#e5e7eb" stroke-width="2" />
+<text x="216" y="572" font-size="18" fill="#1f2328"><tspan fill="#6b7280">引用：</tspan>diary/2026-08-14 第 3 段</text>
+<text x="216" y="604" font-size="18" fill="#1f2328"><tspan fill="#6b7280">整理自：</tspan>2026-08-14、2026-09-02</text>
+<text x="216" y="636" font-size="18" fill="#1f2328"><tspan fill="#6b7280">触发词：</tspan>猫、橘子、医院</text>
+<text x="216" y="668" font-size="18" fill="#1f2328"><tspan fill="#6b7280">有效期：</tspan>2026-05 起</text>
+<line x1="352.0" y1="350" x2="352.0" y2="402" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="520" y="412" width="304" height="280" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="536" y="450" font-size="22" fill="#2563eb" text-anchor="start" font-weight="700" >搬家.md</text>
+<text x="536" y="486" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >· 旧家：西湖区文三路</text>
+<text x="536" y="514" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >· 2026 年 5 月搬到新家</text>
+<line x1="536" y1="536" x2="808" y2="536" stroke="#e5e7eb" stroke-width="2" />
+<text x="536" y="572" font-size="18" fill="#1f2328"><tspan fill="#6b7280">引用：</tspan>diary/2026-05-20 第 1 段</text>
+<text x="536" y="604" font-size="18" fill="#1f2328"><tspan fill="#6b7280">整理自：</tspan>2026-05-20、2026-06-03</text>
+<text x="536" y="636" font-size="18" fill="#1f2328"><tspan fill="#6b7280">触发词：</tspan>搬家、旧家、新家</text>
+<text x="536" y="668" font-size="18" fill="#1f2328"><tspan fill="#6b7280">有效期：</tspan>2026-05 起</text>
+<line x1="672.0" y1="350" x2="672.0" y2="402" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="840" y="412" width="304" height="280" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="856" y="450" font-size="22" fill="#2563eb" text-anchor="start" font-weight="700" >朋友·小林.md</text>
+<text x="856" y="486" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >· 推荐过安和宠物医院</text>
+<text x="856" y="514" font-size="18" fill="#1f2328" text-anchor="start" font-weight="400" >· 家里也养猫</text>
+<line x1="856" y1="536" x2="1128" y2="536" stroke="#e5e7eb" stroke-width="2" />
+<text x="856" y="572" font-size="18" fill="#1f2328"><tspan fill="#6b7280">引用：</tspan>diary/2026-08-14 第 3 段</text>
+<text x="856" y="604" font-size="18" fill="#1f2328"><tspan fill="#6b7280">整理自：</tspan>2026-08-14、2026-10-11</text>
+<text x="856" y="636" font-size="18" fill="#1f2328"><tspan fill="#6b7280">触发词：</tspan>小林、推荐</text>
+<text x="856" y="668" font-size="18" fill="#1f2328"><tspan fill="#6b7280">有效期：</tspan>长期</text>
+<line x1="992.0" y1="350" x2="992.0" y2="402" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="48" y="552" width="132.0" height="28" rx="14" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="114.0" y="572" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >引用原文位置</text>
+<line x1="184.0" y1="566" x2="210" y2="566" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="48" y="584" width="96.0" height="28" rx="14" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="96.0" y="604" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >整理来源</text>
+<line x1="148.0" y1="598" x2="210" y2="598" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="48" y="616" width="78.0" height="28" rx="14" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="87.0" y="636" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >触发词</text>
+<line x1="130.0" y1="630" x2="210" y2="630" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="48" y="648" width="78.0" height="28" rx="14" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="87.0" y="668" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >有效期</text>
+<line x1="130.0" y1="662" x2="210" y2="662" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 4"/>
+<text x="48" y="450" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >标题</text>
+<text x="48" y="486" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >正文要点</text>
+<text x="48" y="764" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；字段和日期为本章虚构示例</text>
+<text x="1152" y="764" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 5 章</text>
+</svg>

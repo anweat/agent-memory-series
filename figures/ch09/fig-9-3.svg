@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="780" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700">技能卡除了步骤，还要记什么时候能用、靠不靠得住</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400">可以照抄的结构：元数据决定该不该调用，关联教训说明为什么会失败</text>
+<rect x="48" y="166" width="640" height="488" rx="12" fill="#ffffff" stroke="#1f2328" stroke-width="2" />
+<text x="72" y="206" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700">技能：进入「我的订单」页</text>
+<text x="72" y="240" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">一句话描述：从某 App 首页进入订单列表（常驻上下文只放这两行）</text>
+<rect x="50" y="258" width="636" height="66" fill="#dbeafe"/>
+<line x1="48" y1="258" x2="688" y2="258" stroke="#2563eb" stroke-width="1" />
+<text x="72" y="287" font-size="20" fill="#2563eb" text-anchor="start" font-weight="700">适用版本</text>
+<text x="220" y="287" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">某 App {版本范围}</text>
+<text x="220" y="312" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">改版后可能失效，要重新验证</text>
+<rect x="50" y="324" width="636" height="66" fill="#dbeafe"/>
+<line x1="48" y1="324" x2="688" y2="324" stroke="#2563eb" stroke-width="1" />
+<text x="72" y="353" font-size="20" fill="#2563eb" text-anchor="start" font-weight="700">前置条件</text>
+<text x="220" y="353" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">已登录；首页已加载完</text>
+<text x="220" y="378" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">不满足就不调用这个技能</text>
+<rect x="50" y="390" width="636" height="66" fill="#dbeafe"/>
+<line x1="48" y1="390" x2="688" y2="390" stroke="#2563eb" stroke-width="1" />
+<text x="72" y="419" font-size="20" fill="#2563eb" text-anchor="start" font-weight="700">成功率</text>
+<text x="220" y="419" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">估计值 = (s + 1) / (n + 2)</text>
+<text x="220" y="444" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">s 成功次数，n 尝试次数；连续失败就降级或暂停</text>
+<rect x="50" y="456" width="636" height="66" fill="#dbeafe"/>
+<line x1="48" y1="456" x2="688" y2="456" stroke="#2563eb" stroke-width="1" />
+<text x="72" y="485" font-size="20" fill="#2563eb" text-anchor="start" font-weight="700">最后成功时间</text>
+<text x="220" y="485" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">{日期}</text>
+<text x="220" y="510" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">技能会过时，太久没成功过要先验证</text>
+<line x1="48" y1="522" x2="688" y2="522" stroke="#9ca3af" stroke-width="1" />
+<text x="72" y="551" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700">步骤</text>
+<text x="220" y="551" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">关遮罩 → 点「我的」→ 点「订单」</text>
+<text x="220" y="576" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">可以是脚本，直接回放，不用每步看屏幕</text>
+<line x1="48" y1="588" x2="688" y2="588" stroke="#9ca3af" stroke-width="1" />
+<text x="72" y="617" font-size="20" fill="#1f2328" text-anchor="start" font-weight="700">关联教训</text>
+<text x="220" y="617" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">首页遮罩拦截点击</text>
+<text x="220" y="642" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">见右侧教训卡</text>
+<rect x="48" y="166" width="640" height="488" rx="12" fill="none" stroke="#1f2328" stroke-width="2" />
+<rect x="48" y="676" width="22" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="82" y="694" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">蓝底：每个技能都要带的元数据，失败即降级</text>
+<rect x="740" y="166" width="412" height="416" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="760" y="206" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700">关联教训卡</text>
+<text x="760" y="246" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">触发情境</text>
+<text x="760" y="272" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">某 App 首页弹出半透明遮罩</text>
+<text x="760" y="304" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">错误动作</text>
+<text x="760" y="330" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">直接点击底部按钮</text>
+<text x="760" y="362" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">症状</text>
+<text x="760" y="388" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">点击被遮罩吃掉，页面无反应</text>
+<text x="760" y="420" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">根因</text>
+<text x="760" y="446" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">遮罩层拦截了触摸事件</text>
+<text x="760" y="478" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">修法</text>
+<text x="760" y="504" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">先点遮罩上的关闭按钮或等待其消失</text>
+<text x="760" y="536" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">置信度 · 证据</text>
+<text x="760" y="562" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">0.7 · evt_…</text>
+<path d="M690,621.0 H714 V374.0 H736" fill="none" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="740" y="622" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">教训先当“提示”：同一情境连续复现</text>
+<text x="740" y="652" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">几次后，才升级成技能的前置校验</text>
+<text x="48" y="744" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">示意：字段内容为示例，{ } 为占位；教训卡取自本章样例</text>
+<text x="1152" y="744" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 9 章</text>
+</svg>

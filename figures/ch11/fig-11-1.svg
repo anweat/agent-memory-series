@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="790" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">不用人工标注：一天的使用日志里就有五种标签</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >对“开局预加载、白天用工具补召回”的个人 agent，这些信号都是免费的。</text>
+<text x="68" y="180" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >观察到的事件</text>
+<text x="644" y="180" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >含义</text>
+<text x="834" y="180" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >信号</text>
+<line x1="48" y1="260" x2="1152" y2="260" stroke="#e5e7eb" stroke-width="2" />
+<text x="68" y="236.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >预加载了，也用上了</text>
+<text x="644" y="236.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >排对了</text>
+<rect x="834" y="210.0" width="64" height="36" rx="18" fill="#16a34a" stroke="#16a34a" stroke-width="2" />
+<text x="866" y="235.0" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700" >正</text>
+<line x1="48" y1="324" x2="1152" y2="324" stroke="#e5e7eb" stroke-width="2" />
+<text x="68" y="300.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >预加载了，整天没用</text>
+<text x="644" y="300.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >多加载了</text>
+<rect x="834" y="274.0" width="84" height="36" rx="18" fill="#ffffff" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="876" y="299.0" font-size="20" fill="#dc2626" text-anchor="middle" font-weight="700" >弱负</text>
+<rect x="48" y="328" width="1104" height="56" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="68" y="364.0" font-size="22" fill="#2563eb" text-anchor="start" font-weight="700" >没预加载，白天靠工具召回了</text>
+<text x="644" y="364.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >漏掉了</text>
+<rect x="834" y="338.0" width="64" height="36" rx="18" fill="#16a34a" stroke="#16a34a" stroke-width="2" />
+<text x="866" y="363.0" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700" >正</text>
+<text x="914" y="363.0" font-size="20" fill="#2563eb" text-anchor="start" font-weight="700" >难正例，最值得学</text>
+<line x1="48" y1="476" x2="1152" y2="476" stroke="#e5e7eb" stroke-width="2" />
+<text x="68" y="425.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >召回了但模型没采用，</text>
+<text x="68" y="455.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >或用户纠正“我没说过”</text>
+<text x="644" y="440.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >召回错了</text>
+<rect x="834" y="414.0" width="64" height="36" rx="18" fill="#dc2626" stroke="#dc2626" stroke-width="2" />
+<text x="866" y="439.0" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700" >负</text>
+<line x1="48" y1="540" x2="1152" y2="540" stroke="#e5e7eb" stroke-width="2" />
+<text x="68" y="516.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >主动提醒被用户接受或忽略</text>
+<text x="644" y="516.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >主动性的好坏</text>
+<rect x="834" y="490.0" width="64" height="36" rx="18" fill="#16a34a" stroke="#16a34a" stroke-width="2" />
+<text x="866" y="515.0" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700" >正</text>
+<text x="914" y="515.0" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >/</text>
+<rect x="930" y="490.0" width="64" height="36" rx="18" fill="#dc2626" stroke="#dc2626" stroke-width="2" />
+<text x="962" y="515.0" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700" >负</text>
+<text x="48" y="580" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >“用没用上”怎么判：</text>
+<rect x="48" y="600" width="330" height="52" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="213.0" y="634" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >让模型引用记忆 ID</text>
+<line x1="384" y1="626" x2="427" y2="626" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="435" y="600" width="330" height="52" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="634" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >做梦时 LLM 逐条判定</text>
+<line x1="771" y1="626" x2="814" y2="626" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="822" y="600" width="330" height="52" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="987.0" y="634" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >反事实重放：去掉重跑</text>
+<text x="48" y="684" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >越往右越准，也越贵：反事实重放只用在模糊的样本上</text>
+<text x="48" y="754" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；信号表依据本章“信号从哪里来”</text>
+<text x="1152" y="754" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 11 章</text>
+</svg>

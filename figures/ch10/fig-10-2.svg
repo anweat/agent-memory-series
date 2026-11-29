@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" font-weight="700" fill="#1f2328">压到哪里，决定了能做什么：越往权重压，越难删改</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >同样是“记住”，文本、KV、权重三种载体的写入和读取方式完全不同。</text>
+<rect x="48" y="172" width="352" height="468" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<path d="M60,172 H388 A12,12 0 0 1 400,184 V256 H48 V184 A12,12 0 0 1 60,172 Z" fill="#e5e7eb"/>
+<rect x="48" y="172" width="352" height="468" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<line x1="48" y1="256" x2="400" y2="256" stroke="#9ca3af" stroke-width="2" />
+<text x="224.0" y="212" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700" >文本</text>
+<text x="224.0" y="242" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >外部记忆（前 9 章）</text>
+<text x="72" y="290" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >写入</text>
+<text x="72" y="318" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >写一行文字 / 一张卡片</text>
+<text x="72" y="356" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >读取</text>
+<text x="72" y="384" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >检索 + 注入上下文</text>
+<text x="72" y="422" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >存在多久</text>
+<text x="72" y="450" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >长期；随记忆量增长</text>
+<line x1="68" y1="502" x2="380" y2="502" stroke="#e5e7eb" stroke-width="2" />
+<circle cx="86" cy="531" r="13" fill="#16a34a"/><path d="M80,532 L84,536 L93,526" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="538" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >能读原话、删一行、审计</text>
+<circle cx="86" cy="571" r="13" fill="#dc2626"/><path d="M81,566 L91,576 M91,566 L81,576" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="110" y="578" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >每次读都要检索、</text>
+<text x="110" y="606" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >塞进上下文</text>
+<rect x="424" y="172" width="352" height="468" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<path d="M436,172 H764 A12,12 0 0 1 776,184 V256 H424 V184 A12,12 0 0 1 436,172 Z" fill="#e5e7eb"/>
+<rect x="424" y="172" width="352" height="468" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<line x1="424" y1="256" x2="776" y2="256" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="212" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700" >KV</text>
+<text x="600.0" y="242" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >会话内（第 1 章 / Cartridges）</text>
+<text x="448" y="290" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >写入</text>
+<text x="448" y="318" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >读上下文时顺手缓存；</text>
+<text x="448" y="346" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >或离线自学训练小 KV</text>
+<text x="448" y="384" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >读取</text>
+<text x="448" y="412" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >加载 KV，接着往下算</text>
+<text x="448" y="450" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >存在多久</text>
+<text x="448" y="478" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >会话内</text>
+<line x1="444" y1="502" x2="756" y2="502" stroke="#e5e7eb" stroke-width="2" />
+<circle cx="462" cy="531" r="13" fill="#16a34a"/><path d="M456,532 L460,536 L469,526" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="486" y="538" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不用重读原文；训练的</text>
+<text x="486" y="566" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >KV 远小于完整上下文</text>
+<circle cx="462" cy="599" r="13" fill="#dc2626"/><path d="M457,594 L467,604 M467,594 L457,604" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="486" y="606" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >普通 KV 随会话结束失效</text>
+<rect x="800" y="172" width="352" height="468" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<path d="M812,172 H1140 A12,12 0 0 1 1152,184 V256 H800 V184 A12,12 0 0 1 812,172 Z" fill="#dbeafe"/>
+<rect x="800" y="172" width="352" height="468" rx="12" fill="none" stroke="#2563eb" stroke-width="2" />
+<line x1="800" y1="256" x2="1152" y2="256" stroke="#2563eb" stroke-width="2" />
+<text x="976.0" y="212" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="700" >权重</text>
+<text x="976.0" y="242" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >快速权重 / 记忆模块 / LoRA</text>
+<text x="824" y="290" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >写入</text>
+<text x="824" y="318" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >梯度更新一部分权重</text>
+<text x="824" y="346" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >（每段一次反向传播）</text>
+<text x="824" y="384" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >读取</text>
+<text x="824" y="412" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >正常前向，不走检索</text>
+<text x="824" y="450" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >存在多久</text>
+<text x="824" y="478" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >永久；固定大小</text>
+<line x1="820" y1="502" x2="1132" y2="502" stroke="#e5e7eb" stroke-width="2" />
+<circle cx="838" cy="531" r="13" fill="#16a34a"/><path d="M832,532 L836,536 L845,526" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="862" y="538" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >召回就是前向计算本身</text>
+<circle cx="838" cy="571" r="13" fill="#dc2626"/><path d="M833,566 L843,576 M843,566 L833,576" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="862" y="578" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不能精确删除、不能审计、</text>
+<text x="862" y="606" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不能回溯原话</text>
+<line x1="120" y1="684" x2="1080" y2="684" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="600" y="720" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400" >越往右：读取越省（不走检索），写入越贵（要训练），越难删改和审计</text>
+<text x="48" y="764" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；依据本章“成本”“局限”两节归纳</text>
+<text x="1152" y="764" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 10 章</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="740" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700">反思把一堆观察压成几条带引用的洞察</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400">重要性得分累计超过阈值（论文里是 150）时触发；洞察写回记忆流，还能被下一次反思引用</text>
+<text x="48" y="228" font-size="22" fill="#6b7280" text-anchor="start" font-weight="700">更高层洞察</text>
+<text x="48" y="378" font-size="22" fill="#6b7280" text-anchor="start" font-weight="700">洞察</text>
+<text x="48" y="528" font-size="22" fill="#6b7280" text-anchor="start" font-weight="700">观察</text>
+<line x1="681" y1="252" x2="445" y2="338" stroke="#2563eb" stroke-width="2" />
+<line x1="681" y1="252" x2="917" y2="338" stroke="#2563eb" stroke-width="2" />
+<line x1="445" y1="400" x2="327" y2="490" stroke="#9ca3af" stroke-width="2" />
+<line x1="445" y1="400" x2="563" y2="490" stroke="#9ca3af" stroke-width="2" />
+<line x1="917" y1="400" x2="799" y2="490" stroke="#9ca3af" stroke-width="2" />
+<line x1="917" y1="400" x2="1035" y2="490" stroke="#9ca3af" stroke-width="2" />
+<rect x="421.0" y="188.0" width="520" height="64" rx="12" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<text x="681" y="227.92" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="700">跑步是他最近的重点，要提防伤病</text>
+<rect x="245.0" y="340.0" width="400" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="445" y="377.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">洞察 A：他在准备半程马拉松</text>
+<rect x="717.0" y="340.0" width="400" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<text x="917" y="377.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">洞察 B：他很在意膝盖</text>
+<rect x="219.0" y="490.0" width="216" height="60" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="327" y="527.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">问跑步配速</text>
+<rect x="455.0" y="490.0" width="216" height="60" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="563" y="527.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">说报名了半马</text>
+<rect x="691.0" y="490.0" width="216" height="60" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="799" y="527.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">问膝盖疼怎么办</text>
+<rect x="927.0" y="490.0" width="216" height="60" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="1035" y="527.92" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">问护膝怎么选</text>
+<text x="48" y="610" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">连线表示“这条洞察引用了哪些记录”；每次反思：先问出几个最值得想的问题，</text>
+<text x="48" y="642" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">再检索相关记忆，写出带引用的洞察。没有客观判据时，编出来的洞察会越引越确定。</text>
+<text x="48" y="704" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">示意图，内容为虚构例子；结构参考 Generative Agents（2023）</text>
+<text x="1152" y="704" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 8 章</text>
+</svg>

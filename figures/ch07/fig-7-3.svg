@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="840" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >衰减管排序，失效管真假，删除管权利</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >三件事机制完全不同，不要用一个分数同时表达</text>
+<path d="M60,156 H1140 A12,12 0 0 1 1152,168 V216 H48 V168 A12,12 0 0 1 60,156 Z" fill="#e5e7eb"/>
+<rect x="48" y="412" width="1104" height="98" rx="0" fill="#dbeafe" stroke="none" stroke-width="0" />
+<rect x="48" y="156" width="1104" height="550" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<line x1="228" y1="156" x2="228" y2="706" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="536" y1="156" x2="536" y2="706" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="844" y1="156" x2="844" y2="706" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="48" y1="216" x2="1152" y2="216" stroke="#9ca3af" stroke-width="2" />
+<line x1="48" y1="314" x2="1152" y2="314" stroke="#e5e7eb" stroke-width="1.5" />
+<line x1="48" y1="412" x2="1152" y2="412" stroke="#e5e7eb" stroke-width="1.5" />
+<line x1="48" y1="510" x2="1152" y2="510" stroke="#e5e7eb" stroke-width="1.5" />
+<line x1="48" y1="608" x2="1152" y2="608" stroke="#e5e7eb" stroke-width="1.5" />
+<text x="382.0" y="196" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700" >衰减</text>
+<text x="690.0" y="196" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700" >失效</text>
+<text x="998.0" y="196" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700" >删除</text>
+<text x="68" y="274.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >管什么</text>
+<text x="248" y="258" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >排序</text>
+<text x="248" y="290" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >越久没用的越不重要</text>
+<text x="556" y="258" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >真假</text>
+<text x="556" y="290" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >被新事实取代的不再为真</text>
+<text x="864" y="258" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >权利</text>
+<text x="864" y="290" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >该忘的、用户要求忘的</text>
+<text x="68" y="372.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >谁触发</text>
+<text x="248" y="371.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >读的时候套公式</text>
+<text x="556" y="356" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >写的时候由 LLM 判断</text>
+<text x="556" y="388" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >新旧是否矛盾</text>
+<text x="864" y="356" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >用户发起</text>
+<text x="864" y="388" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >TTL、归档靠定时任务</text>
+<text x="68" y="470.0" font-size="24" fill="#2563eb" text-anchor="start" font-weight="700" >结果</text>
+<text x="248" y="454" font-size="22" fill="#2563eb" text-anchor="start" font-weight="400" >分数降低，排到后面</text>
+<text x="248" y="486" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >记录还在</text>
+<text x="556" y="454" font-size="22" fill="#2563eb" text-anchor="start" font-weight="400" >标上 valid_to，不删</text>
+<text x="556" y="486" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >还能说“你以前……”</text>
+<text x="864" y="454" font-size="22" fill="#2563eb" text-anchor="start" font-weight="400" >真的删掉</text>
+<text x="864" y="486" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >派生物也要一起删</text>
+<text x="68" y="568.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >成本</text>
+<text x="248" y="567.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >几乎为零</text>
+<text x="556" y="552" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >每条新事实一次 LLM 判断</text>
+<text x="556" y="584" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >贵，而且会错</text>
+<text x="864" y="552" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >要追踪所有派生物</text>
+<text x="864" y="584" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >工程量大</text>
+<text x="68" y="666.0" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >容易出的错</text>
+<text x="248" y="650" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >罕见但重要的会沉底</text>
+<text x="248" y="682" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >生日、过敏、纪念日</text>
+<text x="556" y="650" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >误判：把仍为真的</text>
+<text x="556" y="682" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >标成失效</text>
+<text x="864" y="665.0" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >删了源头，派生物还在</text>
+<text x="48" y="750" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >例：删掉一段对话，不会删掉从它提取的记忆——要两处都删。</text>
+<text x="48" y="804" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >内容据本章正文整理</text>
+<text x="1152" y="804" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 7 章</text>
+</svg>

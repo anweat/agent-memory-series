@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验室总览 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10); --s2-wash: rgba(244, 114, 48, 0.12);
+  --hover-wash: rgba(11, 11, 11, 0.04); --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030;
+    --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16); --s2-wash: rgba(231, 102, 36, 0.18);
+    --hover-wash: rgba(255, 255, 255, 0.05);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10); --s2-wash: rgba(244, 114, 48, 0.12); --hover-wash: rgba(11, 11, 11, 0.04);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624;
+  --s1-wash: rgba(51, 140, 237, 0.16); --s2-wash: rgba(231, 102, 36, 0.18); --hover-wash: rgba(255, 255, 255, 0.05);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px; line-height: 1.65;
+}
+.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid var(--grid); background: var(--card); font-size: 14px; position: sticky; top: 0; z-index: 50; }
+.site-nav strong { font-weight: 600; }
+.theme { display: flex; gap: 4px; }
+.theme button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; }
+.theme button[aria-pressed="true"] { background: var(--s1-wash); color: var(--text); border-color: var(--s1); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 6px; font-weight: 650; }
+.lede { color: var(--text2); margin: 0 0 22px; max-width: 46em; }
+.axes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 28px; }
+.axis { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.axis b { display: block; margin-bottom: 4px; }
+.axis span { color: var(--text2); font-size: 14px; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; font-weight: 650; }
+.parts { display: grid; gap: 24px; }
+.part h3 { font-size: 0.95rem; color: var(--text2); font-weight: 600; margin: 0 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; transition: background .15s, border-color .15s; }
+.card:hover { background: var(--hover-wash); border-color: var(--s1); }
+.num { font-size: 13px; color: var(--s1); font-weight: 600; }
+.card .t { font-weight: 650; font-size: 1.02rem; color: inherit; text-decoration: none; }
+.card .t:hover { color: var(--s1); }
+.card .d { color: var(--text2); font-size: 14px; }
+.card .go { margin-top: auto; padding-top: 6px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
+.card .go a { color: var(--s1); text-decoration: none; }
+.card .go a:hover { text-decoration: underline; }
+.links { margin: 32px 0 0; padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text2); font-size: 14px; }
+.links code { font-size: 13px; background: var(--hover-wash); padding: 1px 5px; border-radius: 4px; }
+footer { text-align: center; color: var(--text2); font-size: 13px; padding: 0 16px 28px; }
+@media (max-width: 720px) { .axes { grid-template-columns: 1fr; } }
+@media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .site-nav { font-size: 13px; padding: 0 10px; } .site-nav strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .theme { flex: none; } .theme button { padding: 3px 7px; font-size: 12px; } }
+.theme button { white-space: nowrap; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <strong>Agent 记忆原理系列 · 实验室</strong>
+  <div class="theme" role="group" aria-label="主题">
+    <button type="button" data-t="" aria-pressed="true">跟随系统</button>
+    <button type="button" data-t="light" aria-pressed="false">浅色</button>
+    <button type="button" data-t="dark" aria-pressed="false">深色</button>
+  </div>
+</nav>
+<main class="wrap">
+  <h1>Agent 记忆原理系列 · 实验室</h1>
+  <p class="lede">十二章，每章一个可以动手的小实验。全部离线运行，不联网，数据都是示例。主线只有一句：记忆 = 压缩 + 索引。各种算法的不同，只在于它们落在下面三个轴的哪个位置。</p>
+
+  <div class="axes">
+    <div class="axis"><b>压缩到哪里</b><span>文本 → KV 缓存 → 模型权重</span></div>
+    <div class="axis"><b>为什么而压缩</b><span>忠实还原过去 → 预测未来用得上什么</span></div>
+    <div class="axis"><b>读写闭环</b><span>静态语料 → 系统自己写、自己读：自我强化、曝光偏差、污染、漂移</span></div>
+  </div>
+
+  <h2>各章实验</h2>
+  <div class="parts" id="parts"></div>
+
+  <div class="links">
+    仓库里另有：<a href="articles/00-导读.md">各章正文</a>（<code>articles/</code>）、<a href="figures/">各章配图</a>（<code>figures/</code>，SVG 源文件 + 2 倍 PNG）、<a href="STYLE.md">风格约定</a>（<code>STYLE.md</code>）、<a href="README.md">仓库首页</a>。
+    文字与配图按 <a href="LICENSE">CC BY-NC-SA 4.0</a> 授权，实验页与脚本按 <a href="LICENSE-CODE">MIT</a>。
+  </div>
+</main>
+<footer>Agent 记忆原理系列 · 单文件离线页面，不加载外部资源，不发起网络请求</footer>
+<script>
+(function () {
+  var parts = [
+    { name: "第一部分 · 上下文与模型内部", items: [
+      [1, "上下文窗口", "KV 缓存大小计算器、Prompt 缓存布局模拟、中间丢失示意。"],
+      [2, "模型内的压缩", "KV 淘汰模拟、KV 共享与量化计算器、两种记忆形态（缓存与状态）的对照。"]
+    ]},
+    { name: "第二部分 · 外部记忆：压缩与索引", items: [
+      [3, "文本层的压缩", "压缩回本计算器、四种压缩策略对照、越摘越糊的信息损耗。"],
+      [4, "索引与检索", "中文切词与倒排索引、BM25 打分、两路召回的 RRF 融合与重排。"],
+      [5, "结构化索引", "实体图上的 Personalized PageRank 多跳检索、关键词触发的设定条目、目录与主题页导航。"]
+    ]},
+    { name: "第三部分 · 写入、时间与整合", items: [
+      [6, "写入", "逐句抽取事实，比较 CRUD 与只追加两种写法、改写前快照与回滚；状态表对照原文与摘要。"],
+      [7, "时间与遗忘", "三种衰减曲线与复习、ACT-R 激活、按消息数的半衰期；双时间戳失效回放；TTL、概率遗忘与级联删除。"],
+      [8, "做梦（离线整合）", "按重要性累计触发反思、生成反思树；夜间做梦流水线的三道门槛、改写前快照与回滚、四种故障场景。"],
+      [9, "程序性记忆", "技能库的平滑成功率、降级与版本发布；为什么要平滑；常驻、关键词触发、渐进披露三种加载方式的 token 成本。"]
+    ]},
+    { name: "第四部分 · 学习与系统", items: [
+      [10, "参数化记忆", "玩具版快速权重：TTT 与 Titans 两种写入，观察容量、干扰、遗忘门；试着从权重里删掉一条记忆。"],
+      [11, "可学习的记忆管理", "曝光偏差下的反馈学习：朴素估计、IPS 加权、探索位与来源闸门的对比；五类训练信号。"],
+      [12, "评测与系统设计", "自建探针计划与五类错误、分差判断器、Zep 分数的来龙去脉、可点击的参考架构。"]
+    ]}
+  ];
+  var root = document.getElementById("parts");
+  parts.forEach(function (p) {
+    var sec = document.createElement("section"); sec.className = "part";
+    var h = document.createElement("h3"); h.textContent = p.name; sec.appendChild(h);
+    var g = document.createElement("div"); g.className = "grid";
+    p.items.forEach(function (it) {
+      var nn = it[0] < 10 ? "0" + it[0] : String(it[0]);
+      var card = document.createElement("div"); card.className = "card";
+      card.innerHTML = '<span class="num">第 ' + it[0] + ' 章</span>'
+        + '<a class="t" href="labs/ch' + nn + '/index.html"></a>'
+        + '<span class="d"></span>'
+        + '<span class="go"><a href="labs/ch' + nn + '/index.html">打开实验 →</a>'
+        + '<a href="articles/ch' + nn + '.md">读正文 →</a></span>';
+      card.querySelector(".t").textContent = it[1];
+      card.querySelector(".d").textContent = it[2];
+      g.appendChild(card);
+    });
+    sec.appendChild(g); root.appendChild(sec);
+  });
+  var btns = document.querySelectorAll(".theme button");
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-t");
+      if (t) document.documentElement.setAttribute("data-theme", t);
+      else document.documentElement.removeAttribute("data-theme");
+      btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

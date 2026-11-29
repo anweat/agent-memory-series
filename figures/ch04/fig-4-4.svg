@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+<text x="48.0" y="84.0" font-size="36" fill="#1f2328" text-anchor="start" font-weight="bold" >HNSW：上层跳远，下层找近</text>
+<text x="48.0" y="126.0" font-size="22" fill="#6b7280" text-anchor="start" font-weight="normal" >从最稀疏的顶层入口出发，每层贪心地走向离查询更近的点，再往下一层细找。</text>
+<path d="M390,552 H1150 L1010,682 H250 Z" fill="#e5e7eb" fill-opacity="0.45" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round"/>
+<text x="48.0" y="613.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >第 0 层</text>
+<text x="48.0" y="645.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >全部点 · 短边</text>
+<path d="M390,360 H1150 L1010,490 H250 Z" fill="#e5e7eb" fill-opacity="0.45" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round"/>
+<text x="48.0" y="421.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >第 1 层</text>
+<text x="48.0" y="453.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >中等密度</text>
+<path d="M390,168 H1150 L1010,298 H250 Z" fill="#e5e7eb" fill-opacity="0.45" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round"/>
+<text x="48.0" y="229.0" font-size="26" fill="#1f2328" text-anchor="start" font-weight="bold" >第 2 层</text>
+<text x="48.0" y="261.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >稀疏 · 长跳</text>
+<line x1="386.6" y1="221.5" x2="386.6" y2="397.5" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="670.2" y1="247.5" x2="670.2" y2="423.5" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="1071.6" y1="199.4" x2="1071.6" y2="375.4" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="6 6" />
+<line x1="386.6" y1="413.5" x2="386.6" y2="589.5" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="670.2" y1="439.5" x2="670.2" y2="615.5" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="1071.6" y1="391.4" x2="1071.6" y2="567.4" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="400.0" y1="443.4" x2="400.0" y2="619.4" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="668.8" y1="391.4" x2="668.8" y2="567.4" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="820.0" y1="448.6" x2="820.0" y2="624.6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="521.8" y1="478.5" x2="521.8" y2="654.5" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<line x1="939.0" y1="387.5" x2="939.0" y2="563.5" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="6 6" />
+<line x1="670.2" y1="623.5" x2="774.0" y2="562.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="521.2" y1="606.6" x2="521.8" y2="662.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="987.6" y1="604.0" x2="1071.6" y2="575.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="987.6" y1="604.0" x2="1003.6" y2="645.6" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="668.8" y1="575.4" x2="687.6" y2="663.8" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="806.8" y1="588.4" x2="820.0" y2="632.6" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="806.8" y1="588.4" x2="904.6" y2="610.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="820.0" y1="632.6" x2="879.0" y2="662.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="806.8" y1="588.4" x2="774.0" y2="562.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="597.5" x2="521.2" y2="606.6" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="939.0" y1="571.5" x2="904.6" y2="610.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="939.0" y1="571.5" x2="987.6" y2="604.0" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="402.4" y1="653.4" x2="400.0" y2="627.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="402.4" y1="653.4" x2="525.6" y2="637.8" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="668.8" y1="575.4" x2="670.2" y2="623.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="521.8" y1="662.5" x2="525.6" y2="637.8" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="987.6" y1="604.0" x2="904.6" y2="610.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="806.8" y1="588.4" x2="879.0" y2="662.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="668.8" y1="575.4" x2="774.0" y2="562.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="402.4" y1="653.4" x2="521.8" y2="662.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="597.5" x2="402.4" y2="653.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="597.5" x2="400.0" y2="627.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="1003.6" y1="645.6" x2="1071.6" y2="575.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="670.2" y1="623.5" x2="687.6" y2="663.8" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="687.6" y1="663.8" x2="774.0" y2="562.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="521.2" y1="606.6" x2="400.0" y2="627.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="521.2" y1="606.6" x2="525.6" y2="637.8" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="939.0" y1="571.5" x2="1003.6" y2="645.6" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="820.0" y1="632.6" x2="774.0" y2="562.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="939.0" y1="571.5" x2="1071.6" y2="575.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="879.0" y1="662.5" x2="904.6" y2="610.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="820.0" y1="440.6" x2="939.0" y2="379.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="820.0" y1="440.6" x2="1071.6" y2="383.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="405.5" x2="400.0" y2="435.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="405.5" x2="521.8" y2="470.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="939.0" y1="379.5" x2="1071.6" y2="383.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="668.8" y1="383.4" x2="670.2" y2="431.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="521.8" y1="470.5" x2="400.0" y2="435.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="668.8" y1="383.4" x2="820.0" y2="440.6" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="670.2" y1="431.5" x2="820.0" y2="440.6" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="213.5" x2="670.2" y2="239.5" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="670.2" y1="239.5" x2="1071.6" y2="191.4" stroke="#9ca3af" stroke-width="1.5" />
+<line x1="386.6" y1="213.5" x2="1071.6" y2="191.4" stroke="#9ca3af" stroke-width="1.5" />
+<g opacity="0.45"><polygon points="951.2,240.8 954.6,249.1 963.6,249.8 956.8,255.6 958.8,264.3 951.2,259.7 943.6,264.3 945.6,255.6 938.8,249.8 947.8,249.1" fill="#ea580c" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/></g>
+<g opacity="0.45"><polygon points="951.2,432.8 954.6,441.1 963.6,441.8 956.8,447.6 958.8,456.3 951.2,451.7 943.6,456.3 945.6,447.6 938.8,441.8 947.8,441.1" fill="#ea580c" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/></g>
+<polygon points="951.2,621.8 955.4,632.0 966.4,632.9 958.0,640.0 960.6,650.7 951.2,645.0 941.8,650.7 944.4,640.0 936.0,632.9 947.0,632.0" fill="#ea580c" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="386.6" cy="597.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="402.4" cy="653.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="521.2" cy="606.6" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="521.8" cy="662.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="668.8" cy="575.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="670.2" cy="623.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="687.6" cy="663.8" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="806.8" cy="588.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="820.0" cy="632.6" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="939.0" cy="571.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="879.0" cy="662.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="987.6" cy="604.0" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="1003.6" cy="645.6" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="400.0" cy="627.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="774.0" cy="562.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="1071.6" cy="575.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="525.6" cy="637.8" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="904.6" cy="610.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="386.6" cy="405.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="670.2" cy="431.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="1071.6" cy="383.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="400.0" cy="435.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="668.8" cy="383.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="820.0" cy="440.6" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="521.8" cy="470.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="939.0" cy="379.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="386.6" cy="213.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="670.2" cy="239.5" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="1071.6" cy="191.4" r="7" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<line x1="395.6" y1="213.2" x2="1060.6" y2="191.8" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow)" />
+<line x1="1062.6" y1="383.1" x2="950.0" y2="379.8" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow)" />
+<line x1="946.5" y1="576.5" x2="978.5" y2="597.9" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow)" />
+<circle cx="386.6" cy="213.5" r="8" fill="#2563eb"/>
+<circle cx="1071.6" cy="191.4" r="8" fill="#2563eb"/>
+<circle cx="1071.6" cy="383.4" r="8" fill="#2563eb"/>
+<circle cx="939.0" cy="379.5" r="8" fill="#2563eb"/>
+<circle cx="939.0" cy="571.5" r="8" fill="#2563eb"/>
+<circle cx="987.6" cy="604.0" r="8" fill="#2563eb"/>
+<circle cx="386.6" cy="213.5" r="12" fill="#2563eb"/>
+<text x="366.6" y="197.5" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">入口点</text>
+<circle cx="987.6" cy="604.0" r="17" fill="none" stroke="#16a34a" stroke-width="3"/>
+<text x="945.2" y="677.8" font-size="20" fill="#ea580c" text-anchor="middle" font-weight="bold" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">查询</text>
+<text x="1011.6" y="611.0" font-size="20" fill="#16a34a" text-anchor="start" font-weight="bold" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">最近邻</text>
+<line x1="250.0" y1="717.0" x2="294.0" y2="717.0" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow)" />
+<text x="306.0" y="724.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >贪心路径</text>
+<line x1="440.0" y1="702.0" x2="440.0" y2="730.0" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6" />
+<text x="456.0" y="724.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >同一个点在下一层</text>
+<polygon points="664.0,704.0 667.4,712.3 676.4,713.0 669.6,718.8 671.6,727.5 664.0,722.9 656.4,727.5 658.4,718.8 651.6,713.0 660.6,712.3" fill="#ea580c" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="686.0" y="724.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >查询（上层为投影）</text>
+<circle cx="904" cy="717" r="13" fill="none" stroke="#16a34a" stroke-width="3"/>
+<text x="926.0" y="724.0" font-size="20" fill="#6b7280" text-anchor="start" font-weight="normal" >找到的最近邻</text>
+<text x="48.0" y="760.0" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal" >示意图，非实测数据。参考：Malkov &amp; Yashunin，HNSW（2016/2018）。</text>
+<text x="1152.0" y="760.0" font-size="18" fill="#6b7280" text-anchor="end" font-weight="normal" >Agent 记忆原理系列 · 第 4 章</text>
+</svg>

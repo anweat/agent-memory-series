@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章实验室：结构化索引 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+  --bad-text: #b42318; --bad-wash: rgba(220, 38, 38, 0.09);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+    --bad-text: #f87171; --bad-wash: rgba(248, 113, 113, 0.13);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f;
+  --bad-text: #b42318; --bad-wash: rgba(220, 38, 38, 0.09);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55;
+  --bad-text: #f87171; --bad-wash: rgba(248, 113, 113, 0.13);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px; line-height: 1.65;
+}
+/* 站点导航 */
+.site-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--border); font-size: 0.9rem;
+}
+.site-nav a { color: var(--text); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.site-nav a:hover { color: var(--s1); }
+.site-nav span { color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 480px) { .site-nav span { display: none; } .site-nav { padding: 0 10px; } }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .grid2, .gridEven { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted, .ctl > .lbl .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; min-width: 0; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], input[type="text"], select, textarea {
+  font: inherit; font-size: 0.92rem; padding: 5px 8px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+}
+input[type="number"] { width: 5.6em; font-variant-numeric: tabular-nums; padding: 4px 6px; }
+input[type="text"] { width: 100%; min-width: 0; font-size: 1rem; padding: 7px 10px; }
+select { max-width: 100%; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--axis);
+  border-radius: 999px; cursor: pointer; font-size: 0.88rem; user-select: none; position: relative;
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.btn.primary { border-color: var(--s1); background: var(--s1); color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.presets .btn { font-size: 0.84rem; padding: 4px 10px; border-radius: 999px; }
+.qlabel { font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); flex: none; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout.bad { border-left-color: var(--bad-text); background: var(--bad-wash); }
+.callout.good { border-left-color: var(--good-text); background: var(--good-wash); }
+.callout strong { font-weight: 650; }
+.callout ul { margin: 4px 0 0; padding-left: 1.2em; }
+.callout li { margin: 2px 0; }
+.flag { display: inline-block; font-size: 0.78rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 9em; }
+tr.hl td { background: var(--s1-wash); }
+tr.dim td { color: var(--text2); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--axis); font-size: 0.86rem; line-height: 1.75; max-width: 100%; overflow-wrap: anywhere; }
+.chip.hit { border-color: var(--s1); background: var(--s1-wash); }
+.chip.seed { border-color: var(--s2); background: var(--s2-wash); }
+.chip.miss { border-style: dashed; color: var(--text2); }
+mark { background: var(--s1-wash); color: inherit; border-bottom: 2px solid var(--s1); padding: 0 1px; border-radius: 2px; }
+.rl { display: flex; flex-direction: column; }
+.rl-row { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; gap: 4px 8px; padding: 7px 4px 7px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.rl-row:last-child { border-bottom: 0; }
+.rl-rank { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text2); text-align: right; }
+.rl-body { min-width: 0; font-size: 0.9rem; }
+.rl-body .mid { color: var(--text2); font-size: 0.8rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rl-score { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.88rem; text-align: right; white-space: nowrap; }
+.rl-row.cut { opacity: 0.55; }
+.rl-row.target { box-shadow: inset 3px 0 0 var(--good-text); background: var(--good-wash); }
+.rl-row.distract { box-shadow: inset 3px 0 0 var(--s2); background: var(--s2-wash); }
+.bar { height: 6px; border-radius: 0 3px 3px 0; background: var(--s1); margin-top: 4px; min-width: 2px; }
+.bar.alt { background: var(--s2); }
+.badge { display: inline-block; font-size: 0.74rem; font-weight: 650; padding: 0 6px; border-radius: 999px; line-height: 1.6; margin-left: 4px; white-space: nowrap; vertical-align: 1px; border: 1px solid var(--axis); color: var(--text2); }
+.badge.target, .badge.good { color: var(--good-text); border-color: var(--good-text); }
+.badge.distract, .badge.warn { color: var(--s2-text); border-color: var(--s2); }
+.badge.bad { color: var(--bad-text); border-color: var(--bad-text); }
+.badge.blue { color: var(--s1); border-color: var(--s1); }
+.empty { color: var(--text2); font-size: 0.9rem; padding: 10px 0; }
+.sub { font-size: 0.8rem; color: var(--text2); margin-top: 2px; overflow-wrap: anywhere; }
+.hdr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 4px; }
+.hdr h3 { margin: 0; }
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 8px 7px; font-size: 0.86rem; }
+  .tab .num { min-width: 1.1em; }
+}
+@media (forced-colors: active) { .bar { forced-color-adjust: none; } }
+
+/* ---- 第 5 章专用 ---- */
+.graph-wrap { position: relative; }
+.graph-wrap svg { display: block; width: 100%; height: auto; max-width: 620px; margin: 0 auto; }
+.g-edge { stroke: var(--axis); stroke-width: 1.6; }
+.g-edge.on { stroke: var(--s1); stroke-width: 3; }
+.g-node { cursor: pointer; }
+.g-node circle.base { fill: var(--card); }
+.g-node circle.bg { fill: none; stroke: var(--axis); stroke-width: 1.5; }
+.g-node circle.fill { fill: var(--s1); }
+.g-node.seed circle.bg { stroke: var(--s2); stroke-width: 4; }
+.g-node.hl circle.bg { stroke: var(--text); stroke-width: 3; }
+.g-node text { fill: var(--text); font-size: 17px; text-anchor: middle; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.g-node text.val { fill: var(--text2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.g-node:focus { outline: none; }
+.g-node:focus-visible circle.bg { stroke: var(--s1); stroke-width: 4; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--text2); align-items: center; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+.lg-seed { border: 3px solid var(--s2); }
+.lg-hi { background: var(--s1); }
+.lg-lo { background: var(--s1); opacity: 0.2; }
+.cmp3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 700px) { .cmp3 { grid-template-columns: minmax(0, 1fr); } }
+.ents { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+.ents b { font-weight: 600; color: var(--text); }
+/* world info */
+.chat { display: flex; flex-direction: column; gap: 6px; }
+.msg { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--grid); font-size: 0.9rem; }
+.msg .who { color: var(--text2); font-size: 0.8rem; font-weight: 600; }
+.msg.inscan { border-color: var(--s1); background: var(--s1-wash); }
+.msg.outscan { opacity: 0.6; }
+.msg .depth { font-size: 0.72rem; color: var(--text2); display: block; font-weight: 400; }
+.wi-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.wi-row:last-child { border-bottom: 0; }
+.wi-row .nm { font-weight: 650; }
+.wi-row .keys { font-size: 0.8rem; color: var(--text2); }
+.wi-row .ct { grid-column: 1 / -1; font-size: 0.86rem; }
+.wi-row .why { grid-column: 1 / -1; font-size: 0.8rem; color: var(--text2); overflow-wrap: anywhere; }
+.wi-row.in { box-shadow: inset 3px 0 0 var(--good-text); padding-left: 8px; }
+.wi-row.cut { box-shadow: inset 3px 0 0 var(--bad-text); padding-left: 8px; }
+.wi-row.grp { box-shadow: inset 3px 0 0 var(--s2); padding-left: 8px; }
+.wi-row.off { opacity: 0.55; }
+.prompt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.budget { height: 12px; border-radius: 6px; background: var(--grid); overflow: hidden; display: flex; margin: 6px 0 2px; }
+.budget span { display: block; height: 100%; background: var(--s1); border-right: 1px solid var(--card); }
+.budget span.over { background: var(--bad-text); opacity: 0.6; }
+.add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
+/* directory */
+.dir { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; background: var(--code-bg); border-radius: 8px; padding: 8px 10px; }
+.dir div { padding: 2px 0; overflow-wrap: anywhere; }
+.dir .dropped { color: var(--bad-text); text-decoration: line-through; }
+.dir .hit { background: var(--s1-wash); border-radius: 3px; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: st; }
+.steps li { counter-increment: st; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--grid); font-size: 0.88rem; }
+.steps li::before { content: counter(st); font-weight: 650; color: var(--text2); text-align: right; }
+.steps li .cost { color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.page { border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 0.86rem; }
+.page .pt { font-weight: 650; }
+.page .meta { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+.page .lk { color: var(--s1); font-weight: 600; }
+.page.open { border-color: var(--s1); }
+.costbars { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 4.5em; gap: 6px 8px; align-items: center; font-size: 0.84rem; }
+.costbars .track { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; }
+.costbars .track b { display: block; height: 100%; background: var(--s1); }
+.costbars .track b.alt { background: var(--s2); }
+.costbars .v { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 5 章 · 结构化索引</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 5 章实验室：结构化索引</h1>
+  <p>三个小实验，配合「第 5 章 结构化索引」使用：在记忆之间提前搭“桥”，让检索顺着结构走，而不只是按相似度跳。依次看：知识图上的个性化 PageRank 怎么一次完成两跳；关键词触发（World Info）怎么确定地注入条目；目录页 + 主题页怎么先看概览再下钻。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-ppr" aria-controls="panel-ppr" aria-selected="true" data-hash="ppr"><span class="num">1</span>知识图 + PPR</button>
+  <button class="tab" role="tab" id="tab-wi" aria-controls="panel-wi" aria-selected="false" tabindex="-1" data-hash="worldinfo"><span class="num">2</span>关键词触发</button>
+  <button class="tab" role="tab" id="tab-dir" aria-controls="panel-dir" aria-selected="false" tabindex="-1" data-hash="wiki"><span class="num">3</span>目录与主题页</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-ppr" role="tabpanel" aria-labelledby="tab-ppr">
+  <div class="intro">
+    <h2>一个两跳的问题：平铺检索只拿到一条，图扩散两条都拿到</h2>
+    <p>用户问：<strong>“小林推荐的那家宠物医院，离我旧家远吗？”</strong>答案要拼两条记忆：P1（小林推荐了哪家医院、在哪）和 P2（搬家前住在哪）。这两条没有一个共同的词，P2 里甚至没有“旧家”二字。HippoRAG 的做法是：建索引时用 LLM 从每段抽出三元组，连成实体图；查询时把问题里的实体当“种子”，跑一次个性化 PageRank（PPR），让概率沿着边扩散出去。</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <label class="qlabel" for="q-ppr">问题</label>
+      <input type="text" id="q-ppr" autocomplete="off">
+      <div class="presets" id="ppr-presets"></div>
+      <div class="small" style="margin-top:10px">
+        <div><span class="muted">问题里的字面词（平铺检索用）：</span><span class="chips" id="ppr-kw" style="display:inline-flex"></span></div>
+        <div style="margin-top:4px"><span class="muted">识别出的种子实体（PPR 用，点图中节点可增删）：</span><span class="chips" id="ppr-seeds" style="display:inline-flex"></span></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="formula">
+          <div class="eq big">π = α · e<sub>seed</sub> + (1 − α) · P<sup>⊤</sup> π</div>
+          <p class="small muted" style="margin:0 0 10px">e<sub>seed</sub>：种子实体上的均匀分布；P：实体图的转移矩阵（每个节点把概率平均分给邻居）；α：每一步“跳回种子”的概率。段落得分 = 段落里所有实体的 π 之和。</p>
+        </div>
+        <div class="ctl">
+          <label for="alpha-n">α 跳回种子的概率 <span class="muted small">（越小，概率扩散得越远）</span></label>
+          <input type="range" id="alpha-r" min="0.05" max="1" step="0.05" aria-label="α 滑块">
+          <input type="number" id="alpha-n" min="0.05" max="1" step="0.05">
+        </div>
+        <div class="ctl">
+          <label for="iter-n">迭代步数 t <span class="muted small">（从 π₀ = e<sub>seed</sub> 开始；拉到最右 = 收敛）</span></label>
+          <input type="range" id="iter-r" min="0" max="31" step="1" aria-label="迭代步数滑块">
+          <output id="iter-o" class="mono small" style="min-width:4.5em;text-align:right"></output>
+        </div>
+        <fieldset>
+          <legend>取前 k 条段落</legend>
+          <div class="seg" id="k-seg"></div>
+        </fieldset>
+        <div class="row-btns">
+          <button type="button" class="btn" id="ppr-reset">恢复默认（α = 0.5，收敛，k = 2）</button>
+        </div>
+        <p class="small muted" style="margin:10px 0 0">试试：把 α 拉到 1（概率从不离开种子），再拉到 0.05（扩散太远）；或者把 t 拖回 0、1、2，看概率一步步从“小林”“旧家”流向邻居。</p>
+      </div>
+
+      <div class="card graph-wrap">
+        <div class="hdr"><h3>实体图 <span class="flag demo">示例数据</span></h3><span class="small muted" id="g-sub"></span></div>
+        <svg id="graph" viewBox="0 0 560 440" role="img" aria-label="示例实体图：节点越大越深表示 PPR 得分越高"></svg>
+        <div class="legend"><span><i class="lg-seed"></i>种子实体</span><span><i class="lg-hi"></i>得分高</span><span><i class="lg-lo"></i>得分低</span><span>点节点：设为 / 取消种子 · 指向段落：高亮它的实体</span></div>
+      </div>
+    </div>
+
+    <div class="cmp3">
+      <div class="card">
+        <div class="hdr"><h3>平铺检索：只看问题里的字面词</h3><span class="small muted">得分 = 命中的问题词个数</span></div>
+        <div class="rl" id="flat-list"></div>
+      </div>
+      <div class="card">
+        <div class="hdr"><h3>PPR：从种子实体扩散</h3><span class="small muted">得分 = 段落实体的 π 之和</span></div>
+        <div class="rl" id="ppr-list"></div>
+      </div>
+    </div>
+    <div class="callout" id="ppr-explain"></div>
+
+    <div class="card">
+      <h3>为什么多跳能受益</h3>
+      <ul class="small" style="margin:0;padding-left:1.2em">
+        <li><strong>桥是建索引时搭好的。</strong>LLM 从 P2“搬家前我住在长青路 7 号”里抽出了（旧家，地址是，长青路 7 号）。原文没有“旧家”二字，字面检索永远给它 0 分；图里却有一条“旧家 → 地址”的边。</li>
+        <li><strong>一次扩散就完成了多跳。</strong>两个种子各自扩散：“小林”的概率流向安心宠物医院、豆豆，“旧家”的概率流向长青路 7 号、周房东。P1、P2 的实体都离种子很近，所以得分最高。查询时只做一次图计算，不调模型。</li>
+        <li><strong>但扩散也带噪音。</strong>α 太小时，概率流到很远的节点，和问题无关的段落（P3、P6）也被抬起来；α = 1 时概率不离开种子，所有含种子的段落同分，扩散没起作用。</li>
+        <li><strong>抽错的边会被反复走到。</strong>如果建索引时把“小林推荐”错连到爱宠诊所，以后每次扩散都会带着这条错边。闲聊（“最近有点累”）没有实体，PPR 没处起步。</li>
+      </ul>
+    </div>
+
+    <details class="card">
+      <summary>查看全部节点的 π 和三元组</summary>
+      <div class="gridEven" style="margin-top:8px">
+        <div class="tbl-wrap"><table id="node-table"></table></div>
+        <div class="tbl-wrap"><table id="triple-table"></table></div>
+      </div>
+    </details>
+    <p class="small muted">简化假设：段落、三元组、实体都是虚构的示例数据，三元组是手写的“抽取结果”。种子用实体名 / 别名的字面匹配识别（HippoRAG 用 embedding 把问题里的实体对齐到图节点，并按节点特异性给种子加权，本页都没做）。图是无向、等权的；“我”这种几乎出现在每段的实体没有放进图。平铺检索只数问题词是否出现，示意第 4 章的字面检索。同分时按段落编号排序。</p>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-wi" role="tabpanel" aria-labelledby="tab-wi" hidden>
+  <div class="intro">
+    <h2>关键词触发：不是检索，是条件注入</h2>
+    <p>酒馆（SillyTavern）的 World Info 在最近几条消息（scan depth）里匹配关键词，命中就把条目拼进 prompt。条目内容里的词可以再触发别的条目（递归扫描），同一分组只出一条。递归触发其实就是一种<strong>手写的多跳</strong>：确定、可审计、零模型调用，但关系要人来写。</p>
+  </div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card">
+        <div class="hdr"><h3>对话 <span class="flag demo">示例数据</span></h3><span class="small muted" id="wi-msgcount"></span></div>
+        <div class="chat" id="wi-chat"></div>
+        <div class="add-row">
+          <input type="text" id="wi-input" autocomplete="off" placeholder="以用户身份发一句话……" aria-label="新消息">
+          <button type="button" class="btn primary" id="wi-send">发送</button>
+        </div>
+        <div class="presets" id="wi-presets"></div>
+        <div class="row-btns"><button type="button" class="btn" id="wi-reset">恢复默认对话</button></div>
+      </div>
+      <div class="card">
+        <div class="ctl">
+          <label for="sd-n">扫描深度 scan depth <span class="muted small">（只看最近 N 条消息）</span></label>
+          <input type="range" id="sd-r" min="1" max="8" step="1" aria-label="扫描深度滑块">
+          <input type="number" id="sd-n" min="1" max="8" step="1">
+        </div>
+        <label class="chk"><input type="checkbox" id="rec-on">递归扫描（条目内容也能触发别的条目）</label>
+        <div class="ctl">
+          <label for="rd-n">最大递归深度 <span class="muted small">（限制手写多跳走几步）</span></label>
+          <input type="range" id="rd-r" min="1" max="3" step="1" aria-label="递归深度滑块">
+          <input type="number" id="rd-n" min="1" max="3" step="1">
+        </div>
+        <div class="ctl" style="margin-bottom:0">
+          <label for="bud-n">注入预算 <span class="muted small">（字数，示意 token；超了就从优先级最低的开始丢）</span></label>
+          <input type="range" id="bud-r" min="20" max="200" step="5" aria-label="预算滑块">
+          <input type="number" id="bud-n" min="20" max="400" step="5">
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="callout" id="wi-explain"></div>
+      <div class="card">
+        <div class="hdr"><h3>条目表</h3><span class="small muted">优先级高的先放进预算</span></div>
+        <div class="small muted" id="wi-budget-text"></div>
+        <div class="budget" id="wi-budget" aria-hidden="true"></div>
+        <div id="wi-entries"></div>
+      </div>
+      <div class="card">
+        <h3>最终拼进 prompt 的内容</h3>
+        <div class="prompt" id="wi-prompt"></div>
+      </div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px">简化假设：条目、关键词都是虚构示例。关键词按子串匹配（不区分整词，所以“猫”会命中“熊猫”）；递归扫描只扫已激活条目的内容。真实酒馆的分组默认按权重随机选一条，本页固定选优先级最高的；预算的计算和丢弃顺序也比本页复杂，概率和冷却本页没有模拟。字数 ≈ token 只是示意。</p>
+</section>
+
+<!-- ======================= 面板 3 ======================= -->
+<section id="panel-dir" role="tabpanel" aria-labelledby="tab-dir" hidden>
+  <div class="intro">
+    <h2>目录页 + 主题页：先看概览，再往下钻</h2>
+    <p>每个主题一页，页与页之间用 <code>[[链接]]</code> 相连，再配一个常驻的目录页（类似 Letta MemFS 里的 MEMORY.md：每轮只加载它，子页面按需打开）。agent 先读目录决定开哪几页，需要时再顺着链接走一跳、顺着“引用”回到原文——和 OpenViking 的 L0 摘要 / L1 概览 / L2 原文是同一个思路。目录要有<strong>硬预算</strong>：超限就报错并要求合并，不静默截断。</p>
+  </div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card">
+        <label class="qlabel" for="q-dir">问题</label>
+        <input type="text" id="q-dir" autocomplete="off">
+        <div class="presets" id="dir-presets"></div>
+        <div class="small" style="margin-top:8px"><span class="muted">问题里的关键词：</span><span class="chips" id="dir-kw" style="display:inline-flex"></span></div>
+      </div>
+      <div class="card">
+        <div class="ctl">
+          <label for="db-n">目录页硬预算 <span class="muted small">（字数）</span></label>
+          <input type="range" id="db-r" min="80" max="260" step="5" aria-label="目录预算滑块">
+          <input type="number" id="db-n" min="40" max="400" step="5">
+        </div>
+        <fieldset style="margin-bottom:6px">
+          <legend>超出预算时</legend>
+          <div class="seg" id="ov-seg">
+            <label><input type="radio" name="ov" value="error">报错并要求合并</label>
+            <label><input type="radio" name="ov" value="trunc">静默截断</label>
+          </div>
+        </fieldset>
+        <div class="row-btns">
+          <button type="button" class="btn" id="dir-merge"></button>
+          <button type="button" class="btn" id="dir-reset">恢复默认</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hdr"><h3>MEMORY.md 目录页 <span class="flag demo">示例数据</span></h3><span class="small muted" id="dir-size"></span></div>
+        <p class="small muted" style="margin:0 0 6px">每行只写“这页讲什么”，按最近更新排序。</p>
+        <div class="dir" id="dir-box"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="callout" id="dir-explain"></div>
+      <div class="card">
+        <h3>agent 的导航过程（规则模拟）</h3>
+        <ol class="steps" id="dir-steps"></ol>
+      </div>
+      <div class="card">
+        <h3>读进上下文的字数</h3>
+        <div class="costbars" id="dir-cost"></div>
+        <p class="small muted" style="margin:8px 0 0">“全部加载”= 目录 + 所有主题页一次塞进上下文。主题页越多，差距越大。</p>
+      </div>
+      <div class="card">
+        <div class="hdr"><h3>主题页</h3><span class="small muted">蓝框 = 本次打开的页</span></div>
+        <div id="dir-pages"></div>
+      </div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px">简化假设：主题页、日记都是虚构示例。“导航”是写死的规则：先按问题关键词匹配目录行，打开命中的页（最多 3 页）；再对打开的页，若某个 <code>[[链接]]</code> 所在的句子含问题关键词，就顺着链接多走一跳。真实 agent 由模型自己决定开哪页。字数 ≈ token 只是示意。</p>
+</section>
+
+<footer>Agent 记忆原理系列 · 第 5 章 · 示例数据，简化模型</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 通用工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function S(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function f3(x) { return x.toFixed(3); }
+  function txt(parent, s) { parent.appendChild(document.createTextNode(s)); }
+  function th(tr, text, cls) { var e = H('th', cls || null, text, tr); e.scope = 'col'; return e; }
+  function len(s) { return Array.from(s).length; }
+  // 贪心最长匹配：从文本里找出词表中的词（不重叠）
+  function lexMatch(text, words) {
+    var maxL = 1; words.forEach(function (w) { maxL = Math.max(maxL, len(w)); });
+    var set = {}; words.forEach(function (w) { set[w] = 1; });
+    var cs = Array.from(text), out = [], i = 0;
+    while (i < cs.length) {
+      var hit = 0;
+      for (var L = Math.min(maxL, cs.length - i); L >= 1; L--) {
+        var w = cs.slice(i, i + L).join('');
+        if (set[w]) { if (out.indexOf(w) < 0) out.push(w); hit = L; break; }
+      }
+      i += hit || 1;
+    }
+    return out;
+  }
+  // 在原文里高亮若干子串
+  function highlight(parent, text, toks) {
+    var chars = Array.from(text), on = new Array(chars.length);
+    (toks || []).forEach(function (t) {
+      var tc = Array.from(t); if (!tc.length) return;
+      for (var i = 0; i + tc.length <= chars.length; i++) {
+        var ok = true;
+        for (var j = 0; j < tc.length; j++) if (chars[i + j] !== tc[j]) { ok = false; break; }
+        if (ok) for (var j2 = 0; j2 < tc.length; j2++) on[i + j2] = true;
+      }
+    });
+    var buf = '', cur = false;
+    function flush() { if (!buf) return; if (cur) H('mark', null, buf, parent); else txt(parent, buf); buf = ''; }
+    chars.forEach(function (c, i) { var v = !!on[i]; if (v !== cur) { flush(); cur = v; } buf += c; });
+    flush();
+  }
+  function bindRange(rid, nid, get, set, lo, hi, digits) {
+    var r = $(rid), n = $(nid);
+    function sync() { var v = get(); r.value = v; n.value = digits != null ? v.toFixed(digits) : v; }
+    r.addEventListener('input', function () { set(+r.value); sync(); renderAll(); });
+    n.addEventListener('change', function () { var v = parseFloat(n.value); if (!isFinite(v)) v = get(); set(clamp(v, lo, hi)); sync(); renderAll(); });
+    return sync;
+  }
+
+  /* =====================================================================
+     实验 1：知识图 + 个性化 PageRank
+     ===================================================================== */
+  // 节点：名字、别名（用于从问题里识别种子）、坐标（SVG viewBox 560×470）
+  var NODES = [
+    { n: '小林', alias: ['小林'], x: 170, y: 95 },
+    { n: '《远山》', alias: ['远山'], x: 62, y: 42 },
+    { n: '豆豆', alias: ['豆豆', '柯基'], x: 62, y: 190 },
+    { n: '安心宠物医院', alias: ['安心宠物医院', '安心医院'], x: 215, y: 222 },
+    { n: '和平里北街', alias: ['和平里北街', '和平里'], x: 92, y: 322 },
+    { n: '橘子', alias: ['橘子'], x: 262, y: 345 },
+    { n: '爱宠诊所', alias: ['爱宠诊所'], x: 420, y: 395 },
+    { n: '新家', alias: ['新家'], x: 420, y: 272 },
+    { n: '望京', alias: ['望京'], x: 318, y: 262 },
+    { n: '阿杰', alias: ['阿杰'], x: 510, y: 340 },
+    { n: '旧家', alias: ['旧家', '搬家前', '以前住'], x: 372, y: 112 },
+    { n: '长青路 7 号', alias: ['长青路'], x: 462, y: 48 },
+    { n: '周房东', alias: ['周房东', '房东'], x: 500, y: 165 }
+  ];
+  var NIDX = {}; NODES.forEach(function (d, i) { NIDX[d.n] = i; });
+
+  // 段落 + 建索引时（离线）抽出的三元组（手写的示例“抽取结果”）
+  var PASSAGES = [
+    { id: 'P1', when: '3 个月前', text: '小林说她家豆豆一直在安心宠物医院看病，就在和平里北街，推荐我也带橘子去。',
+      tr: [['小林', '推荐', '安心宠物医院'], ['小林', '养了', '豆豆'], ['豆豆', '就诊于', '安心宠物医院'], ['安心宠物医院', '位于', '和平里北街'], ['橘子', '被推荐去', '安心宠物医院']] },
+    { id: 'P2', when: '半年前', text: '搬家前我住在长青路 7 号，房东姓周。',
+      tr: [['旧家', '地址是', '长青路 7 号'], ['长青路 7 号', '房东', '周房东']] },
+    { id: 'P3', when: '上周', text: '新家楼下有家宠物医院叫爱宠诊所，带橘子去剪了指甲。',
+      tr: [['爱宠诊所', '位于', '新家'], ['橘子', '剪指甲于', '爱宠诊所']] },
+    { id: 'P4', when: '两个月前', text: '小林推荐的电影《远山》挺好看。',
+      tr: [['小林', '推荐', '《远山》']] },
+    { id: 'P5', when: '半年前', text: '从旧家搬到新家那天下了大雨。',
+      tr: [['旧家', '搬到', '新家']] },
+    { id: 'P6', when: '一个月前', text: '阿杰来新家吃饭，说望京这边馆子多。',
+      tr: [['阿杰', '来过', '新家'], ['新家', '位于', '望京']] }
+  ];
+  // 邻接表（无向、等权、去重）
+  var ADJ = NODES.map(function () { return []; });
+  var EDGES = [];
+  PASSAGES.forEach(function (p) {
+    p.ents = [];
+    p.tr.forEach(function (t) {
+      var a = NIDX[t[0]], b = NIDX[t[2]];
+      [a, b].forEach(function (x) { if (p.ents.indexOf(x) < 0) p.ents.push(x); });
+      if (ADJ[a].indexOf(b) < 0) { ADJ[a].push(b); ADJ[b].push(a); EDGES.push({ a: a, b: b, rel: t[1], pid: p.id }); }
+    });
+  });
+
+  // 平铺检索用的小词表：实体名、别名，加几个常用词
+  var FLAT_LEX = ['推荐', '宠物医院', '医院', '远', '近', '搬家', '剪指甲', '指甲', '电影', '吃饭', '地址', '住', '押金', '那家'];
+  NODES.forEach(function (d) { FLAT_LEX.push(d.n); d.alias.forEach(function (a) { FLAT_LEX.push(a); }); });
+  FLAT_LEX = FLAT_LEX.filter(function (w) { return w !== '那家'; });
+
+  var PPR_PRESETS = [
+    { q: '小林推荐的那家宠物医院，离我旧家远吗？', target: ['P1', 'P2'], distract: ['P3', 'P4'] },
+    { q: '橘子去过哪些宠物医院？', target: ['P1', 'P3'], distract: [] },
+    { q: '最近有点累。', target: [], distract: [] }
+  ];
+
+  var DEF1 = { q: PPR_PRESETS[0].q, alpha: 0.5, iter: 31, k: 2 };
+  var s1 = { q: DEF1.q, alpha: DEF1.alpha, iter: DEF1.iter, k: DEF1.k, manualSeeds: null, hl: null };
+
+  function autoSeeds(q) {
+    var out = [];
+    NODES.forEach(function (d, i) { if (d.alias.some(function (a) { return q.indexOf(a) >= 0; })) out.push(i); });
+    return out;
+  }
+  function seeds() { return s1.manualSeeds ? s1.manualSeeds.slice() : autoSeeds(s1.q); }
+  function pprCompute(sd, alpha, iters) {
+    var n = NODES.length, e = new Array(n).fill(0);
+    sd.forEach(function (i) { e[i] = 1 / sd.length; });
+    var pi = e.slice();
+    var T = iters >= 31 ? 300 : iters;
+    for (var t = 0; t < T; t++) {
+      var nx = e.map(function (v) { return alpha * v; });
+      for (var i = 0; i < n; i++) {
+        if (!pi[i]) continue;
+        var d = ADJ[i].length;
+        for (var j = 0; j < d; j++) nx[ADJ[i][j]] += (1 - alpha) * pi[i] / d;
+      }
+      pi = nx;
+    }
+    return pi;
+  }
+  function preset1() { for (var i = 0; i < PPR_PRESETS.length; i++) if (PPR_PRESETS[i].q === s1.q.trim()) return PPR_PRESETS[i]; return null; }
+  function role1(pid) {
+    var p = preset1(); if (!p) return null;
+    if (p.target.indexOf(pid) >= 0) return 'target';
+    if (p.distract.indexOf(pid) >= 0) return 'distract';
+    return null;
+  }
+  function rankBy(scores) {
+    var arr = PASSAGES.map(function (p, i) { return { i: i, s: scores[i] }; });
+    arr.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+    return arr;
+  }
+
+  function drawGraph(pi, sd) {
+    var svg = $('graph'); clear(svg);
+    svg.setAttribute('viewBox', '0 0 560 470');
+    var mx = 0; pi.forEach(function (v) { if (v > mx) mx = v; });
+    var hlP = s1.hl != null ? PASSAGES[s1.hl] : null;
+    var gE = S('g', null, svg);
+    EDGES.forEach(function (ed) {
+      var A = NODES[ed.a], B = NODES[ed.b];
+      var on = hlP && hlP.tr.some(function (t) { return (NIDX[t[0]] === ed.a && NIDX[t[2]] === ed.b) || (NIDX[t[0]] === ed.b && NIDX[t[2]] === ed.a); });
+      var l = S('line', { x1: A.x, y1: A.y, x2: B.x, y2: B.y, 'class': 'g-edge' + (on ? ' on' : '') }, gE);
+      var tt = S('title', null, l); tt.textContent = A.n + ' —' + ed.rel + '→ ' + B.n + '（来自 ' + ed.pid + '）';
+    });
+    NODES.forEach(function (d, i) {
+      var v = pi[i], rel = mx > 0 ? v / mx : 0;
+      var r = 9 + 19 * Math.sqrt(rel);
+      var isSeed = sd.indexOf(i) >= 0;
+      var isHl = hlP && hlP.ents.indexOf(i) >= 0;
+      var g = S('g', { 'class': 'g-node' + (isSeed ? ' seed' : '') + (isHl ? ' hl' : ''), tabindex: '0', role: 'button',
+        'aria-pressed': isSeed ? 'true' : 'false', 'aria-label': d.n + '，π = ' + f3(v) + (isSeed ? '，种子，点击取消' : '，点击设为种子') }, svg);
+      S('circle', { cx: d.x, cy: d.y, r: r, 'class': 'base' }, g);
+      S('circle', { cx: d.x, cy: d.y, r: r, 'class': 'fill', 'fill-opacity': (0.12 + 0.88 * rel).toFixed(3) }, g);
+      S('circle', { cx: d.x, cy: d.y, r: r, 'class': 'bg', fill: 'none' }, g);
+      var big = (svg.getBoundingClientRect().width || 600) < 470;
+      var t1 = S('text', { x: d.x, y: d.y + r + (big ? 24 : 17) }, g); t1.textContent = d.n;
+      var t2 = S('text', { x: d.x, y: d.y + r + (big ? 45 : 32), 'class': 'val' }, g); t2.textContent = f3(v);
+      if (big) { t1.style.fontSize = '25px'; t2.style.fontSize = '19px'; }
+      function toggle() {
+        var cur = seeds(), k = cur.indexOf(i);
+        if (k >= 0) cur.splice(k, 1); else cur.push(i);
+        cur.sort(function (a, b) { return a - b; });
+        s1.manualSeeds = cur;
+        renderPPR();
+      }
+      g.addEventListener('click', toggle);
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+  }
+
+  function passRow(parent, rank, p, score, scoreText, maxScore, hlToks, inTop, tie, alt) {
+    var r = role1(p.id);
+    var row = H('div', 'rl-row' + (r ? ' ' + r : '') + (inTop ? '' : ' cut'), null, parent);
+    H('div', 'rl-rank', String(rank), row);
+    var body = H('div', 'rl-body', null, row);
+    H('span', 'mid', p.id + ' · ' + p.when, body);
+    var t = H('span', null, null, body);
+    highlight(t, p.text, hlToks);
+    if (r === 'target') H('span', 'badge target', '要找的', body);
+    else if (r === 'distract') H('span', 'badge distract', '像但不是', body);
+    if (tie) H('span', 'badge', '并列', body);
+    var bar = H('div', 'bar' + (alt ? ' alt' : ''), null, body);
+    bar.style.width = (maxScore > 0 && score > 0 ? Math.max(1, 100 * score / maxScore) : 0).toFixed(1) + '%';
+    if (!(score > 0)) bar.style.minWidth = '0';
+    H('div', 'rl-score', scoreText, row);
+    row.tabIndex = 0;
+    var idx = PASSAGES.indexOf(p);
+    function on() { if (s1.hl !== idx) { s1.hl = idx; drawGraph(lastPi, lastSeeds); } }
+    function off() { if (s1.hl === idx) { s1.hl = null; drawGraph(lastPi, lastSeeds); } }
+    row.addEventListener('mouseenter', on); row.addEventListener('mouseleave', off);
+    row.addEventListener('focus', on); row.addEventListener('blur', off);
+    return { row: row, body: body };
+  }
+
+  var lastPi = [], lastSeeds = [];
+  function renderPPR() {
+    // 输入同步
+    var qi = $('q-ppr'); if (qi.value !== s1.q) qi.value = s1.q;
+    Array.prototype.forEach.call($('ppr-presets').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.textContent === s1.q.trim() ? 'true' : 'false'); });
+    $('iter-o').textContent = s1.iter >= 31 ? '收敛' : 't = ' + s1.iter;
+    $('iter-r').value = s1.iter;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="pprk"]'), function (r) { r.checked = +r.value === s1.k; });
+
+    var kws = lexMatch(s1.q, FLAT_LEX);
+    var kwBox = $('ppr-kw'); clear(kwBox);
+    if (!kws.length) H('span', 'chip miss', '（无）', kwBox);
+    kws.forEach(function (w) { H('span', 'chip hit', w, kwBox); });
+    var sd = seeds();
+    var sdBox = $('ppr-seeds'); clear(sdBox);
+    if (!sd.length) H('span', 'chip miss', '（没有识别出实体）', sdBox);
+    sd.forEach(function (i) { H('span', 'chip seed', NODES[i].n, sdBox); });
+    if (s1.manualSeeds) {
+      var rb = H('button', 'btn', '按问题重新识别', sdBox); rb.type = 'button';
+      rb.style.fontSize = '0.8rem'; rb.style.padding = '0 8px'; rb.style.borderRadius = '999px';
+      rb.addEventListener('click', function () { s1.manualSeeds = null; renderPPR(); });
+    }
+
+    var pi = pprCompute(sd, s1.alpha, s1.iter);
+    lastPi = pi; lastSeeds = sd;
+    var tot = pi.reduce(function (a, b) { return a + b; }, 0);
+    $('g-sub').textContent = 'α = ' + s1.alpha.toFixed(2) + (s1.iter >= 31 ? '，已收敛' : '，第 ' + s1.iter + ' 步') + (sd.length ? '，Σπ = ' + tot.toFixed(2) : '');
+    drawGraph(pi, sd);
+
+    // 平铺检索
+    var flatScores = PASSAGES.map(function (p) { return kws.filter(function (w) { return p.text.indexOf(w) >= 0; }).length; });
+    var flatRank = rankBy(flatScores);
+    var fl = $('flat-list'); clear(fl);
+    var fMax = flatRank.length ? flatRank[0].s : 0;
+    var fK = flatRank[s1.k - 1] ? flatRank[s1.k - 1].s : 0;
+    flatRank.forEach(function (e, r) {
+      var p = PASSAGES[e.i];
+      var hitW = kws.filter(function (w) { return p.text.indexOf(w) >= 0; });
+      var inTop = r < s1.k && e.s > 0;
+      var tie = fK > 0 && flatRank[s1.k] && flatRank[s1.k].s === fK && e.s === fK;
+      var out = passRow(fl, r + 1, p, e.s, String(e.s), fMax, hitW, inTop, tie, true);
+      H('div', 'ents', hitW.length ? '命中：' + hitW.join('、') : '一个问题词都没命中', out.body);
+    });
+
+    // PPR
+    var pScores = PASSAGES.map(function (p) { return p.ents.reduce(function (s, i) { return s + pi[i]; }, 0); });
+    var pRank = rankBy(pScores);
+    var pl = $('ppr-list'); clear(pl);
+    var pMax = pRank.length ? pRank[0].s : 0;
+    var kth = pRank[s1.k - 1] ? pRank[s1.k - 1].s : 0;
+    var nextS = pRank[s1.k] ? pRank[s1.k].s : -1;
+    var boundaryTie = sd.length && Math.abs(kth - nextS) < 1e-9;
+    pRank.forEach(function (e, r) {
+      var p = PASSAGES[e.i];
+      var inTop = r < s1.k && e.s > 1e-12;
+      var tie = boundaryTie && Math.abs(e.s - kth) < 1e-9;
+      var out = passRow(pl, r + 1, p, e.s, f3(e.s), pMax, [], inTop, tie, false);
+      var en = H('div', 'ents', null, out.body);
+      p.ents.forEach(function (i, j) {
+        if (j) txt(en, ' + ');
+        var b = H(sd.indexOf(i) >= 0 ? 'b' : 'span', null, NODES[i].n + ' ' + f3(pi[i]), en);
+        if (sd.indexOf(i) >= 0) b.title = '种子';
+      });
+    });
+
+    // 节点表、三元组表
+    var nt = $('node-table'); clear(nt);
+    var hr = H('tr', null, null, H('thead', null, null, nt));
+    th(hr, '实体'); th(hr, '邻居数'); th(hr, 'π');
+    var tb = H('tbody', null, null, nt);
+    NODES.map(function (d, i) { return i; }).sort(function (a, b) { return pi[b] - pi[a] || a - b; }).forEach(function (i) {
+      var r = H('tr', sd.indexOf(i) >= 0 ? 'hl' : null, null, tb);
+      H('td', null, NODES[i].n + (sd.indexOf(i) >= 0 ? '（种子）' : ''), r);
+      H('td', null, String(ADJ[i].length), r);
+      H('td', null, f3(pi[i]), r);
+    });
+      // 解读
+    var ex = $('ppr-explain'); clear(ex);
+    ex.className = 'callout';
+    var pre = preset1();
+    var flatTop = flatRank.slice(0, s1.k).filter(function (e) { return e.s > 0; }).map(function (e) { return PASSAGES[e.i].id; });
+    var pprTop = pRank.slice(0, s1.k).filter(function (e) { return e.s > 1e-12; }).map(function (e) { return PASSAGES[e.i].id; });
+    function line(html) { var d = H('div', null, null, ex); d.style.marginTop = ex.childNodes.length > 1 ? '4px' : '0'; html.forEach(function (x) { if (typeof x === 'string') txt(d, x); else H(x[0], null, x[1], d); }); return d; }
+    if (!sd.length) {
+      ex.className = 'callout warn';
+      line([['strong', 'PPR 没处起步。'], '这句话里没有任何图中的实体，种子为空，所有节点得分都是 0。这就是第 5 章说的“闲聊很难落到实体种子上”——图检索在陪伴场景里基本无效的主要原因。平铺检索在这里也什么都找不到。']);
+      return;
+    }
+    if (pre && pre.target.length) {
+      var tg = pre.target;
+      var flatGot = tg.filter(function (t) { return flatTop.indexOf(t) >= 0; });
+      var pprGot = tg.filter(function (t) { return pprTop.indexOf(t) >= 0; });
+      line([['strong', '平铺检索前 ' + s1.k + '：'], (flatTop.join('、') || '（无）') + '。' + (flatGot.length === tg.length ? '要找的都在。' : '要找的 ' + tg.length + ' 条里只拿到 ' + flatGot.length + ' 条。')]);
+      if (pre === PPR_PRESETS[0]) line(['P2 原文里一个问题词都没有（写的是“搬家前我住在……”），字面得分永远是 0；P4 靠“小林推荐”和“远”（在《远山》里）挤了进来。']);
+      var tieNote = boundaryTie ? '（第 ' + s1.k + ' 名和第 ' + (s1.k + 1) + ' 名并列，谁进前 k 只是按编号排的）' : '';
+      line([['strong', 'PPR 前 ' + s1.k + '：'], (pprTop.join('、') || '（无）') + tieNote + '。' + (pprGot.length === tg.length && !boundaryTie ? '要找的都拿到了。' : '要找的拿到 ' + pprGot.length + ' 条。')]);
+      if (s1.iter === 0 || s1.alpha >= 0.999) {
+        ex.className = 'callout warn';
+        line([s1.iter === 0 ? 't = 0 时还没开始扩散，' : 'α = 1 时每一步都跳回种子，', '概率只停在种子上：凡是含种子的段落都同分，扩散没起作用（相当于把扩散跳数设成 0）。']);
+      } else if (pprGot.length === tg.length && !boundaryTie) {
+        ex.className = 'callout good';
+        var noise = pRank.slice(0, s1.k).map(function (e) { return PASSAGES[e.i].id; }).filter(function (id) { return tg.indexOf(id) < 0; });
+        var runner = pRank[s1.k] ? PASSAGES[pRank[s1.k].i].id + '（' + f3(pRank[s1.k].s) + '）' : '';
+        line(['两个种子各自扩散，P1、P2 里的其他实体都离种子很近，所以排在前面' + (runner ? '；紧随其后的是 ' + runner : '') + '。' + (noise.length ? '前 k 里还混进了 ' + noise.join('、') + '：k 越大，噪音越多。' : '')]);
+      } else {
+        ex.className = 'callout warn';
+        var bad = pRank.slice(0, s1.k).map(function (e) { return PASSAGES[e.i].id; }).filter(function (id) { return tg.indexOf(id) < 0; });
+        line([s1.alpha <= 0.1 ? 'α 太小，概率扩散得太远：' : '', bad.length ? bad.join('、') + ' 挤进了前 k。' : '', s1.alpha <= 0.1 ? '离种子好几跳的节点也分到了概率，和问题无关的段落被抬了起来——这就是扩散带来的噪音。' : '换一个 α 或 k 试试。']);
+      }
+    } else {
+      line([['strong', '平铺检索前 ' + s1.k + '：'], (flatTop.join('、') || '（无）') + '；', ['strong', 'PPR 前 ' + s1.k + '：'], (pprTop.join('、') || '（无）') + '。']);
+      line(['自己改问题时，种子按实体名 / 别名的字面匹配识别；也可以直接点图里的节点增删种子。']);
+    }
+
+  }
+
+  function renderTriples() {
+    var t = $('triple-table'); clear(t);
+    var hr = H('tr', null, null, H('thead', null, null, t));
+    th(hr, '来自'); th(hr, '主体', 'txt'); th(hr, '关系', 'txt'); th(hr, '客体', 'txt');
+    var tb = H('tbody', null, null, t);
+    PASSAGES.forEach(function (p) {
+      p.tr.forEach(function (x) {
+        var r = H('tr', null, null, tb);
+        H('td', null, p.id, r); H('td', 'txt', x[0], r); H('td', 'txt', x[1], r); H('td', 'txt', x[2], r);
+      });
+    });
+  }
+
+  // 控件
+  (function initPPR() {
+    var box = $('ppr-presets');
+    H('span', 'small muted', '试试：', box).style.alignSelf = 'center';
+    PPR_PRESETS.forEach(function (p) {
+      var b = H('button', 'btn', p.q, box); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { s1.q = p.q; s1.manualSeeds = null; renderPPR(); });
+    });
+    $('q-ppr').addEventListener('input', function () { s1.q = $('q-ppr').value; s1.manualSeeds = null; renderPPR(); });
+    var seg = $('k-seg');
+    [1, 2, 3, 4].forEach(function (k) {
+      var lb = H('label', null, null, seg); var inp = H('input', null, null, lb);
+      inp.type = 'radio'; inp.name = 'pprk'; inp.value = String(k);
+      txt(lb, 'k = ' + k);
+      inp.addEventListener('change', function () { s1.k = k; renderPPR(); });
+    });
+    $('iter-r').addEventListener('input', function () { s1.iter = +$('iter-r').value; renderPPR(); });
+  })();
+  var syncAlpha = bindRange('alpha-r', 'alpha-n', function () { return s1.alpha; }, function (v) { s1.alpha = Math.round(v * 100) / 100; }, 0.05, 1, 2);
+  $('ppr-reset').addEventListener('click', function () { s1.alpha = DEF1.alpha; s1.iter = DEF1.iter; s1.k = DEF1.k; syncAlpha(); renderPPR(); });
+
+  /* =====================================================================
+     实验 2：关键词触发（World Info）
+     ===================================================================== */
+  var ENTRIES = [
+    { id: 'xl', name: '小林', keys: ['小林'], order: 80, content: '小林：用户的大学同学，养了一只柯基叫豆豆，豆豆常去安心宠物医院。' },
+    { id: 'jj', name: '旧家', keys: ['旧家', '搬家前'], order: 75, content: '旧家：长青路 7 号，房东姓周，押金还没退。' },
+    { id: 'ax', name: '安心宠物医院', keys: ['安心宠物医院', '安心医院'], order: 70, content: '安心宠物医院：在和平里北街，周一休息。' },
+    { id: 'jz', name: '橘子', keys: ['橘子', '猫'], order: 60, content: '橘子：用户的橘猫，三岁，只吃鸡肉味冻干。' },
+    { id: 'xj', name: '新家', keys: ['新家', '望京'], order: 50, content: '新家：在望京，离公司二十分钟。' },
+    { id: 'dd', name: '豆豆', keys: ['豆豆', '柯基'], order: 40, content: '豆豆：小林家的柯基，五岁，怕打雷。' },
+    { id: 'ys2', name: '饮食 · 聚餐', keys: ['聚餐', '川菜'], group: '饮食', order: 35, content: '聚餐：和朋友吃饭常去川菜馆。' },
+    { id: 'ys1', name: '饮食 · 日常', keys: ['吃'], group: '饮食', order: 30, content: '饮食：用户不吃香菜，爱吃辣。' }
+  ];
+  var DEFAULT_CHAT = [
+    { who: '用户', t: '我家猫最近胃口不太好。' },
+    { who: '助手', t: '可以先观察两天，换个口味试试。' },
+    { who: '用户', t: '周末想带它去看看医生。' },
+    { who: '助手', t: '好，要我帮你找附近的宠物医院吗？' },
+    { who: '用户', t: '小林推荐的那家宠物医院，离我旧家远吗？' }
+  ];
+  var WI_PRESETS = [
+    { t: '动物园的熊猫好可爱。', tip: '误触' },
+    { t: '我以前住的地方附近有宠物医院吗？', tip: '漏触' },
+    { t: '那只柯基的主人推荐过一家医院。', tip: '递归两层' },
+    { t: '晚上和阿杰去吃川菜吧。', tip: '分组' }
+  ];
+  // 会造成误触的词（只用于页面上的解读文字）
+  var TRAPS = { '猫': ['熊猫', '猫头鹰', '猫眼'], '吃': ['吃惊', '吃亏', '口吃'] };
+  var DEF2 = { depth: 2, rec: true, recDepth: 2, budget: 80 };
+  var s2 = { chat: DEFAULT_CHAT.slice(), depth: DEF2.depth, rec: DEF2.rec, recDepth: DEF2.recDepth, budget: DEF2.budget };
+
+  function findKey(text, keys) { for (var i = 0; i < keys.length; i++) if (text.indexOf(keys[i]) >= 0) return keys[i]; return null; }
+  function context(text, key) {
+    var i = text.indexOf(key), cs = Array.from(text);
+    var pre = Array.from(text.slice(0, i)).length, kl = len(key);
+    var a = Math.max(0, pre - 1), b = Math.min(cs.length, pre + kl + 1);
+    return cs.slice(a, b).join('');
+  }
+  function runWI() {
+    var n = s2.chat.length, from = Math.max(0, n - s2.depth);
+    var act = {}; // id -> {level, src, key, msg}
+    ENTRIES.forEach(function (en) {
+      for (var m = n - 1; m >= from; m--) {
+        var k = findKey(s2.chat[m].t, en.keys);
+        if (k) { act[en.id] = { level: 0, key: k, msg: m, ctx: context(s2.chat[m].t, k) }; break; }
+      }
+    });
+    if (s2.rec) {
+      for (var L = 1; L <= s2.recDepth; L++) {
+        var newly = [];
+        ENTRIES.forEach(function (src) {
+          if (!act[src.id] || act[src.id].level !== L - 1) return;
+          ENTRIES.forEach(function (en) {
+            if (act[en.id] || newly.some(function (x) { return x.id === en.id; })) return;
+            var k = findKey(src.content, en.keys);
+            if (k) newly.push({ id: en.id, info: { level: L, key: k, src: src.id, ctx: context(src.content, k) } });
+          });
+        });
+        newly.forEach(function (x) { act[x.id] = x.info; });
+        if (!newly.length) break;
+      }
+    }
+    // 分组：同组只留优先级最高的一条
+    var groupWin = {};
+    ENTRIES.forEach(function (en) {
+      if (!act[en.id] || !en.group) return;
+      if (!groupWin[en.group] || ENTRIES.filter(function (x) { return x.id === groupWin[en.group]; })[0].order < en.order) groupWin[en.group] = en.id;
+    });
+    // 预算：按优先级从高到低放，放不下就停，剩下的全部丢弃
+    var used = 0, full = false, res = {};
+    ENTRIES.slice().sort(function (a, b) { return b.order - a.order; }).forEach(function (en) {
+      var a = act[en.id];
+      if (!a) { res[en.id] = { st: 'off' }; return; }
+      if (en.group && groupWin[en.group] !== en.id) { res[en.id] = { st: 'grp', a: a, winner: groupWin[en.group] }; return; }
+      var c = len(en.content);
+      if (!full && used + c <= s2.budget) { used += c; res[en.id] = { st: 'in', a: a, cost: c }; }
+      else { full = true; res[en.id] = { st: 'cut', a: a, cost: c }; }
+    });
+    return { res: res, used: used, from: from };
+  }
+  function entryById(id) { return ENTRIES.filter(function (e) { return e.id === id; })[0]; }
+
+  function renderWI() {
+    var out = runWI(), res = out.res;
+    // 对话
+    var ch = $('wi-chat'); clear(ch);
+    var n = s2.chat.length;
+    $('wi-msgcount').textContent = '共 ' + n + ' 条，扫描最近 ' + Math.min(s2.depth, n) + ' 条';
+    s2.chat.forEach(function (m, i) {
+      var inScan = i >= out.from;
+      var row = H('div', 'msg ' + (inScan ? 'inscan' : 'outscan'), null, ch);
+      var w = H('div', 'who', m.who, row);
+      H('span', 'depth', inScan ? '扫描内' : '扫描外', w);
+      var keysHit = [];
+      if (inScan) ENTRIES.forEach(function (en) { var k = findKey(m.t, en.keys); if (k) keysHit.push(k); });
+      highlight(H('div', null, null, row), m.t, keysHit);
+    });
+    // 条目
+    var box = $('wi-entries'); clear(box);
+    var counts = { in: 0, cut: 0, grp: 0, off: 0 };
+    ENTRIES.forEach(function (en) {
+      var r = res[en.id]; counts[r.st]++;
+      var row = H('div', 'wi-row ' + r.st, null, box);
+      var top = H('div', null, null, row);
+      H('span', 'nm', en.name, top);
+      if (en.group) H('span', 'badge', '分组：' + en.group, top);
+      var badge = { in: ['注入', 'good'], cut: ['超预算，丢弃', 'bad'], grp: ['同组落选', 'warn'], off: ['未触发', ''] }[r.st];
+      H('span', 'badge ' + badge[1], badge[0], top);
+      H('div', 'small muted', '优先级 ' + en.order + ' · ' + len(en.content) + ' 字', row).style.textAlign = 'right';
+      var ks = H('div', 'keys', null, row); ks.style.gridColumn = '1 / -1';
+      txt(ks, '关键词：');
+      en.keys.forEach(function (k, j) {
+        if (j) txt(ks, '、');
+        if (r.a && r.a.key === k) H('mark', null, k, ks); else txt(ks, k);
+      });
+      H('div', 'ct', en.content, row);
+      if (r.a) {
+        var why;
+        if (r.a.level === 0) why = '对话第 ' + (r.a.msg + 1) + ' 条命中“' + r.a.key + '”' + (r.a.ctx !== r.a.key ? '（原文：“…' + r.a.ctx + '…”）' : '');
+        else why = '递归第 ' + r.a.level + ' 层：由「' + entryById(r.a.src).name + '」的内容命中“' + r.a.key + '”';
+        if (r.st === 'grp') why += '；但同组的「' + entryById(r.winner).name + '」优先级更高，同组只出一条';
+        if (r.st === 'cut') why += '；但预算已满，优先级更低的从这里开始全部丢弃';
+        H('div', 'why', why, row);
+      }
+    });
+    // 预算条
+    var bud = $('wi-budget'); clear(bud);
+    var cutCost = 0;
+    ENTRIES.forEach(function (en) { if (res[en.id].st === 'cut') cutCost += res[en.id].cost; });
+    var scale = Math.max(s2.budget, out.used + cutCost);
+    ENTRIES.slice().sort(function (a, b) { return b.order - a.order; }).forEach(function (en) {
+      var r = res[en.id];
+      if (r.st !== 'in' && r.st !== 'cut') return;
+      var sp = H('span', r.st === 'cut' ? 'over' : null, null, bud);
+      sp.style.width = (100 * r.cost / scale).toFixed(2) + '%';
+      sp.title = en.name + ' ' + r.cost + ' 字';
+    });
+    $('wi-budget-text').textContent = '已用 ' + out.used + ' / ' + s2.budget + ' 字' + (cutCost ? '，丢弃 ' + cutCost + ' 字（红色）' : '');
+    // prompt
+    var pr = $('wi-prompt');
+    var lines = ['[World Info]'];
+    ENTRIES.slice().sort(function (a, b) { return b.order - a.order; }).forEach(function (en) { if (res[en.id].st === 'in') lines.push(en.content); });
+    if (lines.length === 1) lines.push('（没有注入任何条目）');
+    lines.push('', '[对话]', '……', s2.chat[n - 1].who + '：' + s2.chat[n - 1].t);
+    pr.textContent = lines.join('\n');
+    // 解读
+    var ex = $('wi-explain'); clear(ex); ex.className = 'callout small';
+    var last = s2.chat[n - 1].t;
+    var notes = [];
+    var inc = ENTRIES.filter(function (en) { return res[en.id].st === 'in'; }).map(function (en) { return '「' + en.name + '」'; });
+    notes.push(['注入了 ' + inc.length + ' 条：' + (inc.join('') || '无') + '。全程只做字符串匹配，没有调用任何模型。']);
+    var recs = ENTRIES.filter(function (en) { return res[en.id].a && res[en.id].a.level > 0; });
+    if (recs.length) notes.push(['递归触发 = 手写的多跳：', recs.map(function (en) { var a = res[en.id].a; return '「' + entryById(a.src).name + '」→「' + en.name + '」'; }).join('，') + '。关系是写条目的人提前写好的。']);
+    var mis = ENTRIES.filter(function (en) { var a = res[en.id].a; return a && a.level === 0 && (TRAPS[a.key] || []).some(function (w) { return s2.chat[a.msg].t.indexOf(w) >= 0; }); });
+    mis.forEach(function (en) { var a = res[en.id].a; var w = TRAPS[a.key].filter(function (x) { return s2.chat[a.msg].t.indexOf(x) >= 0; })[0]; notes.push(['误触：', '单字关键词“' + a.key + '”在“' + w + '”里也算命中，把「' + en.name + '」拉了进来。短词、常用词做 key 很容易这样。']); });
+    if (last.indexOf('以前住') >= 0 && !(res.jj.a)) notes.push(['漏触：', '“以前住的地方”说的就是旧家，但条目只写了“旧家”“搬家前”两个关键词，同义说法完全触发不了。']);
+    var cut = ENTRIES.filter(function (en) { return res[en.id].st === 'cut'; });
+    if (cut.length) notes.push(['预算：', cut.map(function (en) { return '「' + en.name + '」'; }).join('') + '被触发了，但预算放不下，按优先级从低往高丢掉。']);
+    var grp = ENTRIES.filter(function (en) { return res[en.id].st === 'grp'; });
+    if (grp.length) notes.push(['分组：', grp.map(function (en) { return '「' + en.name + '」'; }).join('') + '和同组条目同时命中，同组只注入优先级最高的一条。']);
+    if (!s2.rec && (res.xl.a)) notes.push(['递归关闭：', '「小林」的内容里提到了豆豆和安心宠物医院，但不再继续触发。打开递归看看。']);
+    if (!res.jz.a && s2.chat.slice(0, out.from).some(function (m) { return m.t.indexOf('猫') >= 0; })) notes.push(['扫描深度：', '第 1 条提到了“猫”，但它在扫描范围外。把扫描深度调大，「橘子」就会被触发。']);
+    notes.forEach(function (nn, i) {
+      var d = H('div', null, null, ex); if (i) d.style.marginTop = '4px';
+      if (nn.length > 1) { H('strong', null, nn[0], d); txt(d, nn[1]); } else txt(d, nn[0]);
+    });
+    // 控件状态
+    $('rd-r').disabled = $('rd-n').disabled = !s2.rec;
+    $('rec-on').checked = s2.rec;
+  }
+  function sendMsg(t) {
+    t = String(t || '').trim(); if (!t) return;
+    s2.chat.push({ who: '用户', t: t.slice(0, 120) });
+    if (s2.chat.length > 12) s2.chat.shift();
+    renderWI();
+  }
+  (function initWI() {
+    $('wi-send').addEventListener('click', function () { sendMsg($('wi-input').value); $('wi-input').value = ''; });
+    $('wi-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendMsg($('wi-input').value); $('wi-input').value = ''; } });
+    var box = $('wi-presets');
+    H('span', 'small muted', '发一句试试：', box).style.alignSelf = 'center';
+    WI_PRESETS.forEach(function (p) {
+      var b = H('button', 'btn', p.t, box); b.type = 'button'; b.title = p.tip;
+      H('span', 'badge', p.tip, b);
+      b.addEventListener('click', function () { sendMsg(p.t); });
+    });
+    $('wi-reset').addEventListener('click', function () { s2.chat = DEFAULT_CHAT.slice(); renderWI(); });
+    $('rec-on').addEventListener('change', function () { s2.rec = $('rec-on').checked; renderWI(); });
+  })();
+  var syncSD = bindRange('sd-r', 'sd-n', function () { return s2.depth; }, function (v) { s2.depth = Math.round(v); }, 1, 8);
+  var syncRD = bindRange('rd-r', 'rd-n', function () { return s2.recDepth; }, function (v) { s2.recDepth = Math.round(v); }, 1, 3);
+  var syncBud = bindRange('bud-r', 'bud-n', function () { return s2.budget; }, function (v) { s2.budget = Math.round(v); }, 20, 400);
+
+  /* =====================================================================
+     实验 3：目录页 + 主题页
+     ===================================================================== */
+  var PAGES = [
+    { name: '橘子', upd: '11-20', desc: '橘猫橘子：饮食、就医、剪指甲', body: '三岁的橘猫，只吃鸡肉味冻干。上周在新家楼下的爱宠诊所剪了指甲。打疫苗去的是 [[安心宠物医院]]。', cite: '日记 11-14 第 2 段；日记 03-12 第 1 段', from: '03-12、11-14 的日记', trig: '橘子、猫' },
+    { name: '新家', upd: '11-18', desc: '望京的新家：通勤、周边', body: '在望京，离公司二十分钟。楼下有家爱宠诊所。阿杰来吃过饭。从 [[旧家]] 搬来那天下了大雨。', cite: '日记 05-21；日记 11-16 第 3 段', from: '05-21、11-16 的日记', trig: '新家、望京' },
+    { name: '小林', upd: '11-02', desc: '大学同学小林：近况、她推荐过的东西', body: '大学同学，养了一只柯基叫豆豆。推荐过 [[安心宠物医院]]，豆豆一直在那看病。还推荐过电影《远山》。', cite: '日记 08-14 第 3 段；日记 09-02 第 1 段', from: '08-14、09-02 的日记', trig: '小林' },
+    { name: '阿杰', upd: '10-25', desc: '朋友阿杰：生日、帮过的忙', body: '生日在 8 月。搬家那天开车来帮过忙。最近也在找房子。', cite: '日记 05-21；日记 10-25 第 2 段', from: '05-21、10-25 的日记', trig: '阿杰' },
+    { name: '面试', upd: '10-21', desc: '下周二产品经理面试的准备', body: '上午十点在望京，要带作品集；二面考一道数据分析题。', cite: '日记 10-21 第 1 段', from: '10-21 的日记', trig: '面试' },
+    { name: '日语学习', upd: '10-09', desc: '日语 N3 备考进度', body: '报了 12 月的 N3，每天通勤路上背 20 个单词。', cite: '日记 10-09 第 2 段', from: '10-09 的日记', trig: '日语' },
+    { name: '安心宠物医院', upd: '08-14', desc: '小林推荐的宠物医院：地址、营业时间', body: '在和平里北街，周一休息。[[小林]] 家的豆豆一直在这里看病。', cite: '日记 08-14 第 3 段', from: '08-14 的日记', trig: '安心医院' },
+    { name: '旧家', upd: '05-20', desc: '搬家前的住处：地址、房东、押金', body: '长青路 7 号，住了三年。房东姓周，押金还没退。后来搬到了 [[新家]]。', cite: '日记 05-20 第 1 段', from: '05-20 的日记', trig: '旧家、搬家前' }
+  ];
+  var MERGED = [
+    PAGES[0],
+    { name: '住处', upd: '11-18', desc: '新家（望京）和旧家（长青路）', body: '新家在望京，离公司二十分钟，楼下有家爱宠诊所。旧家在长青路 7 号，住了三年，房东姓周，押金还没退。', cite: '日记 05-20 第 1 段；日记 05-21；日记 11-16 第 3 段', from: '由「新家」「旧家」合并', trig: '新家、旧家、搬家前' },
+    PAGES[2], PAGES[3],
+    { name: '工作与学习', upd: '10-21', desc: '面试准备、日语 N3', body: '下周二上午十点在望京面试，要带作品集。报了 12 月的日语 N3。', cite: '日记 10-09 第 2 段；日记 10-21 第 1 段', from: '由「面试」「日语学习」合并', trig: '面试、日语' },
+    PAGES[6]
+  ];
+  // 所合并页面 -> 新页名
+  var MERGE_MAP = { '新家': '住处', '旧家': '住处', '面试': '工作与学习', '日语学习': '工作与学习' };
+  var DIR_LEX = ['小林', '推荐', '宠物医院', '医院', '旧家', '新家', '远', '押金', '橘子', '剪指甲', '指甲', '面试', '日语', '阿杰', '望京', '房东', '生日', '豆豆', '住'];
+  var DIR_PRESETS = [
+    { q: '小林推荐的那家宠物医院，离我旧家远吗？', need: ['安心宠物医院', '旧家'] },
+    { q: '旧家的押金退了吗？', need: ['旧家'] },
+    { q: '橘子在哪剪的指甲？', need: ['橘子'] }
+  ];
+  var DEF3 = { q: DIR_PRESETS[0].q, budget: 200, ov: 'error', merged: false };
+  var s3 = { q: DEF3.q, budget: DEF3.budget, ov: DEF3.ov, merged: DEF3.merged };
+
+  function dirLine(p) { return '[[' + p.name + ']] ' + p.desc; }
+  function pagesNow() { return s3.merged ? MERGED : PAGES; }
+  function pageByName(name) { var ps = pagesNow(); for (var i = 0; i < ps.length; i++) if (ps[i].name === name) return ps[i]; return null; }
+  function sentences(body) { return body.split(/(?<=[。！？])/); }
+  function linksIn(s) { var out = [], re = /\[\[([^\]]+)\]\]/g, m; while ((m = re.exec(s))) out.push(m[1]); return out; }
+
+  function navigate() {
+    var ps = pagesNow();
+    var kws = lexMatch(s3.q, DIR_LEX);
+    var lines = ps.map(function (p) { return { p: p, text: dirLine(p), n: len(dirLine(p)) }; });
+    var total = lines.reduce(function (a, l) { return a + l.n + 1; }, 0) - 1; // 行之间的换行
+    var over = total > s3.budget;
+    var visible = lines.slice(), dropped = [];
+    if (over && s3.ov === 'trunc') {
+      var used = 0; visible = [];
+      lines.forEach(function (l) { var add = (visible.length ? 1 : 0) + l.n; if (used + add <= s3.budget && dropped.length === 0) { used += add; visible.push(l); } else dropped.push(l); });
+    }
+    var res = { kws: kws, lines: lines, total: total, over: over, visible: visible, dropped: dropped, steps: [], opened: [], blocked: false };
+    if (over && s3.ov === 'error') { res.blocked = true; return res; }
+    var dirCost = visible.reduce(function (a, l) { return a + l.n + 1; }, 0) - (visible.length ? 1 : 0);
+    res.dirCost = dirCost;
+    res.steps.push({ t: '读目录页 MEMORY.md（' + visible.length + ' 行）', cost: dirCost });
+    // 目录行匹配
+    var scored = visible.map(function (l) {
+      var hits = kws.filter(function (w) { return l.text.indexOf(w) >= 0; });
+      return { l: l, hits: hits };
+    }).filter(function (x) { return x.hits.length; });
+    scored.sort(function (a, b) { return b.hits.length - a.hits.length; });
+    scored = scored.slice(0, 3);
+    res.hitLines = scored.map(function (x) { return x.l.p.name; });
+    if (!scored.length) res.steps.push({ t: '目录里没有一行和问题关键词对得上，什么页都没开', cost: 0 });
+    scored.forEach(function (x) {
+      var c = len(x.l.p.body);
+      res.opened.push(x.l.p.name);
+      res.steps.push({ t: '目录行命中“' + x.hits.join('”“') + '” → 打开 [[' + x.l.p.name + ']]', cost: c });
+    });
+    // 顺链接多走一跳
+    var follow = [];
+    res.opened.slice().forEach(function (nm) {
+      var p = pageByName(nm);
+      sentences(p.body).forEach(function (sn) {
+        linksIn(sn).forEach(function (lk) {
+          var target = pageByName(lk) ? lk : (MERGE_MAP[lk] && pageByName(MERGE_MAP[lk]) ? MERGE_MAP[lk] : null);
+          if (!target || res.opened.indexOf(target) >= 0 || follow.some(function (f) { return f.to === target; })) return;
+          var hits = kws.filter(function (w) { return sn.replace(/\[\[|\]\]/g, '').indexOf(w) >= 0; });
+          if (hits.length) follow.push({ from: nm, to: target, hits: hits });
+        });
+      });
+    });
+    follow.forEach(function (f) {
+      res.opened.push(f.to);
+      res.steps.push({ t: '[[' + f.from + ']] 里的链接所在句子含“' + f.hits.join('”“') + '” → 顺着链接打开 [[' + f.to + ']]' + (res.dropped.some(function (d) { return d.p.name === f.to; }) ? '（它已被截出目录，是链接救回来的）' : ''), cost: len(pageByName(f.to).body) });
+    });
+    res.readCost = res.steps.reduce(function (a, s) { return a + s.cost; }, 0);
+    res.allCost = total + pagesNow().reduce(function (a, p) { return a + len(p.body); }, 0);
+    return res;
+  }
+  function preset3() { for (var i = 0; i < DIR_PRESETS.length; i++) if (DIR_PRESETS[i].q === s3.q.trim()) return DIR_PRESETS[i]; return null; }
+  function hasPage(opened, name) { return opened.indexOf(name) >= 0 || (MERGE_MAP[name] && opened.indexOf(MERGE_MAP[name]) >= 0); }
+
+  function renderDir() {
+    var qi = $('q-dir'); if (qi.value !== s3.q) qi.value = s3.q;
+    Array.prototype.forEach.call($('dir-presets').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.textContent === s3.q.trim() ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="ov"]'), function (r) { r.checked = r.value === s3.ov; });
+    $('dir-merge').textContent = s3.merged ? '撤销合并' : '合并主题页（新家 + 旧家 → 住处；面试 + 日语学习 → 工作与学习）';
+    var R = navigate();
+    var kb = $('dir-kw'); clear(kb);
+    if (!R.kws.length) H('span', 'chip miss', '（无）', kb);
+    R.kws.forEach(function (w) { H('span', 'chip hit', w, kb); });
+    $('dir-size').textContent = R.total + ' / ' + s3.budget + ' 字' + (R.over ? '（超出 ' + (R.total - s3.budget) + '）' : '');
+    $('dir-size').style.color = R.over ? 'var(--bad-text)' : '';
+    // 目录
+    var db = $('dir-box'); clear(db);
+    R.lines.forEach(function (l) {
+      var isDrop = R.dropped.indexOf(l) >= 0;
+      var d = H('div', isDrop ? 'dropped' : ((R.hitLines || []).indexOf(l.p.name) >= 0 ? 'hit' : null), l.text, db);
+      if (isDrop) d.title = '被静默截断';
+    });
+    if (R.dropped.length) H('div', 'muted', '（以上划线的 ' + R.dropped.length + ' 行被静默截掉，agent 看不到，也没人知道）', db);
+    // 步骤
+    var st = $('dir-steps'); clear(st);
+    var ex = $('dir-explain'); clear(ex);
+    var pre = preset3();
+    if (R.blocked) {
+      ex.className = 'callout bad';
+      H('strong', null, '整理任务报错：', ex);
+      txt(ex, '目录页 ' + R.total + ' 字，超过硬预算 ' + s3.budget + ' 字。写入被拒绝，要求先合并相近的主题页' + (s3.merged ? '（已经合并过了，还超就得再合并或提高预算）' : '') + '。');
+      var d2 = H('div', null, '问题被看见了：不会有哪一页悄悄从目录里消失。点上面的“合并主题页”试试，或改成“静默截断”对比。', ex); d2.style.marginTop = '4px';
+      var li = H('li', null, null, st); H('span', null, '目录超预算，导航暂停，等待合并', li); H('span', 'cost', '—', li);
+    } else {
+      R.steps.forEach(function (s) { var li = H('li', null, null, st); H('span', null, s.t, li); H('span', 'cost', s.cost ? '+' + s.cost + ' 字' : '', li); });
+      var li2 = H('li', null, null, st);
+      var concl = H('span', null, null, li2); H('span', 'cost', '', li2);
+      if (pre) {
+        var miss = pre.need.filter(function (nm) { return !hasPage(R.opened, nm); });
+        if (!miss.length) {
+          ex.className = 'callout good';
+          concl.textContent = '需要的页都拿到了，可以回答';
+          H('strong', null, '能答：', ex);
+          if (pre === DIR_PRESETS[0]) txt(ex, '安心宠物医院在和平里北街，旧家在长青路 7 号——两个地址都有了，可以算距离。');
+          else if (pre === DIR_PRESETS[1]) txt(ex, '旧家的押金还没退（房东姓周）。');
+          else txt(ex, '上周在新家楼下的爱宠诊所剪的。');
+          txt(ex, '一共读了 ' + R.readCost + ' 字，“全部加载”要 ' + R.allCost + ' 字。每页都留着“引用：原文位置”，有疑问可以再回到原文。');
+        } else {
+          ex.className = 'callout bad';
+          concl.textContent = '缺 ' + miss.map(function (m) { return '[[' + m + ']]'; }).join('、') + '，但 agent 不知道自己缺';
+          H('strong', null, '静默失败：', ex);
+          if (pre === DIR_PRESETS[0] && hasPage(R.opened, '安心宠物医院')) txt(ex, 'agent 只拿到医院地址（和平里北街），会回答“你好像没告诉过我旧家在哪”——其实你说过，只是 [[旧家]] 这一行被截出了目录。');
+          else txt(ex, '需要的页被截出了目录，agent 找不到，会回答“我不记得了”。没有任何报错，失败只体现在“下次想不起来”。');
+        }
+      } else {
+        ex.className = 'callout';
+        concl.textContent = R.opened.length ? '打开了 ' + R.opened.length + ' 页' : '什么都没打开';
+        txt(ex, '自己写的问题：按关键词匹配目录行，再顺链接走一跳。读了 ' + R.readCost + ' 字，“全部加载”要 ' + R.allCost + ' 字。');
+      }
+      if (R.dropped.length && pre && !pre.need.filter(function (nm) { return !hasPage(R.opened, nm); }).length) {
+        var d3 = H('div', null, '这次运气好：被截掉的行恰好没用上（或被链接救了回来）。换个问题，或再调低预算看看。', ex); d3.style.marginTop = '4px';
+      }
+    }
+    // 成本条
+    var cb = $('dir-cost'); clear(cb);
+    var allC = R.allCost || (R.total + pagesNow().reduce(function (a, p) { return a + len(p.body); }, 0));
+    [['目录导航', R.blocked ? 0 : R.readCost, false], ['全部加载', allC, true]].forEach(function (x) {
+      H('span', null, x[0], cb);
+      var tr = H('div', 'track', null, cb); var b = H('b', x[2] ? 'alt' : null, null, tr); b.style.width = (100 * x[1] / allC).toFixed(1) + '%';
+      H('span', 'v', R.blocked && !x[2] ? '—' : x[1] + ' 字', cb);
+    });
+    // 主题页
+    var pb = $('dir-pages'); clear(pb);
+    pagesNow().forEach(function (p) {
+      var open = !R.blocked && R.opened.indexOf(p.name) >= 0;
+      var d = H('div', 'page' + (open ? ' open' : ''), null, pb);
+      var t = H('div', 'pt', p.name + '.md', d);
+      if (open) H('span', 'badge blue', '已打开', t);
+      if (R.dropped.some(function (x) { return x.p === p; })) H('span', 'badge bad', '不在目录里', t);
+      var bd = H('div', null, null, d);
+      p.body.split(/(\[\[[^\]]+\]\])/).forEach(function (seg) { if (/^\[\[/.test(seg)) H('span', 'lk', seg, bd); else if (seg) txt(bd, seg); });
+      H('div', 'meta', '引用：' + p.cite + ' · 整理自：' + p.from + ' · 触发词：' + p.trig, d);
+    });
+  }
+  (function initDir() {
+    var box = $('dir-presets');
+    H('span', 'small muted', '试试：', box).style.alignSelf = 'center';
+    DIR_PRESETS.forEach(function (p) {
+      var b = H('button', 'btn', p.q, box); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { s3.q = p.q; renderDir(); });
+    });
+    $('q-dir').addEventListener('input', function () { s3.q = $('q-dir').value; renderDir(); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="ov"]'), function (r) {
+      r.addEventListener('change', function () { if (r.checked) { s3.ov = r.value; renderDir(); } });
+    });
+    $('dir-merge').addEventListener('click', function () { s3.merged = !s3.merged; renderDir(); });
+  })();
+  var syncDB = bindRange('db-r', 'db-n', function () { return s3.budget; }, function (v) { s3.budget = Math.round(v); }, 40, 400);
+  $('dir-reset').addEventListener('click', function () { s3.q = DEF3.q; s3.budget = DEF3.budget; s3.ov = DEF3.ov; s3.merged = DEF3.merged; syncDB(); renderDir(); });
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(i, focus, updateHash) {
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (i === 0 && lastPi.length) drawGraph(lastPi, lastSeeds);
+    if (focus) tabs[i].focus();
+    if (updateHash !== false) { try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 下忽略 */ } }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var lastW = 0;
+  window.addEventListener('resize', function () { var w = $('graph').getBoundingClientRect().width; if (Math.abs(w - lastW) > 20) { lastW = w; drawGraph(lastPi, lastSeeds); } });
+  var HASH = {}; tabs.forEach(function (t, i) { HASH['#' + t.dataset.hash] = i; });
+  window.addEventListener('hashchange', function () { var h = HASH[location.hash]; if (h != null) selectTab(h, false, false); });
+
+  /* ---------------- 初始化 ---------------- */
+  function renderAll() { renderPPR(); renderWI(); renderDir(); }
+  syncAlpha(); syncSD(); syncRD(); syncBud(); syncDB();
+  renderTriples();
+  renderAll();
+  var h0 = HASH[location.hash];
+  selectTab(h0 == null ? 0 : h0, false, h0 != null);
+})();
+
+</script>
+</body>
+</html>

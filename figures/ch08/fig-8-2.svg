@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="720" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700">白天只管记，夜里再整理</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400">快记录、慢整合：整理从对话的关键路径上拿下来，放到空闲时间做</text>
+<text x="48" y="190" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700">白天 · 对话中</text>
+<text x="229.8125" y="190" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">只追加，不整理</text>
+<rect x="48" y="210" width="400" height="392" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<rect x="66" y="228" width="364" height="48" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="84" y="260" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">1</text>
+<text x="112" y="260" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">我家的猫叫橘子</text>
+<rect x="66" y="288" width="364" height="48" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="84" y="320" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">2</text>
+<text x="112" y="320" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">下周三面试</text>
+<rect x="66" y="348" width="364" height="48" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="84" y="380" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">3</text>
+<text x="112" y="380" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">橘子打过疫苗了</text>
+<rect x="66" y="408" width="364" height="48" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="84" y="440" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">4</text>
+<text x="112" y="440" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">我家猫叫橘子</text>
+<text x="414" y="440" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400">重复</text>
+<rect x="66" y="468" width="364" height="48" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="84" y="500" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">5</text>
+<text x="112" y="500" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">面试改到周四了</text>
+<text x="414" y="500" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400">和第 2 条冲突</text>
+<rect x="66" y="528" width="364" height="48" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="248.0" y="560" font-size="20" fill="#6b7280" text-anchor="middle" font-weight="400">+ 新的一条，追加到末尾</text>
+<text x="48" y="640" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">回复不用等整理，日志里重复、冲突先留着</text>
+<line x1="458" y1="406" x2="528" y2="406" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="488" y="392" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400">回看</text>
+<text x="540" y="190" font-size="26" fill="#1f2328" text-anchor="start" font-weight="700">夜里 · 空闲时</text>
+<text x="721.8125" y="190" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">例：每天凌晨定时跑一次</text>
+<rect x="540" y="210" width="612" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<circle cx="568" cy="235.0" r="14" fill="#2563eb"/>
+<text x="568" y="242.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="594" y="243" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">去重、合并</text>
+<text x="786" y="243" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">同一件事只留一条（第 1、4 条合并）</text>
+<line x1="568" y1="262" x2="568" y2="277" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)" />
+<rect x="540" y="278" width="612" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<circle cx="568" cy="303.0" r="14" fill="#2563eb"/>
+<text x="568" y="310.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="594" y="311" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">过门槛</text>
+<text x="786" y="311" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">得分、召回次数、不同问法的召回次数</text>
+<line x1="568" y1="330" x2="568" y2="345" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)" />
+<rect x="540" y="346" width="612" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<circle cx="568" cy="371.0" r="14" fill="#2563eb"/>
+<text x="568" y="378.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="594" y="379" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">晋升</text>
+<text x="786" y="379" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">三道门槛都过了，才写进长期层</text>
+<line x1="568" y1="398" x2="568" y2="413" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)" />
+<rect x="540" y="414" width="612" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<circle cx="568" cy="439.0" r="14" fill="#2563eb"/>
+<text x="568" y="446.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<text x="594" y="447" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">标记失效</text>
+<text x="786" y="447" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">「周三面试」标为失效，改记周四</text>
+<line x1="568" y1="466" x2="568" y2="481" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)" />
+<rect x="540" y="482" width="612" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<circle cx="568" cy="507.0" r="14" fill="#2563eb"/>
+<text x="568" y="514.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<text x="594" y="515" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">存旧版、重建索引</text>
+<text x="786" y="515" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">改写前先存 preimage，再写入</text>
+<line x1="568" y1="534" x2="568" y2="549" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)" />
+<rect x="540" y="550" width="612" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<circle cx="568" cy="575.0" r="14" fill="#2563eb"/>
+<text x="568" y="582.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<text x="594" y="583" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700">写报告</text>
+<text x="786" y="583" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400">摘要写进 DREAMS.md，供人复核</text>
+<text x="540" y="640" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">改写的是系统自己明天要读的东西，所以要留旧版、留报告</text>
+<text x="48" y="684" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">示意图；流程依据本章通用流水线与 OpenClaw dreaming 的公开描述</text>
+<text x="1152" y="684" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 8 章</text>
+</svg>

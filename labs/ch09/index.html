@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章实验室：程序性记忆 · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #191919;
+  --text2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --s1: #257de0;
+  --s2: #f47230;
+  --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12);
+  --muted-bar: #c2c2c2;
+  --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3;
+  --good-text: #006c10;
+  --good-wash: rgba(0, 108, 16, 0.09);
+  --good: #0aac23;
+  --bad: #dc3c3d;
+  --bad-text: #c4302f;
+  --bad-wash: rgba(220, 60, 61, 0.09);
+  --s2-text: #b5480f;
+  --div-neg: #f47230;
+  --div-mid: #efefef;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --card: #191919;
+    --text: #efefef;
+    --text2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #338ced;
+    --s2: #e76624;
+    --s1-wash: rgba(51, 140, 237, 0.16);
+    --s2-wash: rgba(231, 102, 36, 0.18);
+    --muted-bar: #4a4a4a;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+    --code-bg: #232323;
+    --good-text: #53c556;
+    --good-wash: rgba(83, 197, 86, 0.13);
+    --good: #0aac23;
+    --bad: #dc3c3d;
+    --bad-text: #eb6263;
+    --bad-wash: rgba(235, 98, 99, 0.14);
+    --s2-text: #f08a55;
+    --div-neg: #e76624;
+    --div-mid: #383838;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --s2-wash: rgba(244, 114, 48, 0.12); --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05);
+  --code-bg: #f3f3f3; --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --good: #0aac23;
+  --bad: #dc3c3d; --bad-text: #c4302f; --bad-wash: rgba(220, 60, 61, 0.09); --s2-text: #b5480f;
+  --div-neg: #f47230; --div-mid: #efefef;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.16);
+  --s2-wash: rgba(231, 102, 36, 0.18); --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06);
+  --code-bg: #232323; --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --good: #0aac23;
+  --bad: #dc3c3d; --bad-text: #eb6263; --bad-wash: rgba(235, 98, 99, 0.14); --s2-text: #f08a55;
+  --div-neg: #e76624; --div-mid: #383838;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); max-width: 62em; }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+.num-cell { font-variant-numeric: tabular-nums; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text2);
+  font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .grid2, .gridEven { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+.pane-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; }
+.pane-h h3 { margin: 0; }
+
+/* controls */
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted, .ctl > .lbl .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; min-width: 0; }
+.ctl .val { font-variant-numeric: tabular-nums; font-size: 0.92rem; min-width: 3.6em; text-align: right; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-size: 0.92rem; padding: 5px 8px; color: var(--text);
+  background: var(--card); border: 1px solid var(--axis); border-radius: 6px;
+}
+input[type="number"] { width: 5.2em; font-variant-numeric: tabular-nums; padding: 4px 6px; }
+input[type="text"] { width: 100%; min-width: 0; font-size: 1rem; padding: 7px 10px; }
+select { max-width: 100%; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--axis);
+  border-radius: 999px; cursor: pointer; font-size: 0.88rem; user-select: none; position: relative;
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.btn {
+  appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--axis); background: var(--card); color: var(--text); text-align: left; line-height: 1.4;
+}
+.btn:hover { background: var(--hover-wash); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.btn.primary { border-color: var(--s1); font-weight: 600; }
+.btn.sm { font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; }
+.btn.good { border-color: var(--good-text); color: var(--good-text); font-weight: 650; }
+.btn.bad { border-color: var(--bad-text); color: var(--bad-text); font-weight: 650; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.presets .btn { font-size: 0.84rem; padding: 4px 10px; border-radius: 999px; }
+.qlabel { font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); flex: none; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
+.formula { overflow-x: auto; }
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem; overflow-wrap: anywhere; }
+.formula .eq.big { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout strong { font-weight: 650; }
+.callout ul { margin: 4px 0 0; padding-left: 1.2em; }
+.callout li { margin: 2px 0; }
+.lesson { font-size: 1.05rem; font-weight: 650; margin-bottom: 2px; }
+.flag { display: inline-block; font-size: 0.78rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+.badge { display: inline-block; font-size: 0.74rem; font-weight: 650; padding: 0 6px; border-radius: 999px; line-height: 1.6; margin-left: 4px; white-space: nowrap; vertical-align: 1px; border: 1px solid var(--axis); color: var(--text2); }
+.badge.good { color: var(--good-text); border-color: var(--good-text); }
+.badge.bad { color: var(--bad-text); border-color: var(--bad-text); }
+.badge.warn { color: var(--s2-text); border-color: var(--s2); }
+.badge.blue { color: var(--text); border-color: var(--s1); background: var(--s1-wash); }
+.ok { color: var(--good-text); font-weight: 650; }
+.lost { color: var(--bad-text); font-weight: 650; }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text2); font-weight: 600; }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 9em; }
+tr.hl td { background: var(--s1-wash); }
+tr.dim td { color: var(--text2); }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.tile .label { font-size: 0.82rem; color: var(--text2); }
+.tile .value { font-size: 1.35rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 0.8rem; color: var(--text2); overflow-wrap: anywhere; }
+
+/* charts */
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap svg { display: block; width: 100%; overflow: visible; }
+svg text { font-family: inherit; }
+.g-grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.g-axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.t-tick { fill: var(--text2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.t-title { fill: var(--text2); font-size: 11.5px; }
+.t-label { fill: var(--text); font-size: 12px; font-weight: 600; }
+.t-label2 { fill: var(--text2); font-size: 12px; }
+.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.ln-s1 { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-s2 { fill: none; stroke: var(--s2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-ref { fill: none; stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ln-sel { fill: none; stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 3; }
+.f-s1 { fill: var(--s1); }
+.f-s2 { fill: var(--s2); }
+.f-muted { fill: var(--muted-bar); }
+.f-zone { fill: var(--hover-wash); }
+.dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
+.dot2 { fill: var(--s2); stroke: var(--card); stroke-width: 2; }
+.crosshair { stroke: var(--axis); stroke-width: 1; }
+.hit { fill: transparent; cursor: pointer; }
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5; background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); min-width: 140px; max-width: 250px;
+}
+.tooltip[hidden] { display: none; }
+.tooltip .tt-head { color: var(--text2); margin-bottom: 2px; }
+.tooltip .tt-row { display: flex; align-items: center; gap: 6px; }
+.tooltip .tt-row b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tooltip .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; flex: none; }
+.tooltip .tt-note { color: var(--text2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; color: var(--text2); margin: 4px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.s1 { background: var(--s1); }
+.sw.s2 { background: var(--s2); }
+.sw.muted { background: var(--muted-bar); }
+.sw.line { height: 3px; border-radius: 2px; }
+.sw.ref { height: 0; border-top: 2px dashed var(--text2); border-radius: 0; }
+
+/* horizontal bars */
+.cbars { display: flex; flex-direction: column; gap: 8px; }
+.cbar-row { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); gap: 2px 10px; align-items: center; font-size: 0.86rem; }
+@media (max-width: 520px) { .cbar-row { grid-template-columns: minmax(0, 1fr); } }
+.cbar-track { position: relative; height: 18px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cbar { height: 16px; border-radius: 0 4px 4px 0; background: var(--s1); flex: none; min-width: 2px; }
+.cbar.muted { background: var(--muted-bar); }
+.cbar-val { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); font-size: 0.84rem; }
+.cbar-name { overflow-wrap: anywhere; }
+
+ul.tight { margin: 4px 0 0; padding-left: 1.2em; }
+ul.tight li { margin: 3px 0; }
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .tile .value { font-size: 1.18rem; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* ---- 第 9 章专用 ---- */
+.skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.skill { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--card); min-width: 0; }
+.skill.used { box-shadow: inset 3px 0 0 var(--s1); }
+.skill.demoted { border-style: dashed; border-color: var(--axis); background: var(--bg); }
+.skill.demoted .sk-name { color: var(--text2); }
+.sk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.sk-name { font-weight: 650; font-size: 0.95rem; overflow-wrap: anywhere; }
+.sk-kind { font-size: 0.76rem; color: var(--text2); }
+.sk-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; font-size: 0.8rem; margin: 6px 0; }
+.sk-meta dt { color: var(--text2); }
+.sk-meta dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pbar { position: relative; height: 8px; background: var(--grid); border-radius: 4px; margin: 6px 0 2px; }
+.pbar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 4px 0 0 4px; }
+.pbar .thr { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); border-radius: 1px; }
+.pnum { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.pnum b { font-size: 0.95rem; }
+.sk-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.sk-hidden { font-size: 0.76rem; color: var(--s2-text); margin-top: 4px; }
+.task-box { min-height: 7.5em; }
+.task-line { font-size: 0.92rem; margin: 2px 0; }
+.log { list-style: none; margin: 0; padding: 0; font-size: 0.84rem; max-height: 340px; overflow-y: auto; }
+.log li { display: grid; grid-template-columns: 3em minmax(0, 1fr) auto; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.log li .ix { color: var(--text2); font-variant-numeric: tabular-nums; }
+.log li.env { grid-template-columns: 3em minmax(0, 1fr); color: var(--s2-text); }
+.log li.sys { grid-template-columns: 3em minmax(0, 1fr); color: var(--text2); }
+.log .res { white-space: nowrap; font-weight: 650; }
+.cmp2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 560px) { .cmp2 { grid-template-columns: minmax(0, 1fr); } }
+.cand { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.cand.win { border-color: var(--s1); background: var(--s1-wash); }
+.cand .nm { font-weight: 650; font-size: 0.9rem; }
+.cand .inl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.84rem; margin: 4px 0; }
+.cand .inl input { width: 4.4em; }
+.strats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.strat h3 { margin-bottom: 2px; }
+.strat .desc { font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+.strat .tok { font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.loadlist { list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.82rem; }
+.loadlist li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--grid); }
+.loadlist li .t { font-variant-numeric: tabular-nums; color: var(--text2); white-space: nowrap; }
+.loadlist li.idx { color: var(--text2); }
+.verdict { font-size: 0.84rem; margin-top: 8px; }
+.lib-tbl td.txt { min-width: 12em; }
+.cbar-row { grid-template-columns: minmax(0, 12.5em) minmax(0, 1fr); }
+@media (max-width: 520px) { .cbar-row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) {
+  .lib-left { display: contents; }
+  .lib-ctl { order: 1; }
+  .lib-right { order: 2; }
+  .lib-tip { order: 3; }
+}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 9 章 · 程序性记忆</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 9 章实验室：程序性记忆</h1>
+  <p>三个小实验，配合「第 9 章 程序性记忆：技能、工作流与教训」使用：给技能打分并在失效时降级、看拉普拉斯平滑为什么让新技能不至于“一次成功就封神”、比较几种技能加载方式各占多少上下文。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-lib" aria-controls="panel-lib" aria-selected="true" data-hash="library"><span class="num">1</span>技能库与任务流</button>
+  <button class="tab" role="tab" id="tab-sm" aria-controls="panel-sm" aria-selected="false" tabindex="-1" data-hash="smoothing"><span class="num">2</span>为什么要平滑</button>
+  <button class="tab" role="tab" id="tab-load" aria-controls="panel-load" aria-selected="false" tabindex="-1" data-hash="loading"><span class="num">3</span>技能怎么加载</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-lib" role="tabpanel" aria-labelledby="tab-lib">
+  <div class="intro">
+    <h2>技能库：成败可观测，就能验证和淘汰技能</h2>
+    <p>程序性记忆的读写闭环有个独特优势：任务成败是客观可观测的。每个技能都带上适用版本、前置条件、最后成功时间和成功率；任务来了按得分挑技能，做完记一笔成败，连续失败就降级、暂停检索，而不是继续被检索出来。环境改版后，修好的技能以新版本重新入库。</p>
+  </div>
+  <div class="grid2">
+    <div class="stack lib-left">
+      <div class="card lib-ctl">
+        <div class="formula" style="margin-bottom:10px">
+          <div class="eq big">p̂ = (s + 1) / (n + 2)</div>
+          <p class="small muted" style="margin:0">s：成功次数；n：尝试次数（拉普拉斯平滑）。样本少时，用带先验的估计比直接算比例 s / n 稳定。</p>
+        </div>
+        <fieldset>
+          <legend>挑技能时按什么打分</legend>
+          <div class="seg" id="lib-score"></div>
+        </fieldset>
+        <div class="ctl">
+          <label for="lib-k-n">连续失败几次就降级 <span class="muted small">（示例取值）</span></label>
+          <input type="range" id="lib-k-r" min="1" max="6" step="1" aria-label="连续失败次数滑块">
+          <input type="number" id="lib-k-n" min="1" max="6" step="1">
+        </div>
+        <div class="ctl">
+          <label for="lib-thr-n">得分低于多少也降级 <span class="muted small">（尝试 ≥ <span id="lib-minn-v"></span> 次后才看；示例取值）</span></label>
+          <input type="range" id="lib-thr-r" min="0.2" max="0.8" step="0.05" aria-label="降级阈值滑块">
+          <input type="number" id="lib-thr-n" min="0.2" max="0.8" step="0.05">
+        </div>
+        <p class="small muted" style="margin:-4px 0 10px">章节只说“连续失败就降级或暂停”，没有给具体次数和阈值；这里的数字只是为了演示。</p>
+        <fieldset style="margin-bottom:6px">
+          <legend>下一个任务的类型</legend>
+          <div class="seg" id="lib-type"></div>
+        </fieldset>
+        <div class="row-btns">
+          <button type="button" class="btn primary" id="lib-manual">来一个任务（我来判成败）</button>
+        </div>
+        <div class="row-btns">
+          <button type="button" class="btn" id="lib-auto1">自动跑 1 个</button>
+          <button type="button" class="btn" id="lib-auto10">自动跑 10 个</button>
+          <button type="button" class="btn" id="lib-play" aria-pressed="false">▶ 连续运行</button>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">“自动”按每个技能的<strong>隐藏真实成功率</strong>抽签决定成败（示例数据，带种子的伪随机数，可复现）。</p>
+        <label class="chk" style="margin-top:10px"><input type="checkbox" id="lib-reveal">显示隐藏的真实成功率与环境版本</label>
+        <div class="row-btns" style="margin-top:4px">
+          <label class="small" for="lib-seed">随机种子</label>
+          <input type="number" id="lib-seed" min="1" max="99999" step="1" value="9">
+          <button type="button" class="btn" id="lib-reset">重置技能库</button>
+        </div>
+      </div>
+      <div class="callout small lib-tip">
+        <strong>试试看：</strong>
+        <ul>
+          <li>连续跑十几个任务，再点「配置家用路由器」那张卡上的<strong>模拟改版</strong>（路由器升级了固件）。环境变了，但没人报警——看要失败几次才被发现。</li>
+          <li>降级后注意：成功率估计往往还很高（老成绩太好），是“连续失败”这条规则先发现了问题。</li>
+          <li>点<strong>修订并发布新版本</strong>：新版本适配新固件，计数从 0 开始，旧版本留档。</li>
+          <li>把打分方式切到“直接算比例”，看那个 1 次成功 1 次的新脚本怎么抢到任务。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stack lib-right">
+      <div class="card task-box" aria-live="polite">
+        <div class="pane-h"><h3>当前任务</h3><span class="small muted" id="lib-stats"></span></div>
+        <div id="lib-task"></div>
+      </div>
+      <div class="card">
+        <div class="pane-h"><h3>技能库</h3><span class="small muted">示例数据 · 竖线为降级阈值</span></div>
+        <div class="skills" id="lib-skills"></div>
+      </div>
+      <div class="card">
+        <div class="pane-h"><h3>任务记录</h3><span class="small muted">最新的在上面</span></div>
+        <ul class="log" id="lib-log"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-sm" role="tabpanel" aria-labelledby="tab-sm" hidden>
+  <div class="intro">
+    <h2>为什么要平滑：别让“一次成功”压过“十八次成功”</h2>
+    <p>直接算比例 s / n 时，一个只试过 1 次、碰巧成功的新技能是 100%，会排在 20 次里成功 18 次（90%）的老技能前面。拉普拉斯平滑 (s + 1) / (n + 2) 相当于先假装每个技能都成功过 1 次、失败过 1 次：新技能 1/1 只得 0.667，老技能 18/20 得 0.864。样本多了，两种算法会越来越接近。</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="pane-h"><h3>两个候选技能，检索时该选谁？</h3><span class="small muted">可以改数字</span></div>
+      <div class="cmp2" id="sm-cands"></div>
+      <div class="callout small" id="sm-verdict" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="pane-h"><h3>估计值随尝试次数怎么变</h3><span class="small muted"><span class="flag demo">示例数据</span> 按真实成功率抽签模拟</span></div>
+      <div class="gridEven" style="margin-bottom:4px">
+        <div class="ctl" style="margin-bottom:4px">
+          <label for="sm-p-n">隐藏的真实成功率 p</label>
+          <input type="range" id="sm-p-r" min="0.05" max="0.95" step="0.05" aria-label="真实成功率滑块">
+          <input type="number" id="sm-p-n" min="0.05" max="0.95" step="0.05">
+        </div>
+        <div class="row-btns" style="align-self:end;margin-bottom:8px">
+          <button type="button" class="btn" id="sm-reroll">换一组随机结果</button>
+          <span class="small muted" id="sm-seedv"></span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw s2 line"></i>直接算比例 s / n</span>
+        <span><i class="sw s1 line"></i>平滑 (s + 1) / (n + 2)</span>
+        <span><i class="sw ref"></i>真实成功率 p</span>
+      </div>
+      <div class="chart-wrap" id="sm-chart">
+        <svg id="sm-svg" role="img" aria-label="折线图：两种成功率估计随尝试次数的变化"></svg>
+        <div class="tooltip" id="sm-tt" hidden></div>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">横轴第 n 次尝试之后的估计。n = 0 时直接比例没有定义（0/0），平滑估计是 0.5。</p>
+    </div>
+
+    <div class="card">
+      <div class="pane-h"><h3>平均误差：|估计 − p| 的期望</h3><span class="small muted">按二项分布精确计算，不是抽样</span></div>
+      <div class="tbl-wrap"><table id="sm-err"></table></div>
+      <div class="callout small" id="sm-err-note" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 3 ======================= -->
+<section id="panel-load" role="tabpanel" aria-labelledby="tab-load" hidden>
+  <div class="intro">
+    <h2>技能怎么加载：常驻只放名字和一句话描述</h2>
+    <p>工业界近一年的趋势是从“常驻规则”转向“按需技能”。Anthropic 的 Agent Skills 把每个技能写成一个带 SKILL.md 的文件夹，平时只把名字和一句话描述放进上下文，用到时才加载全文（渐进披露）；OpenHands 的 microagent（现已更名为 Skills）支持常驻、关键词触发和路径触发三种加载方式。下面用同一个技能库、同一条请求，比较三种做法每轮要占多少 token。</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <label class="qlabel" for="ld-q">用户这一轮的请求</label>
+      <input type="text" id="ld-q" autocomplete="off">
+      <div class="presets" id="ld-presets"></div>
+      <p class="small muted" style="margin:8px 0 0" id="ld-files"></p>
+    </div>
+    <div class="strats" id="ld-strats"></div>
+    <div class="card">
+      <div class="pane-h"><h3>这一轮各占多少上下文</h3><span class="small muted">单位：token <span class="flag demo">示例数据</span></span></div>
+      <div class="cbars" id="ld-bars"></div>
+    </div>
+    <div class="card">
+      <div class="pane-h"><h3>技能库变大以后</h3><span class="small muted">8 条预设请求的平均值</span></div>
+      <div class="ctl" style="max-width:460px">
+        <label for="ld-n-n">技能库里有几个技能 <span class="muted small">（多出来的技能按平均大小计，且不被这些请求触发）</span></label>
+        <input type="range" id="ld-n-r" min="8" max="200" step="1" aria-label="技能数量滑块">
+        <input type="number" id="ld-n-n" min="8" max="200" step="1">
+      </div>
+      <div class="cbars" id="ld-scale"></div>
+      <div class="callout small" id="ld-scale-note" style="margin-top:12px"></div>
+    </div>
+    <details class="card">
+      <summary>查看技能库（8 个示例技能，token 数为示例估计）</summary>
+      <div class="tbl-wrap"><table class="lib-tbl" id="ld-lib"></table></div>
+    </details>
+    <p class="small muted">简化假设：token 数都是示例估计，不是对真实文件的计数；“渐进披露”里模型读描述后选中哪个技能，预设请求用人工标注，自己输入的请求用一张同义词表模拟（远比真实模型粗糙）；关键词按字面包含判断（不区分大小写）；路径按请求里出现的文件路径匹配。</p>
+  </div>
+</section>
+
+<footer>Agent 记忆原理系列 · 第 9 章 · 示例数据，简化模型</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  /* ---------------- 通用工具 ---------------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function S(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) { for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); } }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function T(parent, attrs, text) { var t = S('text', attrs, parent); t.textContent = text; return t; }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function f2(x) { return x.toFixed(2); }
+  function f3(x) { return x.toFixed(3); }
+  function pct(x) { return (x * 100).toFixed(1) + '%'; }
+  function fmtInt(n) { return Math.round(n).toLocaleString('en-US'); }
+  // 带种子的伪随机数（mulberry32）
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function showTip(tt, wrap, x, y, build) {
+    clear(tt);
+    build(tt);
+    tt.hidden = false;
+    var W = wrap.clientWidth;
+    var tw = tt.offsetWidth, th = tt.offsetHeight;
+    var left = x + 14;
+    if (left + tw > W) left = x - tw - 14;
+    if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
+    var top = y - th - 10;
+    if (top < 0) top = y + 14;
+    tt.style.left = left + 'px';
+    tt.style.top = top + 'px';
+  }
+  function hideTip(tt) { tt.hidden = true; }
+  function ttRow(parent, colorVar, value, label) {
+    var r = H('div', 'tt-row', null, parent);
+    if (colorVar) { var k = H('span', 'key', null, r); k.style.background = 'var(' + colorVar + ')'; }
+    H('b', null, value, r);
+    if (label) H('span', 'tt-note', label, r);
+    return r;
+  }
+  function sizeSvg(svgEl, W, Hh) {
+    clear(svgEl);
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+    svgEl.setAttribute('width', W);
+    svgEl.setAttribute('height', Hh);
+  }
+  // 滑块与数字框双向同步
+  function bindPair(rangeId, numId, get, set, onChange) {
+    var r = $(rangeId), n = $(numId);
+    function sync() { r.value = get(); n.value = get(); }
+    r.addEventListener('input', function () { set(+r.value); sync(); onChange(); });
+    n.addEventListener('change', function () {
+      var v = parseFloat(n.value);
+      if (!isFinite(v)) { sync(); return; }
+      v = clamp(v, +n.min, +n.max);
+      set(v); sync(); onChange();
+    });
+    sync();
+    return sync;
+  }
+  function segRadios(container, name, options, current, onPick) {
+    clear(container);
+    options.forEach(function (o) {
+      var lab = H('label', null, null, container);
+      var inp = H('input', null, null, lab);
+      inp.type = 'radio'; inp.name = name; inp.value = o.v;
+      inp.checked = o.v === current;
+      lab.appendChild(document.createTextNode(o.t));
+      inp.addEventListener('change', function () { if (inp.checked) onPick(o.v); });
+    });
+  }
+  function setSeg(container, v) {
+    Array.prototype.forEach.call(container.querySelectorAll('input'), function (i) { i.checked = i.value === String(v); });
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  function initTabs(hashMap, onSelect) {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function selectTab(i, focus, updateHash) {
+      tabs.forEach(function (t, j) {
+        var sel = i === j;
+        t.setAttribute('aria-selected', sel ? 'true' : 'false');
+        t.tabIndex = sel ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !sel;
+      });
+      if (focus) tabs[i].focus();
+      if (updateHash !== false) {
+        try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 等环境下忽略 */ }
+      }
+      if (onSelect) onSelect(i);
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { selectTab(i, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = tabs.length, j = null;
+        if (e.key === 'ArrowRight') j = (i + 1) % n;
+        else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+        else if (e.key === 'Home') j = 0;
+        else if (e.key === 'End') j = n - 1;
+        if (j !== null) { e.preventDefault(); selectTab(j, true); }
+      });
+    });
+    window.addEventListener('hashchange', function () { var h = hashMap[location.hash]; if (h != null) selectTab(h, false, false); });
+    var h0 = hashMap[location.hash];
+    selectTab(h0 == null ? 0 : h0, false, h0 != null);
+  }
+  /* ====================================================================
+   * 面板 1：技能库与任务流（示例数据）
+   * ==================================================================== */
+  var TYPES = [
+    { k: 'router', t: '配置家用路由器', w: 0.35, env: '路由器固件', env0: 1,
+      ex: ['给爸妈家配同一款路由器', '重设家里的 Wi-Fi 密码', '给路由器开一个访客网络'] },
+    { k: 'bill', t: '导出月度账单', w: 0.25, env: '银行 App', env0: 5,
+      ex: ['导出 10 月的信用卡账单', '导出上个月的储蓄卡流水', '把 9 月账单存成 CSV'] },
+    { k: 'meet', t: '预订会议室', w: 0.2, env: '团队日历', env0: 2,
+      ex: ['订周三下午 3 点 6 人会议室', '订明早 10 点 4 人小会议室', '订周五全天的大会议室'] },
+    { k: 'photo', t: '整理照片', w: 0.2, env: '相册目录结构', env0: 1,
+      ex: ['把国庆的照片按日期重命名', '整理手机导出的照片', '给旅行照片按日期归档'] }
+  ];
+  var TYPE_BY = {};
+  TYPES.forEach(function (x) { TYPE_BY[x.k] = x; });
+  var BROKEN_P = 0.1; // 环境改版后，旧版本技能的隐藏真实成功率（示例取值）
+  var MIN_N = 5;      // 尝试次数达到多少后才按得分阈值降级（示例取值）
+  var SKILL_DEFS = [
+    { id: 'R1', type: 'router', name: '路由器配置脚本', kind: '代码技能', ver: 3, pre: '已连上路由器管理页', s: 18, n: 20, p: 0.9, labeled: true },
+    { id: 'R2', type: 'router', name: '网上找来的一键配置脚本', kind: '代码技能（新入库）', ver: 1, pre: '未写明', s: 1, n: 1, p: 0.35, labeled: false },
+    { id: 'B1', type: 'bill', name: '在 {银行App} 导出 {月份} 账单为 CSV', kind: '工作流模板', ver: 2, pre: '已登录网银', s: 9, n: 11, p: 0.85, labeled: true },
+    { id: 'M1', type: 'meet', name: '在 {日历} 订 {时间} 的 {人数} 人会议室', kind: '工作流模板', ver: 1, pre: '有日历写权限', s: 6, n: 9, p: 0.7, labeled: true },
+    { id: 'P1', type: 'photo', name: '按拍摄日期批量重命名照片', kind: '代码技能', ver: 1, pre: '照片带拍摄时间（EXIF）', s: 4, n: 4, p: 0.95, labeled: true }
+  ];
+
+  var lib = { mode: 'lap', K: 3, thr: 0.5, nextType: 'rand', reveal: false, seed: 9 };
+  var L = null; // 运行状态
+  function resetLib() {
+    stopPlay();
+    L = {
+      rng: mulberry32(lib.seed * 7919 + 17),
+      t: 0,
+      env: {},
+      skills: SKILL_DEFS.map(function (d) {
+        return { id: d.id, type: d.type, name: d.name, kind: d.kind, ver: d.ver, pre: d.pre, s: d.s, n: d.n, p: d.p,
+          labeled: d.labeled, forEnv: TYPE_BY[d.type].env0, streak: 0, lastOk: 0, status: 'active', archive: [], demoteWhy: '' };
+      }),
+      log: [],
+      cur: null,
+      lastUsed: null,
+      runs: 0, ok: 0, explore: 0
+    };
+    TYPES.forEach(function (x) { L.env[x.k] = x.env0; });
+    renderLib();
+  }
+  function lap(sk) { return (sk.s + 1) / (sk.n + 2); }
+  function raw(sk) { return sk.n ? sk.s / sk.n : 0; }
+  function score(sk) { return lib.mode === 'lap' ? lap(sk) : raw(sk); }
+  function scoreStr(sk) { return lib.mode === 'lap' ? f3(lap(sk)) : (sk.n ? pct(raw(sk)) : '无数据'); }
+  function trueP(sk) { return sk.forEnv === L.env[sk.type] ? sk.p : BROKEN_P; }
+  function envStr(type, v) { return TYPE_BY[type].env + ' ' + v + '.x'; }
+  function skById(id) { for (var i = 0; i < L.skills.length; i++) if (L.skills[i].id === id) return L.skills[i]; return null; }
+
+  function newTask() {
+    var type = lib.nextType;
+    if (type === 'rand') {
+      var r = L.rng(), acc = 0;
+      type = TYPES[TYPES.length - 1].k;
+      for (var i = 0; i < TYPES.length; i++) { acc += TYPES[i].w; if (r < acc) { type = TYPES[i].k; break; } }
+    }
+    var ty = TYPE_BY[type];
+    var ex = ty.ex[Math.floor(L.rng() * ty.ex.length)];
+    L.t += 1;
+    var cands = L.skills.filter(function (s) { return s.type === type && s.status === 'active'; });
+    cands.sort(function (a, b) { return score(b) - score(a) || b.n - a.n; });
+    var demoted = L.skills.filter(function (s) { return s.type === type && s.status !== 'active'; });
+    var task = {
+      t: L.t, type: type, ex: ex,
+      cands: cands.map(function (s) { return { id: s.id, ver: s.ver, sc: scoreStr(s) }; }),
+      demoted: demoted.map(function (s) { return s.id + ' v' + s.ver; }),
+      chosen: cands.length ? cands[0].id : null,
+      done: false, success: null, note: ''
+    };
+    L.cur = task;
+    L.lastUsed = task.chosen;
+    if (!task.chosen) {
+      task.done = true;
+      L.explore += 1;
+      L.log.unshift({ kind: 'task', t: task.t, text: ty.t + '：没有可检索的技能 → 从头探索（每步看屏幕、想下一步）', res: 'explore' });
+    }
+    return task;
+  }
+  function resolveTask(success) {
+    var task = L.cur;
+    if (!task || task.done) return;
+    var sk = skById(task.chosen);
+    var before = scoreStr(sk);
+    sk.n += 1;
+    if (success) { sk.s += 1; sk.streak = 0; sk.lastOk = task.t; L.ok += 1; }
+    else sk.streak += 1;
+    L.runs += 1;
+    var after = scoreStr(sk);
+    var why = '';
+    if (sk.streak >= lib.K) why = '连续失败 ' + sk.streak + ' 次';
+    else if (sk.n >= MIN_N && score(sk) < lib.thr - 1e-9) why = '得分 ' + scoreStr(sk) + ' 低于阈值 ' + lib.thr.toFixed(2);
+    task.done = true; task.success = success;
+    var text = TYPE_BY[task.type].t + ' → ' + sk.id + ' v' + sk.ver + '（' + before + ' → ' + after + '）';
+    L.log.unshift({ kind: 'task', t: task.t, text: text, res: success ? 'ok' : 'fail' });
+    if (why) {
+      sk.status = 'demoted'; sk.demoteWhy = why;
+      task.note = sk.id + ' v' + sk.ver + ' 已降级：' + why + '，暂停检索。';
+      L.log.unshift({ kind: 'sys', t: task.t, text: '⤓ ' + sk.id + ' v' + sk.ver + ' 降级（' + why + '），之后不再被自动检索' });
+    }
+  }
+  function autoOne() {
+    if (L.cur && !L.cur.done) return;
+    var task = newTask();
+    if (task.chosen) resolveTask(L.rng() < trueP(skById(task.chosen)));
+  }
+  function simulateChange(type) {
+    L.env[type] += 1;
+    L.log.unshift({ kind: 'env', t: L.t, text: '（环境悄悄变了：' + envStr(type, L.env[type]) + ' 上线。技能库并不知道，没有任何报警）' });
+    renderLib();
+  }
+  function release(sk) {
+    sk.archive.push({ ver: sk.ver, s: sk.s, n: sk.n, env: sk.forEnv });
+    sk.ver += 1;
+    sk.forEnv = L.env[sk.type];
+    sk.s = 0; sk.n = 0; sk.streak = 0; sk.lastOk = null; sk.status = 'active'; sk.demoteWhy = '';
+    L.log.unshift({ kind: 'sys', t: L.t, text: '⤒ ' + sk.id + ' 修订后发布 v' + sk.ver + '，适用版本改为 ' + (sk.labeled ? envStr(sk.type, sk.forEnv) : '未标注') + '，计数从 0 开始；v' + (sk.ver - 1) + ' 归档' });
+    renderLib();
+  }
+
+  var playTimer = null;
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    var b = $('lib-play');
+    if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ 连续运行'; }
+  }
+  function togglePlay() {
+    if (playTimer) { stopPlay(); renderLib(); return; }
+    var b = $('lib-play');
+    b.setAttribute('aria-pressed', 'true'); b.textContent = '⏸ 暂停';
+    playTimer = setInterval(function () {
+      autoOne();
+      if (L.t >= 999) stopPlay();
+      renderLib();
+    }, 450);
+    renderLib();
+  }
+
+  function renderLib() {
+    // 统计
+    $('lib-stats').textContent = '共 ' + L.t + ' 个任务 · 用技能 ' + L.runs + ' 次（成功 ' + L.ok + '）· 从头探索 ' + L.explore + ' 次';
+    // 当前任务
+    var box = $('lib-task'); clear(box);
+    var task = L.cur;
+    var pending = task && !task.done;
+    $('lib-manual').disabled = pending || !!playTimer;
+    $('lib-auto1').disabled = pending || !!playTimer;
+    $('lib-auto10').disabled = pending || !!playTimer;
+    $('lib-play').disabled = pending;
+    if (!task) {
+      H('p', 'muted small', '点「来一个任务」由你判成败，或点「自动跑」按隐藏的真实成功率抽签。', box);
+    } else {
+      var l1 = H('div', 'task-line', null, box);
+      H('b', null, '#' + task.t + ' ', l1);
+      l1.appendChild(document.createTextNode(task.ex + '（' + TYPE_BY[task.type].t + '）'));
+      var l2 = H('div', 'task-line small', null, box);
+      H('span', 'muted', '检索候选：', l2);
+      l2.appendChild(document.createTextNode(task.cands.length ? task.cands.map(function (c) { return c.id + ' v' + c.ver + '（' + c.sc + '）'; }).join('、') : '无'));
+      if (task.demoted.length) {
+        var l3 = H('div', 'task-line small muted', '已降级、不参与检索：' + task.demoted.join('、'), box);
+        l3.style.marginTop = '0';
+      }
+      var l4 = H('div', 'task-line', null, box);
+      if (task.chosen) {
+        var sk = skById(task.chosen);
+        H('span', 'muted', '选中 → ', l4);
+        H('b', null, sk.id + ' ' + sk.name, l4);
+      } else {
+        H('span', 'lost', '没有可用技能 → 从头探索', l4);
+        H('span', 'muted small', '（不更新任何技能的计数）', l4);
+      }
+      if (pending) {
+        var rb = H('div', 'row-btns', null, box);
+        var bOk = H('button', 'btn good', '✓ 成功', rb); bOk.type = 'button';
+        var bNo = H('button', 'btn bad', '✗ 失败', rb); bNo.type = 'button';
+        H('span', 'small muted', '这次执行结果如何？', rb);
+        bOk.addEventListener('click', function () { resolveTask(true); renderLib(); });
+        bNo.addEventListener('click', function () { resolveTask(false); renderLib(); });
+      } else if (task.chosen) {
+        var l5 = H('div', 'task-line', null, box);
+        if (task.success) H('span', 'ok', '✓ 成功', l5); else H('span', 'lost', '✗ 失败', l5);
+        if (task.note) { l5.appendChild(document.createTextNode(' · ')); H('span', 'lost', task.note, l5); }
+      }
+    }
+    // 技能卡
+    var wrap = $('lib-skills'); clear(wrap);
+    L.skills.forEach(function (sk) {
+      var c = H('div', 'skill' + (sk.status !== 'active' ? ' demoted' : '') + (L.lastUsed === sk.id ? ' used' : ''), null, wrap);
+      var hd = H('div', 'sk-head', null, c);
+      H('span', 'sk-name', sk.id + ' ' + sk.name, hd);
+      H('span', 'badge', 'v' + sk.ver, hd);
+      if (sk.status === 'active') H('span', 'badge good', '✓ 可检索', hd);
+      else H('span', 'badge bad', '✗ 已降级', hd);
+      H('div', 'sk-kind', sk.kind + ' · 任务类型：' + TYPE_BY[sk.type].t, c);
+      var dl = H('dl', 'sk-meta', null, c);
+      function row(k, v) { H('dt', null, k, dl); H('dd', null, v, dl); }
+      row('适用版本', sk.labeled ? envStr(sk.type, sk.forEnv) : '未标注（来源未验证）');
+      row('前置条件', sk.pre);
+      row('成功/尝试', sk.s + ' / ' + sk.n);
+      row('连续失败', String(sk.streak));
+      row('最后成功', sk.lastOk === 0 ? '本页开始前' : (sk.lastOk == null ? '尚无' : '第 ' + sk.lastOk + ' 个任务'));
+      if (sk.status !== 'active') row('降级原因', sk.demoteWhy);
+      var pb = H('div', 'pbar', null, c);
+      pb.setAttribute('role', 'img');
+      pb.setAttribute('aria-label', '当前得分 ' + scoreStr(sk) + '，阈值 ' + lib.thr.toFixed(2));
+      var fl = H('div', 'fill', null, pb); fl.style.width = (score(sk) * 100).toFixed(1) + '%';
+      var th = H('div', 'thr', null, pb); th.style.left = 'calc(' + (lib.thr * 100).toFixed(1) + '% - 1px)';
+      var pn = H('div', 'pnum', null, c);
+      var a = H('span', null, null, pn), b = H('span', null, null, pn);
+      if (lib.mode === 'lap') { H('b', null, f3(lap(sk)), a); a.appendChild(document.createTextNode(' 平滑')); b.textContent = '比例 ' + (sk.n ? pct(raw(sk)) : '—'); b.className = 'muted'; }
+      else { H('b', null, sk.n ? pct(raw(sk)) : '无数据', a); a.appendChild(document.createTextNode(' 比例')); b.textContent = '平滑 ' + f3(lap(sk)); b.className = 'muted'; }
+      if (sk.archive.length) H('div', 'small muted', '归档：' + sk.archive.map(function (x) { return 'v' + x.ver + '（' + x.s + '/' + x.n + '）'; }).join('、'), c);
+      if (lib.reveal) {
+        var tp = trueP(sk);
+        var msg = '隐藏真实成功率 ' + tp.toFixed(2);
+        if (sk.forEnv !== L.env[sk.type]) msg += '：环境已是 ' + envStr(sk.type, L.env[sk.type]) + '，这个版本已失效';
+        else msg += '（环境 ' + envStr(sk.type, L.env[sk.type]) + '）';
+        H('div', 'sk-hidden', msg, c);
+      }
+      var bt = H('div', 'sk-btns', null, c);
+      var b1 = H('button', 'btn sm', '模拟改版：' + TYPE_BY[sk.type].env + '升级', bt); b1.type = 'button';
+      b1.addEventListener('click', function () { simulateChange(sk.type); });
+      if (sk.status !== 'active') {
+        var b2 = H('button', 'btn sm primary', '修订并发布新版本', bt); b2.type = 'button';
+        b2.addEventListener('click', function () { release(sk); });
+      }
+    });
+    // 记录
+    var ul = $('lib-log'); clear(ul);
+    if (!L.log.length) { var e0 = H('li', 'sys', null, ul); H('span', 'ix', '', e0); H('span', null, '还没有记录。', e0); }
+    L.log.slice(0, 60).forEach(function (e) {
+      var li = H('li', e.kind === 'task' ? '' : e.kind, null, ul);
+      H('span', 'ix', '#' + e.t, li);
+      H('span', null, e.text, li);
+      if (e.kind === 'task') {
+        if (e.res === 'ok') H('span', 'res ok', '✓ 成功', li);
+        else if (e.res === 'fail') H('span', 'res lost', '✗ 失败', li);
+        else H('span', 'res muted', '— 探索', li);
+      }
+    });
+  }
+
+  segRadios($('lib-score'), 'lib-score', [{ v: 'lap', t: '拉普拉斯平滑 (s+1)/(n+2)' }, { v: 'raw', t: '直接算比例 s/n（对照）' }], lib.mode, function (v) { lib.mode = v; renderLib(); });
+  segRadios($('lib-type'), 'lib-type', [{ v: 'rand', t: '随机' }].concat(TYPES.map(function (x) { return { v: x.k, t: x.t }; })), lib.nextType, function (v) { lib.nextType = v; });
+  bindPair('lib-k-r', 'lib-k-n', function () { return lib.K; }, function (v) { lib.K = Math.round(v); }, renderLib);
+  bindPair('lib-thr-r', 'lib-thr-n', function () { return lib.thr; }, function (v) { lib.thr = Math.round(v * 100) / 100; }, renderLib);
+  $('lib-minn-v').textContent = String(MIN_N);
+  $('lib-manual').addEventListener('click', function () { newTask(); renderLib(); });
+  $('lib-auto1').addEventListener('click', function () { autoOne(); renderLib(); });
+  $('lib-auto10').addEventListener('click', function () { for (var i = 0; i < 10; i++) autoOne(); renderLib(); });
+  $('lib-play').addEventListener('click', togglePlay);
+  $('lib-reveal').addEventListener('change', function () { lib.reveal = $('lib-reveal').checked; renderLib(); });
+  $('lib-seed').addEventListener('change', function () {
+    var v = parseInt($('lib-seed').value, 10);
+    if (!isFinite(v)) v = 9;
+    lib.seed = clamp(v, 1, 99999); $('lib-seed').value = lib.seed; resetLib();
+  });
+  $('lib-reset').addEventListener('click', resetLib);
+
+  /* ====================================================================
+   * 面板 2：为什么要平滑
+   * ==================================================================== */
+  var cands = [
+    { nm: 'A · 老技能：路由器配置脚本', s: 18, n: 20 },
+    { nm: 'B · 新技能：网上找来的一键脚本', s: 1, n: 1 }
+  ];
+  var CAND_PRESETS = [
+    { t: '老 18/20 vs 新 1/1', a: [18, 20], b: [1, 1] },
+    { t: '老 45/50 vs 新 3/3', a: [45, 50], b: [3, 3] },
+    { t: '老 1/3 vs 新 0/0', a: [1, 3], b: [0, 0] },
+    { t: '老 90/100 vs 新 9/10', a: [90, 100], b: [9, 10] }
+  ];
+  function lapSN(s, n) { return (s + 1) / (n + 2); }
+  function rawSN(s, n) { return n ? s / n : 0; }
+  function renderCands() {
+    var box = $('sm-cands'); clear(box);
+    var sm = cands.map(function (c) { return lapSN(c.s, c.n); });
+    var rw = cands.map(function (c) { return rawSN(c.s, c.n); });
+    var winS = sm[0] >= sm[1] ? 0 : 1;
+    var winR = rw[0] > rw[1] ? 0 : (rw[1] > rw[0] ? 1 : (cands[0].n >= cands[1].n ? 0 : 1));
+    cands.forEach(function (c, i) {
+      var d = H('div', 'cand' + (winS === i ? ' win' : ''), null, box);
+      H('div', 'nm', c.nm, d);
+      var inl = H('div', 'inl', null, d);
+      var ls = H('label', null, '成功 s ', inl); var is = H('input', null, null, ls); is.type = 'number'; is.min = 0; is.max = 999; is.value = c.s;
+      var ln = H('label', null, '尝试 n ', inl); var inn = H('input', null, null, ln); inn.type = 'number'; inn.min = 0; inn.max = 999; inn.value = c.n;
+      function upd() {
+        var s = parseInt(is.value, 10), n = parseInt(inn.value, 10);
+        if (!isFinite(s)) s = 0; if (!isFinite(n)) n = 0;
+        n = clamp(n, 0, 999); s = clamp(s, 0, n);
+        c.s = s; c.n = n; renderCands();
+      }
+      is.addEventListener('change', upd); inn.addEventListener('change', upd);
+      var t = H('div', 'small', null, d);
+      t.appendChild(document.createTextNode('直接比例 '));
+      H('b', 'num-cell', c.n ? pct(rw[i]) : '未定义（记 0）', t);
+      t.appendChild(document.createTextNode(winR === i ? '  ← 直接比例会选它' : ''));
+      var t2 = H('div', 'small', null, d);
+      t2.appendChild(document.createTextNode('平滑 (' + c.s + '+1)/(' + c.n + '+2) = '));
+      H('b', 'num-cell', f3(sm[i]), t2);
+      t2.appendChild(document.createTextNode(winS === i ? '  ← 平滑后选它' : ''));
+    });
+    var pr = $('sm-cand-presets');
+    var v = $('sm-verdict'); clear(v);
+    var A = cands[0], B = cands[1];
+    if (winS !== winR) {
+      H('strong', null, '两种算法选的不一样。', v);
+      v.appendChild(document.createTextNode(' 直接算比例选 ' + (winR ? 'B' : 'A') + '，平滑后选 ' + (winS ? 'B' : 'A') + '。'
+        + (Math.min(A.n, B.n) ? '只试过 ' + Math.min(A.n, B.n) + ' 次的结果说明不了多少：' : '没试过的技能直接比例无从算起，平滑给它 0.5，让它有机会被试一试；')
+        + '平滑把样本少的估计往 0.5 拉，样本越少拉得越多；样本多的估计几乎不动。'));
+    } else {
+      H('strong', null, '两种算法选的是同一个（' + (winS ? 'B' : 'A') + '）。', v);
+      v.appendChild(document.createTextNode(' 样本都足够多、或差距足够大时，平滑只是微调；它真正起作用的是“一边样本很少”的时候。'));
+    }
+    if (!pr) return;
+  }
+  (function () {
+    var box = H('div', 'presets', null, null);
+    box.id = 'sm-cand-presets';
+    $('sm-cands').parentNode.insertBefore(box, $('sm-cands'));
+    box.style.margin = '0 0 10px';
+    CAND_PRESETS.forEach(function (p) {
+      var b = H('button', 'btn', p.t, box); b.type = 'button';
+      b.addEventListener('click', function () { cands[0].s = p.a[0]; cands[0].n = p.a[1]; cands[1].s = p.b[0]; cands[1].n = p.b[1]; renderCands(); });
+    });
+  })();
+
+  var sm = { p: 0.4, seed: 1, N: 40 };
+  var smU = [];
+  function smRoll() {
+    var r = mulberry32(sm.seed * 104729 + 3);
+    smU = []; for (var i = 0; i < sm.N; i++) smU.push(r());
+    $('sm-seedv').textContent = '第 ' + sm.seed + ' 组';
+  }
+  function smSeries() {
+    var s = 0, out = [{ n: 0, s: 0, raw: null, lap: 0.5 }];
+    for (var i = 0; i < sm.N; i++) {
+      if (smU[i] < sm.p) s++;
+      out.push({ n: i + 1, s: s, raw: s / (i + 1), lap: (s + 1) / (i + 3), hit: smU[i] < sm.p });
+    }
+    return out;
+  }
+  function drawSm() {
+    var wrap = $('sm-chart'), svgEl = $('sm-svg'), tt = $('sm-tt');
+    var W = wrap.clientWidth; if (!W) return;
+    var Hh = W < 480 ? 230 : 270;
+    var m = { l: 40, r: 14, t: 18, b: 40 };
+    var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    var data = smSeries(), N = sm.N;
+    sizeSvg(svgEl, W, Hh);
+    function xs(n) { return m.l + n / N * pw; }
+    function ys(v) { return m.t + ph - v * ph; }
+    var grid = S('g', { 'class': 'g-grid' }, svgEl);
+    [0.25, 0.5, 0.75, 1].forEach(function (v) {
+      S('line', { x1: m.l, x2: m.l + pw, y1: ys(v), y2: ys(v) }, grid);
+    });
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      T(svgEl, { x: m.l - 6, y: ys(v) + 4, 'text-anchor': 'end', 'class': 't-tick' }, v.toFixed(2));
+    });
+    S('line', { x1: m.l, x2: m.l + pw, y1: ys(0), y2: ys(0), 'class': 'g-axis' }, svgEl);
+    [0, 10, 20, 30, 40].forEach(function (v, i, arr) {
+      T(svgEl, { x: xs(v), y: m.t + ph + 15, 'text-anchor': i === 0 ? 'start' : (i === arr.length - 1 ? 'end' : 'middle'), 'class': 't-tick' }, String(v));
+    });
+    T(svgEl, { x: m.l + pw / 2, y: Hh - 4, 'text-anchor': 'middle', 'class': 't-title' }, '尝试次数 n');
+    // 成败刻度（x 轴上方的小标记）
+    data.forEach(function (d) {
+      if (!d.n) return;
+      S('rect', { x: xs(d.n) - 1.5, y: m.t + ph - (d.hit ? 7 : 3), width: 3, height: d.hit ? 7 : 3, rx: 1, 'class': d.hit ? 'f-s1' : 'f-muted', opacity: 0.55 }, svgEl);
+    });
+    S('line', { x1: m.l, x2: m.l + pw, y1: ys(sm.p), y2: ys(sm.p), 'class': 'ln-ref' }, svgEl);
+    var dR = '', dL = '';
+    data.forEach(function (d) {
+      if (d.raw != null) dR += (dR ? 'L' : 'M') + xs(d.n).toFixed(1) + ',' + ys(d.raw).toFixed(1);
+      dL += (dL ? 'L' : 'M') + xs(d.n).toFixed(1) + ',' + ys(d.lap).toFixed(1);
+    });
+    S('path', { d: dR, 'class': 'ln-s2' }, svgEl);
+    S('path', { d: dL, 'class': 'ln-s1' }, svgEl);
+    var last = data[data.length - 1];
+    T(svgEl, { x: m.l + pw - 2, y: ys(sm.p) - 6, 'text-anchor': 'end', 'class': 't-label2 halo' }, '真实 p = ' + sm.p.toFixed(2));
+    // 悬停
+    var hover = S('g', { visibility: 'hidden' }, svgEl);
+    var vline = S('line', { y1: m.t, y2: m.t + ph, 'class': 'crosshair' }, hover);
+    var d1 = S('circle', { r: 4.5, 'class': 'dot2' }, hover);
+    var d2 = S('circle', { r: 4.5, 'class': 'dot' }, hover);
+    var hit = S('rect', { x: m.l - 6, y: m.t, width: pw + 12, height: ph + 20, 'class': 'hit' }, svgEl);
+    hit.addEventListener('pointermove', function (evt) {
+      var rect = svgEl.getBoundingClientRect();
+      var px = (evt.clientX - rect.left) * (W / rect.width);
+      var n = clamp(Math.round((px - m.l) / pw * N), 0, N), d = data[n];
+      var x = xs(n);
+      vline.setAttribute('x1', x); vline.setAttribute('x2', x);
+      d2.setAttribute('cx', x); d2.setAttribute('cy', ys(d.lap));
+      if (d.raw != null) { d1.setAttribute('cx', x); d1.setAttribute('cy', ys(d.raw)); d1.setAttribute('visibility', 'visible'); }
+      else d1.setAttribute('visibility', 'hidden');
+      hover.setAttribute('visibility', 'visible');
+      var sc = rect.width / W;
+      showTip(tt, wrap, x * sc, ys(d.lap) * sc, function (box) {
+        H('div', 'tt-head', n === 0 ? '还没试过' : '试了 ' + n + ' 次，成功 ' + d.s + ' 次' + (d.hit != null ? (d.hit ? '（这次 ✓）' : '（这次 ✗）') : ''), box);
+        ttRow(box, '--s2', d.raw == null ? '未定义' : d.raw.toFixed(3), '直接比例');
+        ttRow(box, '--s1', d.lap.toFixed(3), '平滑');
+        ttRow(box, null, sm.p.toFixed(2), '真实 p');
+      });
+    });
+    hit.addEventListener('pointerleave', function () { hover.setAttribute('visibility', 'hidden'); hideTip(tt); });
+    void last;
+  }
+  function binomPmf(n, p) {
+    var out = [], c = 1;
+    for (var k = 0; k <= n; k++) {
+      if (k > 0) c = c * (n - k + 1) / k;
+      out.push(c * Math.pow(p, k) * Math.pow(1 - p, n - k));
+    }
+    return out;
+  }
+  function renderSmErr() {
+    var tb = $('sm-err'); clear(tb);
+    var hr = H('tr', null, null, H('thead', null, null, tb));
+    ['尝试次数 n', '直接比例的平均误差', '平滑的平均误差', '谁更准'].forEach(function (h) { H('th', null, h, hr); });
+    var body = H('tbody', null, null, tb), better = 0, rows = [1, 2, 3, 5, 10, 20, 50];
+    rows.forEach(function (n) {
+      var pm = binomPmf(n, sm.p), eR = 0, eL = 0;
+      for (var k = 0; k <= n; k++) { eR += pm[k] * Math.abs(k / n - sm.p); eL += pm[k] * Math.abs((k + 1) / (n + 2) - sm.p); }
+      var r = H('tr', null, null, body);
+      H('td', null, String(n), r);
+      H('td', null, eR.toFixed(3), r);
+      H('td', null, eL.toFixed(3), r);
+      var win = eL < eR - 1e-9 ? '平滑' : (eR < eL - 1e-9 ? '直接比例' : '一样');
+      if (eL < eR - 1e-9 && n <= 3) better++;
+      var c = H('td', null, win, r);
+      if (win === '平滑') c.className = 'ok';
+    });
+    var note = $('sm-err-note'); clear(note);
+    if (better >= 2) {
+      H('strong', null, 'p = ' + sm.p.toFixed(2) + ' 时，样本少的那几行平滑更准。', note);
+      note.appendChild(document.createTextNode(' 直接比例在 n = 1 时只能是 0 或 1，误差很大；平滑先从 0.5 出发，再随证据移动。样本一多，两者几乎一样。'));
+    } else {
+      H('strong', null, 'p = ' + sm.p.toFixed(2) + ' 接近 0 或 1 时，平滑在样本很少时不一定更准。', note);
+      note.appendChild(document.createTextNode(' 平滑相当于“先验认为 0.5 附近”，真实值很极端时会被往中间拉。这是先验的代价；但它换来的是：不会因为一两次运气就把一个技能排到第一或判死刑。'));
+    }
+  }
+  function renderSm() { drawSm(); renderSmErr(); }
+  bindPair('sm-p-r', 'sm-p-n', function () { return sm.p; }, function (v) { sm.p = Math.round(v * 100) / 100; }, renderSm);
+  $('sm-reroll').addEventListener('click', function () { sm.seed += 1; smRoll(); renderSm(); });
+
+  /* ====================================================================
+   * 面板 3：技能怎么加载（token 数为示例估计）
+   * ==================================================================== */
+  var LIB = [
+    { id: 'router', name: 'router-setup', title: '配置家用路由器', desc: '家用路由器与 Wi-Fi 的配置和故障排查', kw: ['路由器'], path: null, full: 1800, d: 42,
+      syn: ['路由器', '路由', 'wi-fi', 'wifi', '无线网', '连不上', '网速', '光猫'] },
+    { id: 'bill', name: 'export-bill', title: '导出月度账单', desc: '从银行 App 导出指定月份账单为 CSV', kw: ['账单'], path: null, full: 1200, d: 38,
+      syn: ['账单', '流水', '对账'] },
+    { id: 'meet', name: 'book-room', title: '预订会议室', desc: '在团队日历里按时间和人数订会议室', kw: ['会议室'], path: null, full: 900, d: 36,
+      syn: ['会议室', '订会', '开会的地方'] },
+    { id: 'photo', name: 'photo-tidy', title: '整理照片', desc: '按拍摄日期批量重命名、归档照片', kw: ['照片'], path: 'photos/**', full: 1500, d: 36,
+      syn: ['照片', '相片', '相册'] },
+    { id: 'ts', name: 'ts-style', title: '前端代码规范', desc: '本仓库 TypeScript 代码风格与提交前检查', kw: [], path: 'src/**/*.ts', full: 2400, d: 40,
+      syn: ['\\.ts\\b', 'typescript', '类型报错', '代码风格'] },
+    { id: 'db', name: 'db-migration', title: '数据库迁移', desc: '编写和回滚数据库迁移脚本', kw: ['迁移'], path: 'db/migrations/**', full: 2000, d: 34,
+      syn: ['数据库迁移', 'migration', '迁移脚本', '回滚.*表'] },
+    { id: 'weekly', name: 'weekly-report', title: '写周报', desc: '按固定模板汇总本周工作写成周报', kw: ['周报'], path: null, full: 700, d: 36,
+      syn: ['周报', '本周工作', '这周做的事'] },
+    { id: 'expense', name: 'expense', title: '报销', desc: '整理发票并在报销系统提交', kw: ['报销', '发票'], path: null, full: 1100, d: 32,
+      syn: ['报销', '发票'] }
+  ];
+  var LIB_BY = {};
+  LIB.forEach(function (s) { LIB_BY[s.id] = s; s.synRe = s.syn.map(function (x) { return new RegExp(x, 'i'); }); });
+  var LD_PRESETS = [
+    { q: '帮我把爸妈家的路由器配一下', need: ['router'] },
+    { q: '家里 Wi-Fi 又连不上了，看看怎么回事', need: ['router'] },
+    { q: '导出上个月的信用卡账单', need: ['bill'] },
+    { q: '修一下 src/api/user.ts 里的类型报错', need: ['ts'] },
+    { q: '上次买的路由器是哪个牌子来着', need: [] },
+    { q: '把这周做的事整理成周报', need: ['weekly'] },
+    { q: '下午三点帮我订个 8 人的会议室', need: ['meet'] },
+    { q: '下个月要把家迁移到杭州，帮我列个清单', need: [] }
+  ];
+  var ld = { q: LD_PRESETS[0].q, extraN: 8 };
+  function globRe(g) {
+    var s = '', i = 0;
+    while (i < g.length) {
+      var c = g[i];
+      if (c === '*' && g[i + 1] === '*') { if (g[i + 2] === '/') { s += '(?:.*/)?'; i += 3; } else { s += '.*'; i += 2; } continue; }
+      if (c === '*') { s += '[^/]*'; i++; continue; }
+      s += c.replace(/[.+?^${}()|[\]\\]/g, '\\$&'); i++;
+    }
+    return new RegExp('^' + s + '$');
+  }
+  LIB.forEach(function (s) { if (s.path) s.pathRe = globRe(s.path); });
+  function pathsIn(q) { return q.match(/[A-Za-z0-9_.~-]+(?:\/[A-Za-z0-9_.-]+)+/g) || []; }
+  function presetOf(q) { for (var i = 0; i < LD_PRESETS.length; i++) if (LD_PRESETS[i].q === q.trim()) return LD_PRESETS[i]; return null; }
+  function trigLoad(q) {
+    var low = q.toLowerCase(), files = pathsIn(q), out = [];
+    LIB.forEach(function (s) {
+      var why = null;
+      s.kw.forEach(function (k) { if (!why && low.indexOf(k.toLowerCase()) >= 0) why = '关键词「' + k + '」'; });
+      if (!why && s.pathRe) files.forEach(function (f) { if (!why && s.pathRe.test(f)) why = '路径 ' + s.path; });
+      if (why) out.push({ id: s.id, why: why });
+    });
+    return out;
+  }
+  function progPick(q) {
+    var p = presetOf(q);
+    if (p) return { ids: p.need.slice(), labeled: true };
+    var ids = [];
+    LIB.forEach(function (s) { if (s.synRe.some(function (re) { return re.test(q); })) ids.push(s.id); });
+    return { ids: ids, labeled: false };
+  }
+  function evalQuery(q) {
+    var p = presetOf(q);
+    var need = p ? p.need : null;
+    var sumFull = 0, sumDesc = 0;
+    LIB.forEach(function (s) { sumFull += s.full; sumDesc += s.d; });
+    var trig = trigLoad(q), prog = progPick(q);
+    var tTok = 0; trig.forEach(function (x) { tTok += LIB_BY[x.id].full; });
+    var pTok = sumDesc; prog.ids.forEach(function (id) { pTok += LIB_BY[id].full; });
+    return {
+      need: need,
+      always: { ids: LIB.map(function (s) { return s.id; }), tok: sumFull },
+      trig: { ids: trig.map(function (x) { return x.id; }), why: trig, tok: tTok },
+      prog: { ids: prog.ids, labeled: prog.labeled, tok: pTok, index: sumDesc }
+    };
+  }
+  function verdict(parent, need, ids) {
+    if (!need) { H('div', 'verdict muted', '自己输入的请求没有人工标注“该用哪个技能”，只比较 token。', parent); return; }
+    var miss = need.filter(function (x) { return ids.indexOf(x) < 0; });
+    var extra = ids.filter(function (x) { return need.indexOf(x) < 0; });
+    var v = H('div', 'verdict', null, parent);
+    if (!need.length && !ids.length) { H('span', 'ok', '✓ 不需要技能，也没加载', v); return; }
+    if (miss.length) H('span', 'lost', '✗ 漏掉：' + miss.map(function (x) { return LIB_BY[x].title; }).join('、'), v);
+    else if (need.length) H('span', 'ok', '✓ 需要的技能在上下文里', v);
+    else H('span', 'muted', '这条请求不需要技能', v);
+    if (extra.length) {
+      H('br', null, null, v);
+      H('span', 'lost', '✗ 多加载了 ' + extra.length + ' 个用不上的全文', v);
+    }
+  }
+  function renderLoad() {
+    var q = ld.q;
+    var ev = evalQuery(q);
+    var files = pathsIn(q);
+    $('ld-files').textContent = (files.length ? '请求里识别到的文件路径：' + files.join('、') + '。' : '请求里没有文件路径。')
+      + (ev.need ? ' 人工标注该用的技能：' + (ev.need.length ? ev.need.map(function (x) { return LIB_BY[x].title; }).join('、') : '无') + '。' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('#ld-presets .btn'), function (b) { b.setAttribute('aria-pressed', b.textContent === q.trim() ? 'true' : 'false'); });
+    var box = $('ld-strats'); clear(box);
+    var defs = [
+      { k: 'always', t: '全部常驻', d: '每个技能的全文每轮都放进上下文（像“常驻规则”）。从不漏，但什么都带。' },
+      { k: 'trig', t: '触发式（关键词 / 路径）', d: 'OpenHands 式：每个技能写好触发关键词或文件路径，命中才加载全文。字面不匹配就漏，字面碰巧匹配就误加载。' },
+      { k: 'prog', t: '渐进披露', d: 'Agent Skills 式：常驻只放名字和一句话描述，模型判断要用哪个技能，再加载它的 SKILL.md 全文。' }
+    ];
+    defs.forEach(function (df) {
+      var r = ev[df.k];
+      var c = H('div', 'card strat', null, box);
+      H('h3', null, df.t, c);
+      H('div', 'desc', df.d, c);
+      var tk = H('div', null, null, c);
+      H('span', 'tok', fmtInt(r.tok), tk);
+      H('span', 'muted small', ' token / 轮', tk);
+      var ul = H('ul', 'loadlist', null, c);
+      if (df.k === 'prog') {
+        var li0 = H('li', 'idx', null, ul);
+        H('span', null, '8 个技能的名字 + 描述', li0);
+        H('span', 't', fmtInt(r.index), li0);
+      }
+      if (df.k === 'always') {
+        var li1 = H('li', null, null, ul);
+        H('span', null, '8 个技能的全文', li1);
+        H('span', 't', fmtInt(r.tok), li1);
+      } else {
+        r.ids.forEach(function (id, j) {
+          var li = H('li', null, null, ul);
+          var why = df.k === 'trig' ? '（' + r.why[j].why + '）' : (r.labeled ? '（模型读描述后选中·人工标注）' : '（同义词表模拟）');
+          H('span', null, LIB_BY[id].title + ' 全文' + why, li);
+          H('span', 't', fmtInt(LIB_BY[id].full), li);
+        });
+        if (!r.ids.length) { var li2 = H('li', 'idx', null, ul); H('span', null, '没有加载任何技能全文', li2); H('span', 't', '0', li2); }
+      }
+      verdict(c, ev.need, r.ids);
+    });
+    // 条形图
+    var bars = $('ld-bars'); clear(bars);
+    var mx = ev.always.tok;
+    defs.forEach(function (df) {
+      var r = ev[df.k];
+      var row = H('div', 'cbar-row', null, bars);
+      H('div', 'cbar-name', df.t, row);
+      var tr = H('div', 'cbar-track', null, row);
+      var b = H('div', 'cbar', null, tr);
+      b.style.width = 'calc((100% - 6em) * ' + (r.tok / mx).toFixed(4) + ')';
+      H('span', 'cbar-val', fmtInt(r.tok), tr);
+    });
+    renderScale();
+  }
+  function renderScale() {
+    var N = ld.extraN, extra = N - LIB.length;
+    var sumFull = 0, sumDesc = 0;
+    LIB.forEach(function (s) { sumFull += s.full; sumDesc += s.d; });
+    var avgFull = sumFull / LIB.length, avgDesc = sumDesc / LIB.length;
+    var aT = 0, pT = 0, miss = 0, falseT = 0;
+    LD_PRESETS.forEach(function (p) {
+      var ev = evalQuery(p.q);
+      aT += ev.trig.tok;
+      pT += ev.prog.tok - ev.prog.index;
+      p.need.forEach(function (x) { if (ev.trig.ids.indexOf(x) < 0) miss++; });
+      ev.trig.ids.forEach(function (x) { if (p.need.indexOf(x) < 0) falseT++; });
+    });
+    var nP = LD_PRESETS.length;
+    var vals = [
+      { t: '全部常驻', v: sumFull + extra * avgFull },
+      { t: '触发式（关键词 / 路径）', v: aT / nP },
+      { t: '渐进披露', v: sumDesc + extra * avgDesc + pT / nP, idx: sumDesc + extra * avgDesc }
+    ];
+    var box = $('ld-scale'); clear(box);
+    var mx = vals[0].v;
+    vals.forEach(function (x) {
+      var row = H('div', 'cbar-row', null, box);
+      H('div', 'cbar-name', x.t, row);
+      var tr = H('div', 'cbar-track', null, row);
+      var b = H('div', 'cbar', null, tr);
+      b.style.width = 'calc((100% - 9em) * ' + (x.v / mx).toFixed(4) + ')';
+      H('span', 'cbar-val', fmtInt(x.v) + (x.idx != null ? '（索引 ' + fmtInt(x.idx) + '）' : ''), tr);
+    });
+    var note = $('ld-scale-note'); clear(note);
+    H('strong', null, N + ' 个技能时：', note);
+    note.appendChild(document.createTextNode('全部常驻每轮约 ' + fmtInt(vals[0].v) + ' token，随技能数线性增长；渐进披露约 ' + fmtInt(vals[2].v)
+      + '，其中名字和描述的索引 ' + fmtInt(vals[2].idx) + '，也随技能数增长，但每个技能只占几十 token。触发式最省（' + fmtInt(vals[1].v)
+      + '），代价是 8 条请求里漏掉 ' + miss + ' 次、误加载 ' + falseT + ' 次。'));
+  }
+  (function initLoad() {
+    var pr = $('ld-presets');
+    LD_PRESETS.forEach(function (p) {
+      var b = H('button', 'btn', p.q, pr); b.type = 'button';
+      b.addEventListener('click', function () { ld.q = p.q; $('ld-q').value = p.q; renderLoad(); });
+    });
+    $('ld-q').value = ld.q;
+    $('ld-q').addEventListener('input', function () { ld.q = $('ld-q').value; renderLoad(); });
+    bindPair('ld-n-r', 'ld-n-n', function () { return ld.extraN; }, function (v) { ld.extraN = Math.round(v); }, renderScale);
+    var tb = $('ld-lib');
+    var hr = H('tr', null, null, H('thead', null, null, tb));
+    ['技能', '一句话描述', '触发关键词', '触发路径', '描述 token', '全文 token'].forEach(function (h, i) { H('th', i === 1 ? 'txt' : null, h, hr); });
+    var body = H('tbody', null, null, tb);
+    LIB.forEach(function (s) {
+      var r = H('tr', null, null, body);
+      H('td', null, s.title, r);
+      H('td', 'txt', s.desc, r);
+      H('td', null, s.kw.length ? s.kw.join('、') : '—', r);
+      H('td', null, s.path || '—', r);
+      H('td', null, String(s.d), r);
+      H('td', null, fmtInt(s.full), r);
+    });
+  })();
+
+  /* ---------------- 初始化 ---------------- */
+  resetLib();
+  renderCands();
+  smRoll();
+  renderLoad();
+  var smDrawn = false;
+  initTabs({ '#library': 0, '#smoothing': 1, '#loading': 2 }, function (i) {
+    if (i === 1) { renderSm(); smDrawn = true; }
+  });
+  if (!smDrawn) renderSmErr();
+  var rzT = null;
+  window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (!$('panel-sm').hidden) drawSm(); }, 120); });
+
+  // 供测试使用的只读接口（不影响页面）
+  window.__ch9lab = { state: function () { return L; }, lib: lib, autoOne: autoOne, simulateChange: simulateChange, evalQuery: evalQuery };
+
+})();
+</script>
+</body>
+</html>

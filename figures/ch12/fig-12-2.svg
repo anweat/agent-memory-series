@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1190" viewBox="0 0 1200 1190" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="1190" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >一个路由层管召回，原文只追加，改动先过评估门</text>
+<text x="48" y="124" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >前十一章拼成的参考架构：每层各有内容和规则，离线做梦整合，改写都能回滚</text>
+<rect x="440" y="146" width="320" height="54" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="600" y="182" font-size="24" fill="#1f2328" text-anchor="middle" font-weight="700" >智能体 · 当前这一轮</text>
+<line x1="560" y1="202" x2="560" y2="240" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="548" y="228" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >查询</text>
+<line x1="640" y1="242" x2="640" y2="204" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="652" y="228" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >召回结果</text>
+<rect x="300" y="244" width="600" height="86" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3" />
+<text x="600" y="282" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="700" >路由层 · 唯一召回所有者</text>
+<text x="600" y="314" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="400" >按层固定 · 按意图升级 · 按来源分区</text>
+<line x1="600" y1="332" x2="600" y2="366" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="48" y="370" width="1104" height="524" rx="16" fill="#ffffff" stroke="#e5e7eb" stroke-width="2" />
+<text x="72" y="406" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >分层记忆</text>
+<text x="172" y="406" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >从常驻到档案</text>
+<text x="612" y="406" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >专用存储</text>
+<text x="712" y="406" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >按用途分开放</text>
+<rect x="72" y="422" width="516" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="92" y="456" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >L0 常驻</text>
+<text x="568" y="456" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 1·5·6 章</text>
+<text x="92" y="486" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >人设、画像、状态表、目录</text>
+<text x="92" y="514" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >硬预算，超限报错；稳定内容在前吃缓存</text>
+<rect x="72" y="538" width="516" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="92" y="572" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >L1 近轮</text>
+<text x="568" y="572" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 1·3 章</text>
+<text x="92" y="602" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >最近若干轮原文</text>
+<text x="92" y="630" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >压缩前先落盘，压缩只换表层</text>
+<rect x="72" y="654" width="516" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="92" y="688" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >L2 整合</text>
+<text x="568" y="688" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 5–8 章</text>
+<text x="92" y="718" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >主题页、事实（带有效期）、摘要</text>
+<text x="92" y="746" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >做梦生成，带来源指针，失效不删</text>
+<rect x="72" y="770" width="516" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="92" y="804" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >L3 档案</text>
+<text x="568" y="804" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 3·4·6 章</text>
+<text x="92" y="834" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >全部原文，只追加</text>
+<text x="92" y="862" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >字面/BM25 为主的检索，索引可重建</text>
+<rect x="612" y="422" width="516" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="632" y="456" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >程序库</text>
+<text x="1108" y="456" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 9 章</text>
+<text x="632" y="486" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >技能、工作流、教训</text>
+<text x="632" y="514" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >带版本和成功率，失败即降级</text>
+<rect x="612" y="538" width="516" height="220" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="632" y="572" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >资料区</text>
+<text x="1108" y="572" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 6·11 章</text>
+<text x="632" y="602" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >网页、群消息、抓包</text>
+<rect x="632" y="620" width="476" height="124" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+<text x="650" y="652" font-size="22" fill="#ea580c" text-anchor="start" font-weight="700" >来源闸门</text>
+<text x="750" y="652" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >外来内容只能在这一区</text>
+<circle cx="664" cy="682" r="14" fill="#dc2626"/><path d="M659,677 L669,687 M669,677 L659,687" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+<text x="688" y="689" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不进人设和画像</text>
+<circle cx="664" cy="718" r="14" fill="#dc2626"/><path d="M659,713 L669,723 M669,713 L659,723" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+<text x="688" y="725" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不参与学习</text>
+<rect x="612" y="770" width="516" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="632" y="804" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >可学习层</text>
+<text x="1108" y="804" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >第 10·11 章</text>
+<text x="632" y="834" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >重排、预加载、（可选）每用户 adapter</text>
+<text x="632" y="862" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >小参数、探索位、评估门、可回滚</text>
+<line x1="200" y1="896" x2="200" y2="954" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="214" y="934" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >读 L1/L3 原文</text>
+<line x1="1014" y1="956" x2="1014" y2="898" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<text x="1000" y="934" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >通过后才写回 L2 · 程序库 · 可学习层</text>
+<rect x="48" y="958" width="380" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="68" y="992" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >做梦管线</text>
+<text x="176" y="992" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >离线</text>
+<text x="68" y="1022" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >整合出主题页、事实、摘要</text>
+<text x="68" y="1050" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >写时打好类型、重要性、触发词</text>
+<line x1="432" y1="1010" x2="470" y2="1010" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="476" y="958" width="260" height="104" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="496" y="992" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >评估门</text>
+<text x="496" y="1022" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >写入读回校验</text>
+<text x="496" y="1050" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >小规模探针回归</text>
+<line x1="740" y1="986" x2="778" y2="986" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<line x1="740" y1="1034" x2="778" y2="1034" stroke="#9ca3af" stroke-width="2" marker-end="url(#arr)" />
+<rect x="784" y="958" width="368" height="48" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="812" cy="982" r="14" fill="#16a34a"/><path d="M806,983 L810,987 L819,977" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="836" y="989" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >通过：写回</text>
+<rect x="784" y="1014" width="368" height="48" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="812" cy="1038" r="14" fill="#dc2626"/><path d="M807,1033 L817,1043 M817,1033 L807,1043" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+<text x="836" y="1045" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >不通过：回滚到 preimage</text>
+<text x="48" y="1108" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >五条纪律：唯一召回所有者 · 写侧付成本、读侧走规则 · 改写可回滚 · 失败可见 · 用户看得见、改得了、删得掉</text>
+<text x="48" y="1154" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意，非实测数据；各层内容与规则摘自本章参考架构表</text>
+<text x="1152" y="1154" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 12 章</text>
+</svg>

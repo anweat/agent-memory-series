@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700" >旧事实不删，只标上“到此为止”</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400" >Zep / Graphiti 给每条事实记两条时间线：它什么时候为真，系统什么时候知道</text>
+<line x1="420" y1="206" x2="420" y2="560" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="420" y="176" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >半年前</text>
+<text x="420" y="200" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >用户说在电商公司</text>
+<line x1="720" y1="206" x2="720" y2="560" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="720" y="176" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >三个月前（2026-05）</text>
+<text x="720" y="200" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >跳槽去游戏公司</text>
+<line x1="1080" y1="206" x2="1080" y2="560" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="1080" y="176" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="700" >今天</text>
+<text x="1080" y="200" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="400" >“最近加班好累”</text>
+<line x1="820" y1="346" x2="820" y2="560" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="48" y="266" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >事实什么时候为真</text>
+<text x="48" y="296" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >valid_at / invalid_at</text>
+<rect x="300" y="242" width="420" height="44" rx="10" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2" />
+<text x="316" y="272" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >在电商公司做运营</text>
+<line x1="720" y1="234" x2="720" y2="294" stroke="#ea580c" stroke-width="4" />
+<text x="710" y="324" font-size="20" fill="#ea580c" text-anchor="end" font-weight="700" >invalid_at：到此为止</text>
+<rect x="720" y="332" width="410" height="44" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+<line x1="1130" y1="354" x2="1146" y2="354" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)" />
+<text x="736" y="362" font-size="22" fill="#2563eb" text-anchor="start" font-weight="700" >在游戏公司 · 至今</text>
+<line x1="48" y1="398" x2="1152" y2="398" stroke="#e5e7eb" stroke-width="2" />
+<text x="48" y="450" font-size="24" fill="#1f2328" text-anchor="start" font-weight="700" >系统什么时候知道</text>
+<text x="48" y="480" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >created_at / expired_at</text>
+<rect x="420" y="424" width="400" height="40" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="434" y="452" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >记录①“在电商公司”</text>
+<line x1="820" y1="444" x2="1140" y2="444" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="834" y="416" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >expired_at 之后仍留在库里</text>
+<rect x="820" y="484" width="320" height="40" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<text x="834" y="512" font-size="20" fill="#1f2328" text-anchor="start" font-weight="400" >记录②“在游戏公司”</text>
+<text x="810" y="512" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >得知跳槽</text>
+<text x="48" y="600" font-size="22" fill="#1f2328" text-anchor="start" font-weight="700" >今天用户说“最近加班好累”，agent 怎么回：</text>
+<rect x="48" y="620" width="540" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="82" cy="662" r="16" fill="#dc2626"/><path d="M76.5,656.5 L87.5,667.5 M87.5,656.5 L76.5,667.5" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<text x="112" y="654" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >两条都当真：</text>
+<text x="112" y="686" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >“双十一快到了，电商人辛苦”</text>
+<rect x="612" y="620" width="540" height="84" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<circle cx="646" cy="662" r="16" fill="#16a34a"/><path d="M639,663 L644,668 L654,657" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="676" y="654" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400" >看有效期：</text>
+<text x="676" y="686" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400" >“你以前在电商公司的时候……”</text>
+<text x="48" y="764" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400" >示意；用户经历为本章开头的例子，“得知跳槽”的位置为示意</text>
+<text x="1152" y="764" font-size="18" fill="#6b7280" text-anchor="end" font-weight="400" >Agent 记忆原理系列 · 第 7 章</text>
+</svg>

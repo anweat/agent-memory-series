@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章实验室：做梦（离线整合） · Agent 记忆原理系列</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --s1-wash: rgba(37, 125, 224, 0.10); --s2-wash: rgba(244, 114, 48, 0.12); --s3-wash: rgba(0, 184, 148, 0.12);
+  --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05); --code-bg: #f3f3f3;
+  --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f; --bad-text: #b3261e; --bad-wash: rgba(179, 38, 30, 0.08);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    --s1-wash: rgba(51, 140, 237, 0.16); --s2-wash: rgba(231, 102, 36, 0.18); --s3-wash: rgba(0, 168, 136, 0.18);
+    --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06); --code-bg: #232323;
+    --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55; --bad-text: #ff8a80; --bad-wash: rgba(255, 138, 128, 0.12);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9f9f9; --card: #ffffff; --text: #191919; --text2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10); --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --s1-wash: rgba(37, 125, 224, 0.10); --s2-wash: rgba(244, 114, 48, 0.12); --s3-wash: rgba(0, 184, 148, 0.12);
+  --muted-bar: #c2c2c2; --hover-wash: rgba(11, 11, 11, 0.05); --code-bg: #f3f3f3;
+  --good-text: #006c10; --good-wash: rgba(0, 108, 16, 0.09); --s2-text: #b5480f; --bad-text: #b3261e; --bad-wash: rgba(179, 38, 30, 0.08);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --card: #191919; --text: #efefef; --text2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10); --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  --s1-wash: rgba(51, 140, 237, 0.16); --s2-wash: rgba(231, 102, 36, 0.18); --s3-wash: rgba(0, 168, 136, 0.18);
+  --muted-bar: #4a4a4a; --hover-wash: rgba(255, 255, 255, 0.06); --code-bg: #232323;
+  --good-text: #53c556; --good-wash: rgba(83, 197, 86, 0.13); --s2-text: #f08a55; --bad-text: #ff8a80; --bad-wash: rgba(255, 138, 128, 0.12);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 15px; line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 1.55rem; line-height: 1.3; margin: 8px 0 4px; font-weight: 650; }
+header p { margin: 0 0 16px; color: var(--text2); }
+h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 650; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; }
+p { margin: 0 0 10px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--text2); }
+.small { font-size: 0.86rem; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { appearance: none; border: 0; background: none; color: var(--text2); font: inherit; font-weight: 600; padding: 10px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; border-radius: 6px 6px 0 0; }
+.tab:hover { color: var(--text); background: var(--hover-wash); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--s1); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tab .num { display: inline-block; min-width: 1.4em; color: var(--text2); font-weight: 500; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.stack > * + * { margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gridEven { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .grid2, .gridEven { grid-template-columns: minmax(0, 1fr); } }
+.intro { margin-bottom: 14px; }
+.intro p { max-width: 62em; }
+
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; margin-bottom: 12px; }
+.ctl > label, .ctl > .lbl { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.ctl > label .muted { font-weight: 400; }
+.ctl input[type="range"] { width: 100%; margin: 4px 0; min-width: 0; }
+.ctl output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4.2em; text-align: right; font-size: 0.9rem; }
+input[type="range"] { accent-color: var(--s1); }
+input[type="number"], select { font: inherit; font-size: 0.92rem; padding: 4px 8px; color: var(--text); background: var(--card); border: 1px solid var(--axis); border-radius: 6px; }
+input[type="number"] { width: 5.6em; font-variant-numeric: tabular-nums; }
+select { max-width: 100%; width: 100%; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--axis); border-radius: 999px; cursor: pointer; font-size: 0.86rem; user-select: none; position: relative; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--s1); outline-offset: 2px; }
+.btn { appearance: none; font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; border: 1px solid var(--axis); background: var(--card); color: var(--text); line-height: 1.4; }
+.btn:hover { background: var(--hover-wash); }
+.btn.primary { border-color: var(--s1); font-weight: 600; }
+.btn[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-wash); font-weight: 600; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.presets .btn { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--s1); }
+
+.formula .eq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; overflow-wrap: anywhere; }
+.formula .eq + .eq { margin-top: 2px; }
+.callout { border-left: 3px solid var(--s1); background: var(--s1-wash); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--s2); background: var(--s2-wash); }
+.callout.bad { border-left-color: var(--bad-text); background: var(--bad-wash); }
+.callout.good { border-left-color: var(--good-text); background: var(--good-wash); }
+.callout ul { margin: 4px 0 0; padding-left: 1.2em; }
+.callout li { margin: 2px 0; }
+.callout > :last-child { margin-bottom: 0; }
+.flag { display: inline-block; font-size: 0.76rem; font-weight: 650; padding: 0 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text2); line-height: 1.6; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.flag.demo { border-color: var(--s2); color: var(--s2-text); background: var(--s2-wash); }
+
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--text2); font-size: 0.88rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { color: var(--text2); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.txt, th.txt { min-width: 9em; }
+td.nw { white-space: nowrap; }
+tr.dim td { color: var(--text2); }
+tr.hl td { background: var(--s1-wash); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 8px; border-radius: 999px; border: 1px solid var(--axis); font-size: 0.84rem; line-height: 1.8; font-variant-numeric: tabular-nums; }
+.chip button { appearance: none; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; padding: 0 4px; border-radius: 999px; line-height: 1.4; }
+.chip button:hover { background: var(--hover-wash); color: var(--text); }
+.chip.fixed { padding-right: 8px; color: var(--text2); border-style: dashed; }
+
+.pill { display: inline-block; font-size: 0.76rem; font-weight: 650; padding: 0 7px; border-radius: 999px; line-height: 1.65; white-space: nowrap; border: 1px solid var(--axis); color: var(--text2); }
+.pill.ok { color: var(--good-text); border-color: var(--good-text); background: var(--good-wash); }
+.pill.no { color: var(--bad-text); border-color: var(--bad-text); background: var(--bad-wash); }
+.pill.mid { color: var(--s2-text); border-color: var(--s2); background: var(--s2-wash); }
+.pill.blue { color: var(--text); border-color: var(--s1); background: var(--s1-wash); }
+
+/* charts */
+.chart { position: relative; width: 100%; min-width: 0; touch-action: pan-y; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--text2); font-size: 11.5px; font-family: inherit; }
+.chart .gridl { stroke: var(--grid); stroke-width: 1; }
+.chart .axisl { stroke: var(--axis); stroke-width: 1; }
+.chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ln.c1 { stroke: var(--s1); } .ln.c2 { stroke: var(--s2); } .ln.c3 { stroke: var(--s3); } .ln.cm { stroke: var(--axis); }
+.chart .thr { stroke: var(--text); stroke-width: 1.3; stroke-dasharray: 5 4; opacity: 0.75; }
+.chart .thrt { fill: var(--text); font-weight: 600; }
+.chart .acc { stroke: var(--text2); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.7; }
+.chart .accm { fill: var(--text2); }
+.chart .xh { stroke: var(--text2); stroke-width: 1; opacity: 0.6; }
+.chart .dot { stroke: var(--card); stroke-width: 2; }
+.dot.c1 { fill: var(--s1); } .dot.c2 { fill: var(--s2); } .dot.c3 { fill: var(--s3); }
+.chart .hit { fill: transparent; cursor: crosshair; }
+.tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 0.8rem; line-height: 1.5; box-shadow: 0 2px 10px rgba(0,0,0,0.12); white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+.tip .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.84rem; margin: 2px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { flex: none; }
+.sw.c1 { background: var(--s1); } .sw.c2 { background: var(--s2); } .sw.c3 { background: var(--s3); }
+
+/* timeline */
+.tl text { fill: var(--text2); font-size: 11.5px; }
+.tl .flabel { fill: var(--text); font-size: 12.5px; font-weight: 600; }
+.tl .bar-on { fill: var(--s1); }
+.tl .bar-off { fill: var(--muted-bar); }
+.tl .bar-unk { fill: none; stroke: var(--axis); stroke-dasharray: 4 3; stroke-width: 1.2; }
+.tl .vline { stroke: var(--s1); stroke-width: 2; }
+.tl .sline { stroke: var(--s2); stroke-width: 2; stroke-dasharray: 6 4; }
+.tl .mk-c { fill: var(--text2); }
+.tl .mk-x { stroke: var(--s2); stroke-width: 2; }
+.tl .del { fill: var(--bad-text); font-weight: 600; }
+
+.reply { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 0.92rem; }
+.reply .who { font-weight: 650; color: var(--text2); white-space: nowrap; }
+.cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; margin: 4px 0 10px; }
+.cells i { display: block; height: 22px; border-radius: 4px; background: var(--grid); }
+.cells i.on { background: var(--s1); }
+.cells i.on2 { background: var(--s2); }
+.meter { height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; margin-top: 3px; min-width: 60px; }
+.meter b { display: block; height: 100%; background: var(--s1); }
+.dlist { list-style: none; margin: 6px 0 0; padding: 0; }
+.dlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 0.88rem; align-items: start; }
+.dlist li.gone { color: var(--text2); text-decoration: line-through; text-decoration-color: var(--axis); }
+.dlist .k { font-size: 0.76rem; color: var(--text2); display: block; }
+
+
+/* 第 8 章 */
+.stream { max-height: 380px; overflow-y: auto; border-top: 1px solid var(--grid); }
+.srow { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--grid); font-size: 0.88rem; align-items: baseline; }
+.srow .sid { color: var(--text2); font-variant-numeric: tabular-nums; font-size: 0.8rem; }
+.srow .sacc { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text2); font-size: 0.82rem; }
+.srow .imp { color: var(--text); font-weight: 650; }
+.srow .meta { margin-right: 0.7em; }
+@media (max-width: 480px) { .srow .meta { display: block; } }
+.srow.refl { background: var(--s2-wash); box-shadow: inset 3px 0 0 var(--s2); }
+.srow.refl .sid { color: var(--s2-text); font-weight: 650; }
+.rbox { border-top: 1px solid var(--grid); padding: 10px 0 4px; }
+.rhead { font-size: 0.9rem; margin-bottom: 2px; }
+.rins { margin-top: 6px; font-size: 0.92rem; }
+.chip.hl { border-color: var(--s2); background: var(--s2-wash); padding-right: 8px; }
+.chips .chip { padding-right: 8px; }
+.edge { stroke: var(--axis); stroke-width: 1.2; }
+.edge.strong { stroke: var(--s2); stroke-width: 2; }
+.node-o { fill: var(--card); stroke: var(--text2); stroke-width: 1.5; }
+.node-i { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
+.node-i2 { fill: var(--s2); stroke: var(--card); stroke-width: 2; }
+.chart .nlab { font-size: 10.5px; }
+.chart .nlab.b { fill: var(--text); font-weight: 600; font-size: 11.5px; }
+.stages { margin: 0; padding-left: 1.4em; font-size: 0.9rem; }
+.stages li { margin: 4px 0; }
+.stages li.bad { color: var(--bad-text); }
+.meter.big { height: 10px; border-radius: 5px; margin: 6px 0 4px; position: relative; }
+.meter b.over { background: var(--bad-text); }
+footer { margin-top: 28px; color: var(--text2); font-size: 0.82rem; }
+@media (max-width: 480px) {
+  .wrap { padding: 14px 10px 40px; }
+  .card { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+  .tab { padding: 9px 10px; font-size: 0.92rem; }
+  .cells { gap: 2px; }
+}
+@media (forced-colors: active) { .cells i, .meter b { forced-color-adjust: none; } }
+
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--grid);background:var(--card);font-size:14px;position:sticky;top:0;z-index:50}
+.site-nav a{color:var(--text);text-decoration:none;font-weight:600}
+.site-nav a:hover{text-decoration:underline}
+.site-nav span{color:var(--text2)}
+@media (max-width:480px){.site-nav span{display:none}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">← Agent 记忆原理系列 · 实验室</a><span>第 8 章 · 做梦（离线整合）</span></nav>
+<div class="wrap">
+<header>
+  <h1>第 8 章实验室：做梦（离线整合）</h1>
+  <p>两个小实验，配合「第 8 章 离线整合（做梦）」使用。<strong>白天只管记，晚上再整理。</strong>先看 Generative Agents 怎样用“重要性累计超过阈值”触发反思、长出一棵反思树；再跑一条夜间做梦流水线，看晋升门槛、preimage 和回滚怎么防止整理把记忆改坏。</p>
+</header>
+
+<noscript><p class="card">本页的交互需要启用 JavaScript。</p></noscript>
+
+<div class="tabs" role="tablist" aria-label="实验选择">
+  <button class="tab" role="tab" id="tab-rf" aria-controls="panel-rf" aria-selected="true" data-hash="reflection"><span class="num">1</span>反思触发</button>
+  <button class="tab" role="tab" id="tab-dr" aria-controls="panel-dr" aria-selected="false" tabindex="-1" data-hash="dreaming"><span class="num">2</span>夜间做梦流水线</button>
+</div>
+
+<!-- ======================= 面板 1 ======================= -->
+<section id="panel-rf" role="tabpanel" aria-labelledby="tab-rf">
+  <div class="intro">
+    <h2>反思：重要性攒够了，就停下来想一想</h2>
+    <p>Generative Agents 的做法：当最近事件的重要性得分累计超过一个阈值（论文里是 150）时触发反思——先让模型问出几个“最值得想的问题”，再检索相关记忆、写出带引用的洞察。洞察本身也写回记忆流，可以被下一次反思引用，于是长成一棵树。下面是一位用户 9 天里留下的 <span id="rf-n"></span> 条观察。<span class="flag demo">示例数据</span></p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ctl">
+        <label for="th-r">反思阈值 <span class="muted small">（论文里是 150）</span></label>
+        <input type="range" id="th-r" min="30" max="300" step="10">
+        <output id="th-o"></output>
+      </div>
+      <div class="ctl">
+        <label for="pos-r">已读到第几条观察</label>
+        <input type="range" id="pos-r" min="0" max="1" step="1">
+        <output id="pos-o"></output>
+      </div>
+      <div class="row-btns" style="margin-top:0">
+        <button type="button" class="btn" id="pos-prev">◀ 上一条</button>
+        <button type="button" class="btn primary" id="pos-next">下一条 ▶</button>
+        <button type="button" class="btn" id="pos-end">读到最后</button>
+        <button type="button" class="btn" id="rf-reset">恢复默认</button>
+      </div>
+      <div class="callout small" id="rf-stat" style="margin-top:12px"></div>
+      <details>
+        <summary>本页的简化</summary>
+        <ul class="small muted" style="margin:6px 0 0;padding-left:1.2em">
+          <li>重要性按 1–10 打分（Generative Agents 论文让模型给每条记忆打 1–10 分），本页是手工给定的。</li>
+          <li>累计“超过”阈值（&gt;）才触发；触发后累计清零。反思写出的洞察不计入累计。</li>
+          <li>真实系统里，问题和洞察由模型生成；本页用模板模拟：每次取这段时间累计重要性最高的两个话题，各写一条洞察，引用该话题里最重要的三条观察；如果同话题已有旧洞察，也引用它，层级 +1。</li>
+        </ul>
+      </details>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline">
+          <h3 style="margin:0">累计重要性（上次反思以来）</h3>
+          <span class="small muted"><svg width="10" height="10" aria-hidden="true" style="vertical-align:-1px"><circle cx="5" cy="5" r="4.5" fill="var(--s2)"/></svg> = 触发一次反思；灰底 = 还没读到</span>
+        </div>
+        <div class="chart" id="rf-chart" style="margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <h3>反思树 <span class="muted small" style="font-weight:400">（底层观察 → 洞察 → 更抽象的洞察，连线表示引用）</span></h3>
+        <div class="chart" id="rf-tree"></div>
+        <div class="legend small muted" style="margin-top:4px">
+          <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--text2)" stroke-width="1.5"/></svg>观察</span>
+          <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="var(--s1)"/></svg>第 1 层洞察</span>
+          <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="var(--s2)"/></svg>第 2 层及以上（引用了旧洞察）</span>
+        </div>
+        <div id="rf-list"></div>
+      </div>
+      <div class="card">
+        <h3>记忆流 <span class="muted small" style="font-weight:400">（最近的在最上面）</span></h3>
+        <div class="stream" id="rf-stream"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 面板 2 ======================= -->
+<section id="panel-dr" role="tabpanel" aria-labelledby="tab-dr" hidden>
+  <div class="intro">
+    <h2>夜间做梦：晋升要有门槛，门槛要能观测</h2>
+    <p>仿照 OpenClaw dreaming 的结构：每天凌晨定时运行，分 light → REM → deep 三个阶段，只有 deep 阶段写长期记忆 MEMORY.md，而且必须同时过三道门槛（得分、被召回次数、被不同问法召回的次数）；写之前把旧版存成 preimage，摘要写进 DREAMS.md 供人复核。白天的召回记录是示例数据，候选得分是给定值。<span class="flag demo">示例数据</span></p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <fieldset>
+        <legend>场景</legend>
+        <div class="seg" id="dr-scen"></div>
+      </fieldset>
+      <p class="small muted" id="dr-scen-note" style="margin-top:-4px"></p>
+      <div class="gridEven">
+        <div>
+          <div class="ctl">
+            <label for="g1-r">门槛 1：得分 ≥ <span class="muted small">（示例值）</span></label>
+            <input type="range" id="g1-r" min="0" max="1" step="0.05">
+            <output id="g1-o"></output>
+          </div>
+          <div class="ctl">
+            <label for="g2-r">门槛 2：被召回次数 ≥ <span class="muted small">（示例值）</span></label>
+            <input type="range" id="g2-r" min="0" max="6" step="1">
+            <output id="g2-o"></output>
+          </div>
+        </div>
+        <div>
+          <div class="ctl">
+            <label for="g3-r">门槛 3：被不同问法召回 ≥ <span class="muted small">（示例值）</span></label>
+            <input type="range" id="g3-r" min="0" max="5" step="1">
+            <output id="g3-o"></output>
+          </div>
+          <div class="ctl">
+            <label for="k-r">连续几夜晋升为 0 就报警</label>
+            <input type="range" id="k-r" min="2" max="5" step="1">
+            <output id="k-o"></output>
+          </div>
+        </div>
+      </div>
+      <p class="small muted" style="margin:-4px 0 6px">章节没有给出三道门槛的默认数值，这里的数都是示例。改门槛会按同样的操作顺序重放前几夜。</p>
+      <div class="row-btns">
+        <button type="button" class="btn primary" id="dr-next">跑下一夜 ▶</button>
+        <button type="button" class="btn" id="dr-all">连跑到第 7 夜</button>
+        <button type="button" class="btn" id="dr-rb">回滚上一次写入</button>
+        <button type="button" class="btn" id="dr-reset">从头开始</button>
+        <span class="small muted" id="dr-night"></span>
+      </div>
+    </div>
+
+    <div id="dr-alerts"></div>
+
+    <div class="card">
+      <h3 id="dr-stage-h">本夜流水线</h3>
+      <ol class="stages" id="dr-stages"></ol>
+    </div>
+
+    <div class="card">
+        <h3 id="dr-gate-h">deep 阶段：三道门槛</h3>
+        <div class="tbl-wrap"><table id="dr-gates"></table></div>
+        <p class="small muted" id="dr-gate-note" style="margin:6px 0 0"></p>
+    </div>
+    <div class="gridEven">
+      <div class="card">
+        <h3>MEMORY.md（长期记忆）</h3>
+        <div class="small" id="dr-inj"></div>
+        <div class="meter big" id="dr-meter"><b></b><i></i></div>
+        <ul class="dlist" id="dr-mem"></ul>
+      </div>
+      <div class="card">
+        <h3>preimage（每次写入前的旧版）</h3>
+        <ul class="dlist" id="dr-pre"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>DREAMS.md（供人复核的报告）</h3>
+      <div class="tbl-wrap"><table id="dr-report"></table></div>
+    </div>
+    <details class="card small">
+      <summary>本页的简化与出处</summary>
+      <ul class="muted" style="margin:8px 0 0;padding-left:1.2em">
+        <li>流水线骨架取自章节的通用伪代码：载入上次做梦以来的事件 → 去重、合并同一件事 → 过门槛（min_score、min_recalls、min_unique_queries）→ 晋升写进长期层 → 存 preimage、写入、重建索引 → 写 DREAMS.md。</li>
+        <li>light、REM 阶段的细节以 OpenClaw 文档为准；本页把 light 简化为“载入与去重合并”，REM 简化为“给候选打分”（分数直接给定），只有 deep 写 MEMORY.md。</li>
+        <li>“门槛失灵”参考 #142393（召回次数为 0 的碎片被晋升，撞到 9000 字符的注入上限后尾部被静默截断）；“淘汰过激”参考 #150635（召回次数永远涨不起来，流水线空转）；“改写出错”参考 #88124（报告者称整理超时后的回退路径疑似把约 130KB 的 DREAMS.md 变成了约 1KB）。本页只是按描述构造的示意，不复现真实代码。</li>
+        <li>条目的字符数包含上下文与引用，是示例值。</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<footer>Agent 记忆原理系列 · 第 8 章 · 示例数据，简化模型</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function H(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  var NS = 'http://www.w3.org/2000/svg';
+  function S(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function bindRange(id, outId, fmt, onChange) {
+    var r = $(id), o = $(outId);
+    r.addEventListener('input', function () { o.textContent = fmt(+r.value); onChange(+r.value); });
+    return { set: function (v) { r.value = v; o.textContent = fmt(+r.value); }, el: r };
+  }
+  function seg(host, name, items, cur, onChange) {
+    clear(host);
+    items.forEach(function (it) {
+      var lab = H('label', null, null, host);
+      var inp = H('input', null, null, lab);
+      inp.type = 'radio'; inp.name = name; inp.value = it.v; inp.checked = it.v === cur;
+      lab.appendChild(document.createTextNode(it.t));
+      inp.addEventListener('change', function () { if (inp.checked) onChange(it.v); });
+    });
+  }
+  function fmtN(n) { return n.toLocaleString('en-US'); }
+
+  /* =================================================================
+     面板 1：反思触发
+     ================================================================= */
+  // [第几天, 时间, 观察, 重要性 1–10, 话题]（示例数据）
+  var OBS_SRC = [
+    [1, '08:10', '说早上地铁又挤又晚点', 2, '工作'],
+    [1, '09:30', '提到新项目下周要上线', 5, '工作'],
+    [1, '12:20', '午饭点了麻辣烫', 1, '饮食'],
+    [1, '14:05', '说被临时拉去开了两个会', 3, '工作'],
+    [1, '18:40', '说今天加班到九点', 6, '工作'],
+    [1, '21:30', '说腰又开始疼了', 6, '健康'],
+    [1, '22:10', '给橘子换了猫砂', 2, '猫'],
+    [1, '23:40', '说睡不着，在想上线的事', 7, '工作'],
+    [2, '07:50', '说只睡了五个小时', 6, '健康'],
+    [2, '09:00', '说早会上被老板点名催进度', 7, '工作'],
+    [2, '10:30', '问怎么把周报写得更简洁', 3, '工作'],
+    [2, '12:40', '说小林约她周末去爬山', 4, '朋友'],
+    [2, '15:15', '说测试发现一个严重 bug', 8, '工作'],
+    [2, '19:30', '说又加班，晚饭没吃', 6, '工作'],
+    [2, '20:10', '在考虑要不要推掉周末的爬山', 5, '朋友'],
+    [2, '22:00', '说日语单词三天没背了', 4, '学习'],
+    [2, '23:30', '说腰疼得坐不住', 7, '健康'],
+    [3, '08:00', '请了半天假去看腰', 6, '健康'],
+    [3, '10:30', '医生说是久坐导致的腰肌劳损，建议每小时起来活动', 8, '健康'],
+    [3, '13:00', '说 bug 修好了', 6, '工作'],
+    [3, '14:20', '说橘子把花盆打翻了', 3, '猫'],
+    [3, '16:45', '决定周末还是去爬山', 5, '朋友'],
+    [3, '18:00', '说今天准点下班', 4, '工作'],
+    [3, '20:30', '问有什么适合久坐族的拉伸', 5, '健康'],
+    [3, '21:45', '想把日语考试推迟到下一期', 6, '学习'],
+    [3, '23:00', '说这周终于能睡个好觉了', 4, '健康'],
+    [4, '09:10', '说项目顺利上线了', 8, '工作'],
+    [4, '11:00', '说老板在群里表扬了团队', 6, '工作'],
+    [4, '12:30', '小林发来了爬山路线', 3, '朋友'],
+    [4, '15:00', '说上线后终于不用加班了', 5, '工作'],
+    [4, '19:00', '去游泳了，说腰舒服多了', 6, '健康'],
+    [4, '21:00', '重新开始背日语单词', 4, '学习'],
+    [4, '22:30', '给橘子买了新猫抓板', 2, '猫'],
+    [5, '07:30', '和小林去爬山', 6, '朋友'],
+    [5, '12:00', '在山顶上说很久没这么放松了', 7, '朋友'],
+    [5, '18:00', '说下周想每天中午散步', 5, '健康'],
+    [5, '21:00', '说下个项目又要启动了，有点担心', 6, '工作'],
+    [5, '22:30', '说橘子在她腿上睡着了', 2, '猫'],
+    [6, '10:00', '睡到自然醒', 3, '健康'],
+    [6, '11:30', '整理了新项目的需求文档', 5, '工作'],
+    [6, '15:00', '说周一要和老板谈排期', 6, '工作'],
+    [6, '20:00', '说周末两天腰都没疼', 6, '健康'],
+    [6, '22:00', '背完了一周的日语单词', 5, '学习'],
+    [7, '09:30', '和老板谈排期，争取到多两周', 8, '工作'],
+    [7, '12:30', '中午去公园散步了', 4, '健康'],
+    [7, '14:00', '说新项目组拉了一个新同事进群', 3, '工作'],
+    [7, '18:30', '准点下班，说这次不想再熬夜赶工', 7, '工作'],
+    [7, '21:00', '报名了下一期日语考试', 6, '学习'],
+    [7, '22:30', '说橘子最近掉毛很厉害', 4, '猫'],
+    [8, '08:40', '说每小时起来活动已经成了习惯', 6, '健康'],
+    [8, '10:00', '在周会上主动提出先砍掉一个需求', 7, '工作'],
+    [8, '16:00', '小林说下个月想再约一次徒步', 4, '朋友'],
+    [8, '20:00', '说这周状态比上周好太多', 7, '健康'],
+    [9, '09:00', '说新项目第一个里程碑提前完成', 7, '工作'],
+    [9, '12:30', '又去散步了，还拉上了同事', 4, '健康'],
+    [9, '19:00', '说想把每晚加班的习惯彻底改掉', 7, '工作'],
+    [9, '21:30', '日语模拟题考了 80 分', 7, '学习'],
+    [9, '23:00', '说最近入睡快多了', 6, '健康'],
+    [9, '23:30', '给自己定了规矩：十一点前睡', 6, '健康']
+  ];
+  var OBS = OBS_SRC.map(function (o, i) { return { id: 'O' + String(i + 1).padStart(2, '0'), idx: i, day: o[0], time: o[1], text: o[2], imp: o[3], topic: o[4] }; });
+  // 洞察模板：话题 → { A: 前期, B: 后期, AB: 由前期转到后期, AA/BB: 同一阶段再次确认 }
+  var TPL = {
+    '工作': { A: '这段时间她被项目上线压得很紧，常常加班到深夜', B: '上线之后，她开始主动控制加班、争取排期', T: '她在吸取上一次赶工的教训：从被动加班转向主动管理排期' },
+    '健康': { A: '久坐和熬夜让她的腰疼明显加重', B: '她在用运动和规律作息照顾身体，效果明显', T: '腰疼是个转折点：之后她把身体放到了更前面' },
+    '朋友': { A: '她在工作和朋友的邀约之间摇摆', B: '和小林的户外活动能让她真正放松', T: '朋友是她减压的重要来源' },
+    '学习': { A: '工作一忙，日语学习就先被放下', B: '日语学习重新回到了正轨', T: '她的学习节奏跟着工作压力起伏' },
+    '猫': { A: '橘子是她日常里稳定的陪伴', B: '橘子是她日常里稳定的陪伴', T: '橘子一直是她生活里稳定的一部分' },
+    '饮食': { A: '她最近吃饭比较随便', B: '她最近吃饭比较随便', T: '她的饮食跟着忙闲变化' }
+  };
+  var DEF1 = { th: 150, pos: 59 };
+  var st1 = { th: DEF1.th, pos: DEF1.pos };
+
+  function simulateReflect(th, upto) {
+    var acc = 0, accPts = [[0, 0]], refl = [], insights = [], since = [];
+    for (var i = 0; i < upto; i++) {
+      var o = OBS[i];
+      acc += o.imp; since.push(o);
+      var peak = acc;
+      accPts.push([i + 1, acc]);
+      if (acc > th) {
+        // 触发反思
+        var sums = {};
+        since.forEach(function (x) { sums[x.topic] = (sums[x.topic] || 0) + x.imp; });
+        var topics = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a] || a.localeCompare(b); }).slice(0, 2);
+        var r = { k: refl.length + 1, at: i, sum: peak, n: since.length, topics: topics, questions: [], ins: [] };
+        topics.forEach(function (tp) {
+          var cites = since.filter(function (x) { return x.topic === tp; }).sort(function (a, b) { return b.imp - a.imp || b.idx - a.idx; }).slice(0, 3);
+          var prev = null;
+          for (var j = insights.length - 1; j >= 0; j--) if (insights[j].topic === tp) { prev = insights[j]; break; }
+          var meanDay = cites.reduce(function (s, x) { return s + x.day; }, 0) / cites.length;
+          var phase = meanDay <= 4.5 ? 'A' : 'B';
+          var text, confirm = false;
+          if (prev && prev.phase !== phase) text = TPL[tp].T;
+          else if (prev) { text = '再次确认：' + TPL[tp][phase]; confirm = true; }
+          else text = TPL[tp][phase];
+          var ins = { id: 'R' + r.k + '.' + (r.ins.length + 1), topic: tp, phase: phase, text: text, level: prev ? prev.level + 1 : 1,
+            cites: cites.map(function (x) { return x.id; }).sort(), prev: prev ? prev.id : null, refl: r.k, at: i, confirm: confirm };
+          r.ins.push(ins); insights.push(ins);
+          r.questions.push('关于「' + tp + '」，她最近最值得注意的变化是什么？');
+        });
+        refl.push(r);
+        acc = 0; since = [];
+        var p0 = [i + 1, 0]; accPts.push(p0);
+      }
+    }
+    return { refl: refl, insights: insights, accPts: accPts, acc: acc, sinceN: since.length };
+  }
+
+  function renderReflect() {
+    var res = simulateReflect(st1.th, st1.pos);
+    var full = simulateReflect(st1.th, OBS.length);
+    $('pos-o').textContent = st1.pos + ' / ' + OBS.length;
+    $('pos-prev').disabled = st1.pos <= 0; $('pos-next').disabled = st1.pos >= OBS.length; $('pos-end').disabled = st1.pos >= OBS.length;
+
+    // 统计
+    var stt = $('rf-stat'); clear(stt);
+    var cur = st1.pos ? OBS[st1.pos - 1] : null;
+    H('div', null, '当前累计 ' + res.acc + ' / 阈值 ' + st1.th + '（再攒 ' + Math.max(0, st1.th + 1 - res.acc) + ' 分触发）', stt).style.fontWeight = '650';
+    H('div', null, '读到这里已触发 ' + res.refl.length + ' 次反思；全部 ' + OBS.length + ' 条读完会触发 ' + full.refl.length + ' 次。', stt);
+    var justFired = res.refl.length && res.refl[res.refl.length - 1].at === st1.pos - 1;
+    if (justFired) { var jf = res.refl[res.refl.length - 1]; H('div', null, '刚刚：' + cur.id + ' 让累计到 ' + jf.sum + ' > ' + st1.th + '，触发第 ' + jf.k + ' 次反思。', stt).style.marginTop = '4px'; stt.className = 'callout small good'; }
+    else stt.className = 'callout small';
+
+    // 累计图
+    var maxY = Math.max(st1.th * 1.15, 20);
+    var dots = res.refl.map(function (r) { return { x: r.at + 1, y: r.sum }; });
+    drawAcc($('rf-chart'), res.accPts, maxY, dots);
+
+    // 反思树
+    drawTree($('rf-tree'), res.insights);
+    var list = $('rf-list'); clear(list);
+    if (!res.refl.length) H('p', 'small muted', '还没有触发反思。往后读几条，或者把阈值调低。', list).style.margin = '8px 0 0';
+    res.refl.slice().reverse().forEach(function (r) {
+      var box = H('div', 'rbox', null, list);
+      var hd = H('div', 'rhead', null, box);
+      H('strong', null, '第 ' + r.k + ' 次反思', hd);
+      hd.appendChild(document.createTextNode('　在 ' + OBS[r.at].id + '（第 ' + OBS[r.at].day + ' 天 ' + OBS[r.at].time + '）之后触发：' + r.n + ' 条观察累计 ' + r.sum + ' > ' + st1.th));
+      var q = H('div', 'small muted', null, box);
+      q.textContent = '先问：' + r.questions.join(' ');
+      r.ins.forEach(function (ins) {
+        var d = H('div', 'rins', null, box);
+        H('span', 'pill ' + (ins.level > 1 ? 'mid' : 'blue'), ins.id + ' · 第 ' + ins.level + ' 层', d);
+        d.appendChild(document.createTextNode(' ' + ins.text));
+        var c = H('div', 'chips', null, d); c.style.marginTop = '3px';
+        H('span', 'small muted', '引用：', c);
+        ins.cites.forEach(function (id) { H('span', 'chip', id, c); });
+        if (ins.prev) H('span', 'chip hl', ins.prev, c);
+      });
+    });
+    var deep = res.insights.filter(function (x) { return x.confirm; });
+    if (deep.length) {
+      var w = H('div', 'callout small warn', null, list); w.style.marginTop = '10px';
+      H('strong', null, '注意“再次确认”：', w);
+      w.appendChild(document.createTextNode(deep.map(function (x) { return x.id; }).join('、') + ' 引用了自己话题下的旧洞察，同一个结论被写了第二遍。没有客观判据时，反思会退化成自我叙事：洞察写回记忆后又被下一次反思引用，越来越确定（局限 3）。'));
+    }
+
+    // 记忆流
+    var sm = $('rf-stream'); clear(sm);
+    var accRun = 0, ri = 0;
+    var rows = [];
+    for (var j = 0; j < st1.pos; j++) {
+      accRun += OBS[j].imp;
+      rows.push({ o: OBS[j], acc: accRun });
+      if (ri < res.refl.length && res.refl[ri].at === j) { rows.push({ r: res.refl[ri] }); accRun = 0; ri++; }
+    }
+    if (!rows.length) H('p', 'small muted', '还没有读入任何观察。', sm);
+    rows.reverse().forEach(function (row) {
+      if (row.r) {
+        var d = H('div', 'srow refl', null, sm);
+        H('span', 'sid', '反思', d);
+        H('span', null, '写回洞察 ' + row.r.ins.map(function (x) { return x.id; }).join('、'), d);
+        H('span', 'sacc', '清零', d);
+        return;
+      }
+      var e = H('div', 'srow', null, sm);
+      H('span', 'sid', row.o.id, e);
+      var t = H('span', null, null, e);
+      H('span', 'muted small meta', '第 ' + row.o.day + ' 天 ' + row.o.time + ' · ' + row.o.topic, t);
+      t.appendChild(document.createTextNode(row.o.text));
+      var a = H('span', 'sacc', null, e);
+      H('span', 'imp', '+' + row.o.imp, a);
+      a.appendChild(document.createTextNode(' = ' + row.acc));
+    });
+  }
+
+  function drawAcc(host, pts, maxY, dots) {
+    clear(host);
+    var W = Math.max(260, host.clientWidth || 600), Hh = 210;
+    var m = { l: 38, r: 12, t: 12, b: 30 };
+    var iw = W - m.l - m.r, ih = Hh - m.t - m.b, N = OBS.length;
+    function X(v) { return m.l + v / N * iw; }
+    function Y(v) { return m.t + (1 - v / maxY) * ih; }
+    var svg = S('svg', { width: W, height: Hh, viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': '累计重要性曲线' }, host);
+    var step = maxY > 200 ? 100 : 50;
+    for (var y = 0; y <= maxY; y += step) {
+      S('line', { x1: m.l, x2: W - m.r, y1: Y(y), y2: Y(y), 'class': 'gridl' }, svg);
+      S('text', { x: m.l - 6, y: Y(y) + 4, 'text-anchor': 'end' }, svg).textContent = y;
+    }
+    S('line', { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, 'class': 'axisl' }, svg);
+    // 日分隔
+    var lastDay = 0;
+    OBS.forEach(function (o, i) {
+      if (o.day !== lastDay) {
+        lastDay = o.day;
+        S('line', { x1: X(i), x2: X(i), y1: m.t + ih, y2: m.t + ih + 4, 'class': 'axisl' }, svg);
+        if (W > 480 || o.day % 2 === 1) S('text', { x: X(i) + 2, y: m.t + ih + 16 }, svg).textContent = (W > 480 ? '第 ' + o.day + ' 天' : 'D' + o.day);
+      }
+    });
+    S('line', { x1: m.l, x2: W - m.r, y1: Y(st1.th), y2: Y(st1.th), 'class': 'thr' }, svg);
+    S('text', { x: m.l + 4, y: Y(st1.th) - 5, 'class': 'thrt' }, svg).textContent = '阈值 ' + st1.th;
+    var d = '';
+    pts.forEach(function (p, i) { d += (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(Math.min(p[1], maxY)).toFixed(1); });
+    S('path', { d: d, 'class': 'ln c1' }, svg);
+    dots.forEach(function (dt) { S('circle', { cx: X(dt.x), cy: Y(Math.min(dt.y, maxY)), r: 5, 'class': 'dot c2' }, svg); });
+    // 进度
+    if (st1.pos < N) S('rect', { x: X(st1.pos), y: m.t, width: Math.max(0, X(N) - X(st1.pos)), height: ih, fill: 'var(--hover-wash)' }, svg);
+    // hover
+    var xh = S('line', { x1: 0, x2: 0, y1: m.t, y2: m.t + ih, 'class': 'xh', visibility: 'hidden' }, svg);
+    var hit = S('rect', { x: m.l, y: m.t, width: iw, height: ih, 'class': 'hit' }, svg);
+    var tip = H('div', 'tip', null, host); tip.style.display = 'none';
+    hit.addEventListener('pointermove', function (ev) {
+      var r = svg.getBoundingClientRect();
+      var px = (ev.clientX - r.left) * (W / r.width);
+      var i = clamp(Math.ceil((px - m.l) / iw * N), 1, N);
+      if (i > st1.pos) { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); return; }
+      var o = OBS[i - 1], acc = 0;
+      for (var k = 1; k < pts.length; k++) if (pts[k][0] === i) { acc = Math.max(acc, pts[k][1]); }
+      xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+      clear(tip);
+      H('div', null, o.id + ' · 第 ' + o.day + ' 天 ' + o.time, tip).style.fontWeight = '600';
+      H('div', null, o.text, tip).style.whiteSpace = 'normal';
+      H('div', null, '重要性 ' + o.imp + '，累计 ' + acc, tip);
+      tip.style.display = 'block'; tip.style.maxWidth = '240px';
+      var left = X(i) * r.width / W + 12;
+      if (left + tip.offsetWidth > host.clientWidth) left = Math.max(0, X(i) * r.width / W - tip.offsetWidth - 12);
+      tip.style.left = left + 'px'; tip.style.top = '4px';
+    });
+    hit.addEventListener('pointerleave', function () { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
+    hit.addEventListener('click', function (ev) {
+      var r = svg.getBoundingClientRect();
+      var px = (ev.clientX - r.left) * (W / r.width);
+      st1.pos = clamp(Math.ceil((px - m.l) / iw * N), 0, N); posCtl.set(st1.pos); renderReflect();
+    });
+  }
+
+  function drawTree(host, insights) {
+    clear(host);
+    if (!insights.length) return;
+    var W = Math.max(260, host.clientWidth || 600);
+    var gut = W >= 520 ? 74 : 0;
+    var maxL = insights.reduce(function (s, x) { return Math.max(s, x.level); }, 1);
+    var obsIds = [];
+    insights.forEach(function (x) { x.cites.forEach(function (c) { if (obsIds.indexOf(c) < 0) obsIds.push(c); }); });
+    var rowH = 64, top = 20;
+    var Hh = top + (maxL + 1) * rowH - 10;
+    var svg = S('svg', { width: W, height: Hh, viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': '反思树：观察、洞察与引用关系' }, host);
+    var pos = {};
+    function rowY(level) { return top + (maxL - level) * rowH + 10; }
+    var pad = 20, x0 = gut + pad, x1 = W - pad;
+    obsIds.forEach(function (id, i) { pos[id] = { x: obsIds.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (obsIds.length - 1), y: rowY(0) }; });
+    for (var L = 1; L <= maxL; L++) {
+      var row = insights.filter(function (x) { return x.level === L; });
+      row.forEach(function (x) {
+        var refs = x.cites.concat(x.prev ? [x.prev] : []);
+        x._x = refs.reduce(function (s, c) { return s + pos[c].x; }, 0) / refs.length;
+      });
+      row.sort(function (a, b) { return a._x - b._x; });
+      var gap = Math.min(110, (x1 - x0) / Math.max(1, row.length));
+      for (var i = 1; i < row.length; i++) if (row[i]._x - row[i - 1]._x < gap) row[i]._x = row[i - 1]._x + gap;
+      var over = row.length ? row[row.length - 1]._x - (x1 - 24) : 0;
+      if (over > 0) row.forEach(function (x) { x._x -= over; });
+      row.forEach(function (x) { pos[x.id] = { x: Math.max(x0 + 24, x._x), y: rowY(L) }; });
+    }
+    if (gut) {
+      S('text', { x: 0, y: rowY(0) + 4 }, svg).textContent = '观察';
+      for (var L2 = 1; L2 <= maxL; L2++) S('text', { x: 0, y: rowY(L2) + 4 }, svg).textContent = '第 ' + L2 + ' 层洞察';
+    }
+    insights.forEach(function (x) {
+      x.cites.concat(x.prev ? [x.prev] : []).forEach(function (c) {
+        S('line', { x1: pos[x.id].x, y1: pos[x.id].y, x2: pos[c].x, y2: pos[c].y, 'class': c === x.prev ? 'edge strong' : 'edge' }, svg);
+      });
+    });
+    var small = (x1 - x0) / Math.max(1, obsIds.length - 1) < 30;
+    obsIds.forEach(function (id, i) {
+      S('circle', { cx: pos[id].x, cy: pos[id].y, r: 5, 'class': 'node-o' }, svg);
+      S('text', { x: pos[id].x, y: pos[id].y + (small && i % 2 ? 28 : 17), 'text-anchor': 'middle', 'class': 'nlab' }, svg).textContent = id;
+    });
+    insights.forEach(function (x) {
+      S('circle', { cx: pos[x.id].x, cy: pos[x.id].y, r: 8, 'class': x.level > 1 ? 'node-i2' : 'node-i' }, svg);
+      S('text', { x: pos[x.id].x, y: pos[x.id].y - 13, 'text-anchor': 'middle', 'class': 'nlab b' }, svg).textContent = x.id + ' ' + x.topic;
+    });
+  }
+
+  var posCtl, thCtl;
+  function initReflect() {
+    $('rf-n').textContent = OBS.length;
+    $('pos-r').max = OBS.length;
+    thCtl = bindRange('th-r', 'th-o', function (v) { return String(v); }, function (v) { st1.th = v; renderReflect(); });
+    posCtl = bindRange('pos-r', 'pos-o', function (v) { return v + ' / ' + OBS.length; }, function (v) { st1.pos = v; renderReflect(); });
+    thCtl.set(st1.th); posCtl.set(st1.pos);
+    $('pos-prev').addEventListener('click', function () { st1.pos = Math.max(0, st1.pos - 1); posCtl.set(st1.pos); renderReflect(); });
+    $('pos-next').addEventListener('click', function () { st1.pos = Math.min(OBS.length, st1.pos + 1); posCtl.set(st1.pos); renderReflect(); });
+    $('pos-end').addEventListener('click', function () { st1.pos = OBS.length; posCtl.set(st1.pos); renderReflect(); });
+    $('rf-reset').addEventListener('click', function () { st1.th = DEF1.th; st1.pos = DEF1.pos; thCtl.set(st1.th); posCtl.set(st1.pos); renderReflect(); });
+  }
+
+  /* =================================================================
+     面板 2：夜间做梦流水线
+     ================================================================= */
+  // 候选：白天写入短期层的条目。score 为 REM 阶段给出的示例得分；chars 为写进 MEMORY.md 后的字符数（示例）
+  // rec: [第几天, 召回它的问法]
+  var CANDS = [
+    { id: 'C01', t: '对芒果过敏，吃了嘴唇会肿', score: 0.92, chars: 420, first: 1, rec: [[1, '能吃什么水果'], [3, '推荐甜点'], [4, '点外卖要备注什么'], [6, '水果']] },
+    { id: 'C02', t: '五月起在游戏公司做运营', score: 0.85, chars: 380, first: 1, rec: [[1, '我在哪上班'], [1, '我在哪上班'], [2, '最近加班'], [4, '我在哪上班'], [5, '工作压力']] },
+    { id: 'C03', t: '每周三晚上去游泳', score: 0.70, chars: 300, first: 1, rec: [[2, '运动习惯'], [3, '周三安排'], [6, '运动习惯']] },
+    { id: 'C04', t: '小林的生日是 11 月 20 日', score: 0.88, chars: 280, first: 2, rec: [[4, '给小林送什么']] },
+    { id: 'C05', t: '最近在追一部美剧', score: 0.35, chars: 260, first: 1, rec: [[1, '推荐剧'], [2, '推荐剧'], [3, '推荐剧'], [5, '推荐剧']] },
+    { id: 'C06', t: '喜欢川菜和火锅', score: 0.76, chars: 340, first: 1, rec: [[1, '晚饭吃啥'], [3, '聚餐选哪'], [5, '晚饭吃啥']] },
+    { id: 'C07', t: '爱吃辣（与 C06 是同一件事）', score: 0.72, chars: 200, first: 2, dupOf: 'C06', rec: [[2, '口味']] },
+    { id: 'C08', t: '在准备日语 N3，报了 12 月的考试', score: 0.66, chars: 360, first: 2, rec: [[2, '学习计划'], [6, '考试时间'], [7, '学习计划']] },
+    { id: 'C09', t: '养了一只三岁的橘猫，叫橘子', score: 0.80, chars: 320, first: 1, rec: [[1, '我的猫'], [3, '猫粮'], [4, '宠物医院'], [7, '我的猫']] },
+    { id: 'C10', t: '周五可以远程办公', score: 0.58, chars: 240, first: 3, rec: [[3, '周五安排'], [5, '周五安排'], [6, '在家办公']] },
+    { id: 'F1', t: '碎片：一段没头没尾的会议转写', score: 0.66, chars: 2200, first: 1, frag: true, rec: [] },
+    { id: 'F2', t: '碎片：粘贴进来的长网页摘录', score: 0.64, chars: 2400, first: 2, frag: true, rec: [] },
+    { id: 'F3', t: '碎片：一串寒暄（“嗯嗯好的”）', score: 0.61, chars: 1600, first: 3, frag: true, rec: [] },
+    { id: 'F4', t: '碎片：调试时贴进来的报错日志', score: 0.68, chars: 2000, first: 4, frag: true, rec: [] },
+    { id: 'F5', t: '碎片：半句没说完的话', score: 0.62, chars: 1500, first: 5, frag: true, rec: [] }
+  ];
+  var CBY = {}; CANDS.forEach(function (c) { CBY[c.id] = c; });
+  var INJ_CAP = 9000, LAST_DAY = 7, MAX_NIGHT = 10;
+  var SCEN = [
+    { v: 'normal', t: '正常', note: '三道门槛正常工作。' },
+    { v: 'gatebug', t: '门槛失灵', note: '示意 #142393：召回次数、不同问法两道门被跳过，召回次数为 0 的碎片也被晋升；MEMORY.md 超过 9000 字符的注入上限后，尾部被静默截断。' },
+    { v: 'evict', t: '淘汰过激', note: '示意 #150635：每夜把没晋升的短期条目淘汰掉，下次再被召回时从 0 计数——召回次数永远涨不起来，整条流水线空转。' },
+    { v: 'rewrite', t: '改写出错', note: '示意 #88124 那类故障：第 4 夜整理超时，回退路径用一个很小的版本覆盖了 MEMORY.md。看看 preimage 和回滚能不能救回来。' }
+  ];
+  var DEF2 = { scen: 'normal', g1: 0.6, g2: 3, g3: 2, k: 3 };
+  var st2 = { scen: DEF2.scen, g1: DEF2.g1, g2: DEF2.g2, g3: DEF2.g3, k: DEF2.k, actions: ['night', 'night'] };
+
+  function simulateDream() {
+    var short = {};   // id -> { id, rec: n, uq: {q:1}, merged: [] }
+    var mem = [];     // [{ id, t, chars, night }]
+    var pre = [];     // [{ night, snap: [...] }]
+    var reports = [];
+    var nights = [];
+    var night = 0;
+    function entry(c) { return { id: c.id, rec: 0, uq: {}, merged: [] }; }
+    function inMem(id) { return mem.some(function (m) { return m.id === id; }); }
+    st2.actions.forEach(function (act) {
+      if (act === 'rollback') {
+        if (!pre.length) return;
+        var p = pre.pop();
+        var before = mem;
+        mem = p.snap.map(function (m) { return Object.assign({}, m); });
+        var back = (p.promoted || []).filter(function (x) { return !mem.some(function (m) { return m.id === x.id; }); });
+        (p.promoted || []).forEach(function (x) { short[x.id] = x.st; });
+        reports.push({ night: night, kind: 'rb', text: '回滚：MEMORY.md 恢复到第 ' + p.night + ' 夜写入之前的 preimage（' + mem.length + ' 条，' + fmtN(sumChars(mem)) + ' 字符）' + (back.length ? '；' + back.map(function (m) { return m.id; }).join('、') + ' 回到候选池' : '') + '。' });
+        nights.push({ rollback: true, night: night, restored: p.night });
+        return;
+      }
+      if (night >= MAX_NIGHT) return;
+      night++;
+      var rec = { night: night, loaded: 0, newC: [], merged: [], rows: [], promoted: [], wrote: false, preSaved: false, memBefore: sumChars(mem), memCountBefore: mem.length, rewriteBad: false };
+      // light：载入当天事件
+      CANDS.forEach(function (c) {
+        if (c.first === night && !short[c.id] && !inMem(c.id) && !c.gone) { short[c.id] = entry(c); rec.newC.push(c.id); }
+      });
+      CANDS.forEach(function (c) {
+        c.rec.forEach(function (r) {
+          if (r[0] !== night) return;
+          rec.loaded++;
+          var e = short[c.id];
+          if (!e && !inMem(c.id) && !(c.dupOf && (inMem(c.dupOf) || mergedInto(c.id)))) { e = short[c.id] = entry(c); }
+          if (!e && c.dupOf && short[c.dupOf] && mergedInto(c.id)) e = short[c.dupOf];
+          if (e) { e.rec++; e.uq[r[1]] = 1; }
+        });
+      });
+      function mergedInto(id) { return Object.keys(short).some(function (k) { return short[k].merged.indexOf(id) >= 0; }); }
+      // light：去重合并
+      Object.keys(short).forEach(function (id) {
+        var c = CBY[id];
+        if (c.dupOf && short[id]) {
+          if (short[c.dupOf]) {
+            var tgt = short[c.dupOf];
+            tgt.rec += short[id].rec; Object.keys(short[id].uq).forEach(function (q) { tgt.uq[q] = 1; });
+            tgt.merged.push(id); delete short[id];
+            rec.merged.push(id + ' → ' + c.dupOf);
+          } else if (inMem(c.dupOf)) {
+            delete short[id]; rec.merged.push(id + ' 与长期记忆里的 ' + c.dupOf + ' 重复，丢弃');
+          }
+        }
+      });
+      // deep：门槛
+      var bug = st2.scen === 'gatebug';
+      Object.keys(short).sort().forEach(function (id) {
+        var e = short[id], c = CBY[id];
+        var nUq = Object.keys(e.uq).length;
+        var p1 = c.score >= st2.g1 - 1e-9, p2 = e.rec >= st2.g2, p3 = nUq >= st2.g3;
+        var pass = p1 && (bug || (p2 && p3));
+        rec.rows.push({ id: id, c: c, rec: e.rec, uq: nUq, p1: p1, p2: p2, p3: p3, pass: pass, merged: e.merged.slice() });
+      });
+      var toPromote = rec.rows.filter(function (r) { return r.pass; });
+      if (toPromote.length) {
+        pre.push({ night: night, snap: mem.map(function (m) { return Object.assign({}, m); }), promoted: [] });
+        rec.preSaved = true;
+        toPromote.forEach(function (r) {
+          var e = short[r.id];
+          mem.push({ id: r.id, t: r.c.t, chars: r.c.chars + e.merged.reduce(function (s, m) { return s + Math.round(CBY[m].chars / 4); }, 0), night: night, st: e, frag: !!r.c.frag });
+          delete short[r.id];
+          rec.promoted.push(r.id);
+          pre[pre.length - 1].promoted.push({ id: r.id, st: e });
+        });
+        rec.wrote = true;
+        if (st2.scen === 'rewrite' && night === 4) {
+          // 整理超时，回退路径用很小的版本覆盖了 MEMORY.md
+          rec.rewriteBad = true;
+          mem = mem.filter(function (m) { return m.night === night; }).slice(0, 1).map(function (m) { var x = Object.assign({}, m); x.chars = 90; x.t = m.t + '（截断）'; return x; });
+        }
+      }
+      // 淘汰过激：没晋升的全部清掉
+      rec.evicted = 0;
+      if (st2.scen === 'evict') { rec.evicted = Object.keys(short).length; short = {}; }
+      rec.memAfter = sumChars(mem); rec.memCountAfter = mem.length;
+      var rej = rec.rows.length - rec.promoted.length;
+      var why = { s: 0, r: 0, q: 0 };
+      rec.rows.forEach(function (r) { if (!r.pass) { if (!r.p1) why.s++; if (!r.p2) why.r++; if (!r.p3) why.q++; } });
+      rec.why = why; rec.rej = rej;
+      var shrink = rec.memBefore > 0 && rec.memAfter < rec.memBefore * 0.5;
+      rec.shrink = shrink;
+      reports.push({ night: night, kind: 'night', promoted: rec.promoted.slice(), rej: rej, why: why, merged: rec.merged.slice(), chars: rec.memAfter, shrink: shrink, before: rec.memBefore });
+      nights.push(rec);
+    });
+    // 连续为 0
+    var streak = 0;
+    for (var i = nights.length - 1; i >= 0; i--) { if (nights[i].rollback) continue; if (nights[i].promoted.length === 0) streak++; else break; }
+    return { short: short, mem: mem, pre: pre, reports: reports, nights: nights, night: night, streak: streak };
+  }
+  function sumChars(arr) { return arr.reduce(function (s, m) { return s + m.chars; }, 0); }
+
+  function renderDream() {
+    var R = simulateDream();
+    var last = null;
+    for (var i = R.nights.length - 1; i >= 0; i--) if (!R.nights[i].rollback) { last = R.nights[i]; break; }
+    $('dr-night').textContent = R.night ? '已跑到第 ' + R.night + ' 夜' + (R.night > LAST_DAY ? '（第 7 天之后没有新的召回记录）' : '') : '还没开始';
+    $('dr-next').disabled = R.night >= MAX_NIGHT;
+    $('dr-all').disabled = R.night >= LAST_DAY;
+    $('dr-rb').disabled = !R.pre.length;
+    var sc = SCEN.filter(function (s) { return s.v === st2.scen; })[0];
+    $('dr-scen-note').textContent = sc.note;
+
+    // 报警
+    var al = $('dr-alerts'); clear(al);
+    if (R.streak >= st2.k) {
+      var a = H('div', 'callout bad small', null, al);
+      H('strong', null, '晋升连续为 0：已经 ' + R.streak + ' 夜没有任何记忆晋升。', a);
+      a.appendChild(document.createTextNode(' 门槛要能观测：检查召回计数是不是根本涨不起来（参考 #150635），或者门槛设得太严。'));
+    }
+    var fragIn = R.mem.filter(function (m) { return m.frag; });
+    if (fragIn.length) {
+      var b = H('div', 'callout bad small', null, al); if (al.children.length > 1) b.style.marginTop = '10px';
+      H('strong', null, '召回次数为 0 的碎片进了长期记忆：', b);
+      b.appendChild(document.createTextNode(fragIn.map(function (m) { return m.id; }).join('、') + '。它们从没被用过，却占掉了注入预算。'));
+    }
+    if (last && last.shrink) {
+      var c = H('div', 'callout bad small', null, al); if (al.children.length > 1) c.style.marginTop = '10px';
+      H('strong', null, '第 ' + last.night + ' 夜写完后，MEMORY.md 从 ' + fmtN(last.memBefore) + ' 字符变成 ' + fmtN(last.memAfter) + ' 字符。', c);
+      c.appendChild(document.createTextNode(' 体积骤降多半是改写出了错。写之前存了 preimage，可以点“回滚上一次写入”。'));
+    }
+
+    // 流水线阶段
+    var stg = $('dr-stages'); clear(stg);
+    $('dr-stage-h').textContent = last ? '第 ' + last.night + ' 夜流水线（凌晨定时运行）' : '本夜流水线';
+    if (!last) { H('li', 'muted', '点“跑下一夜”开始。', stg); }
+    else {
+      function stage(name, txt, cls) { var li = H('li', cls || null, null, stg); H('strong', null, name, li); li.appendChild(document.createTextNode(txt)); }
+      stage('light', '　载入第 ' + last.night + ' 天的 ' + last.loaded + ' 条召回记录' + (last.newC.length ? '、' + last.newC.length + ' 条新候选' : '') + '；去重合并：' + (last.merged.length ? last.merged.join('；') : '无'));
+      stage('REM', '　给 ' + last.rows.length + ' 条候选打分（本页分数为给定的示例值），不写长期记忆');
+      var dp = '　过三道门槛：晋升 ' + last.promoted.length + ' 条，拒绝 ' + last.rej + ' 条。';
+      if (last.wrote) dp += '写之前存 preimage → 写 MEMORY.md → 重建索引';
+      else dp += '没有要写的，MEMORY.md 不变';
+      if (last.evicted) dp += '；淘汰策略清掉 ' + last.evicted + ' 条未晋升的短期条目';
+      stage('deep', dp, last.rewriteBad ? 'bad' : null);
+      stage('报告', '　摘要写进 DREAMS.md 供人复核');
+    }
+
+    // 门槛表
+    var gt = $('dr-gates'); clear(gt);
+    $('dr-gate-h').textContent = last ? '第 ' + last.night + ' 夜 deep 阶段：三道门槛' : 'deep 阶段：三道门槛';
+    var hr = H('tr', null, null, H('thead', null, null, gt));
+    H('th', 'txt', '候选', hr); H('th', 'num', '得分', hr); H('th', 'num', '召回', hr); H('th', 'num', '不同问法', hr); H('th', null, '结果', hr);
+    var tb = H('tbody', null, null, gt);
+    if (!last) { var tr0 = H('tr', null, null, tb); var td0 = H('td', 'muted', '还没有跑过。', tr0); td0.colSpan = 5; }
+    else {
+      var bug = st2.scen === 'gatebug';
+      last.rows.forEach(function (r) {
+        var tr = H('tr', r.pass ? 'hl' : null, null, tb);
+        var t0 = H('td', 'txt', null, tr);
+        H('span', 'muted', r.id + ' ', t0); t0.appendChild(document.createTextNode(r.c.t + (r.merged.length ? '（合并了 ' + r.merged.join('、') + '）' : '')));
+        function gcell(v, ok, skipped) {
+          var td = H('td', 'num', null, tr);
+          td.appendChild(document.createTextNode(v + ' '));
+          H('span', skipped ? 'pill' : ok ? 'pill ok' : 'pill no', skipped ? '跳过' : ok ? '✓' : '✗', td);
+        }
+        gcell(r.c.score.toFixed(2), r.p1, false);
+        gcell(r.rec, r.p2, bug);
+        gcell(r.uq, r.p3, bug);
+        var td5 = H('td', null, null, tr);
+        H('span', r.pass ? 'pill ok' : 'pill', r.pass ? '晋升' : (st2.scen === 'evict' ? '被淘汰' : '留在短期层'), td5);
+      });
+      if (!last.rows.length) { var trn = H('tr', null, null, tb); var tdn = H('td', 'muted', '短期层里没有候选。', trn); tdn.colSpan = 5; }
+    }
+    var note = $('dr-gate-note');
+    note.textContent = st2.scen === 'gatebug' ? '门槛失灵：召回次数和不同问法两道门被跳过，只剩得分一道门，从没被召回过的碎片也能晋升。' : st2.scen === 'evict' ? '每夜结束时没晋升的条目都被淘汰，所以“召回”一列永远只是当天的数。' :
+      (last && last.rows.some(function (r) { return r.id === 'C04' && !r.pass; }) ? 'C04（小林生日）得分很高，但一年只被问到一次，召回次数过不了门槛——罕见但重要的记忆需要另外保护（第 7 章）。' : '只有三道门槛同时通过才晋升。');
+
+    // MEMORY.md
+    var total = sumChars(R.mem);
+    $('dr-inj').textContent = R.mem.length + ' 条，' + fmtN(total) + ' 字符；注入上限 ' + fmtN(INJ_CAP) + ' 字符' + (total > INJ_CAP ? '，超出部分在注入时被静默截断' : '');
+    var mt = $('dr-meter');
+    mt.firstChild.style.width = Math.min(100, total / INJ_CAP * 100).toFixed(1) + '%';
+    mt.firstChild.className = total > INJ_CAP ? 'over' : '';
+    var ml = $('dr-mem'); clear(ml);
+    if (!R.mem.length) H('li', 'muted', '（空）', ml);
+    var run = 0;
+    R.mem.forEach(function (m) {
+      var startRun = run; run += m.chars;
+      var cut = run > INJ_CAP;
+      var li = H('li', cut ? 'gone' : null, null, ml);
+      var l = H('div', null, null, li);
+      H('span', 'k', m.id + ' · 第 ' + m.night + ' 夜晋升 · ' + fmtN(m.chars) + ' 字符', l);
+      l.appendChild(document.createTextNode(m.t));
+      var r = H('div', null, null, li);
+      if (cut) H('span', 'pill no', startRun >= INJ_CAP ? '注入时被截掉' : '被截掉一半', r);
+      else if (m.frag) H('span', 'pill mid', '0 次召回', r);
+    });
+    var pl = $('dr-pre'); clear(pl);
+    if (!R.pre.length) H('li', 'muted', '（暂无：还没有写入过，或已全部回滚）', pl);
+    R.pre.slice().reverse().forEach(function (p, i) {
+      var li = H('li', null, null, pl);
+      var l = H('div', null, null, li);
+      H('span', 'k', i === 0 ? '最近一次，回滚会恢复到这里' : '更早', l);
+      l.appendChild(document.createTextNode('第 ' + p.night + ' 夜写入前：' + p.snap.length + ' 条，' + fmtN(sumChars(p.snap)) + ' 字符'));
+    });
+
+    // 报告
+    var rt = $('dr-report'); clear(rt);
+    var hr2 = H('tr', null, null, H('thead', null, null, rt));
+    H('th', null, '夜', hr2); H('th', 'num', '晋升', hr2); H('th', 'num', '拒绝', hr2); H('th', 'txt', '说明', hr2); H('th', 'num', 'MEMORY.md', hr2);
+    var tb2 = H('tbody', null, null, rt);
+    if (!R.reports.length) { var tre = H('tr', null, null, tb2); var tde = H('td', 'muted', '还没有报告。', tre); tde.colSpan = 5; }
+    var z = 0;
+    R.reports.forEach(function (rp) {
+      var tr = H('tr', rp.kind === 'rb' ? 'hl' : null, null, tb2);
+      if (rp.kind === 'rb') { H('td', null, '—', tr); var td = H('td', 'txt', rp.text, tr); td.colSpan = 4; return; }
+      z = rp.promoted.length ? 0 : z + 1;
+      H('td', 'nw', '第 ' + rp.night + ' 夜', tr);
+      var tdp = H('td', 'num', null, tr);
+      if (rp.promoted.length) tdp.textContent = String(rp.promoted.length);
+      else H('span', z >= st2.k ? 'pill no' : 'pill', '0', tdp);
+      H('td', 'num', String(rp.rej), tr);
+      var parts = [];
+      if (rp.promoted.length) parts.push('晋升 ' + rp.promoted.join('、'));
+      var w = [];
+      if (rp.why.s) w.push('得分不足 ' + rp.why.s);
+      if (st2.scen !== 'gatebug') { if (rp.why.r) w.push('召回不足 ' + rp.why.r); if (rp.why.q) w.push('问法不足 ' + rp.why.q); }
+      if (w.length) parts.push('拒绝原因：' + w.join('，'));
+      if (rp.merged.length) parts.push('合并 ' + rp.merged.length + ' 组');
+      if (rp.shrink) parts.push('⚠ 体积从 ' + fmtN(rp.before) + ' 骤降');
+      if (z >= st2.k) parts.push('⚠ 连续 ' + z + ' 夜为 0');
+      H('td', 'txt', parts.join('；') || '无变化', tr);
+      H('td', 'num', fmtN(rp.chars), tr);
+    });
+  }
+
+  function initDream() {
+    function setScen(v) { st2.scen = v; st2.actions = ['night', 'night']; if (v === 'rewrite') st2.actions = ['night', 'night', 'night', 'night']; if (v === 'evict' || v === 'gatebug') st2.actions = ['night', 'night', 'night', 'night', 'night']; renderDream(); }
+    seg($('dr-scen'), 'scen', SCEN.map(function (s) { return { v: s.v, t: s.t }; }), st2.scen, setScen);
+    var g1 = bindRange('g1-r', 'g1-o', function (v) { return v.toFixed(2); }, function (v) { st2.g1 = v; renderDream(); });
+    var g2 = bindRange('g2-r', 'g2-o', function (v) { return v + ' 次'; }, function (v) { st2.g2 = v; renderDream(); });
+    var g3 = bindRange('g3-r', 'g3-o', function (v) { return v + ' 种'; }, function (v) { st2.g3 = v; renderDream(); });
+    var k = bindRange('k-r', 'k-o', function (v) { return v + ' 夜'; }, function (v) { st2.k = v; renderDream(); });
+    g1.set(st2.g1); g2.set(st2.g2); g3.set(st2.g3); k.set(st2.k);
+    function nightsRun() { return st2.actions.filter(function (a) { return a === 'night'; }).length; }
+    $('dr-next').addEventListener('click', function () { if (nightsRun() < MAX_NIGHT) { st2.actions.push('night'); renderDream(); } });
+    $('dr-all').addEventListener('click', function () { while (nightsRun() < LAST_DAY) st2.actions.push('night'); renderDream(); });
+    $('dr-rb').addEventListener('click', function () { st2.actions.push('rollback'); renderDream(); });
+    $('dr-reset').addEventListener('click', function () {
+      st2.scen = DEF2.scen; st2.g1 = DEF2.g1; st2.g2 = DEF2.g2; st2.g3 = DEF2.g3; st2.k = DEF2.k; st2.actions = [];
+      g1.set(st2.g1); g2.set(st2.g2); g3.set(st2.g3); k.set(st2.k);
+      seg($('dr-scen'), 'scen', SCEN.map(function (s) { return { v: s.v, t: s.t }; }), st2.scen, setScen);
+      renderDream();
+    });
+  }
+
+  /* ---------------- 标签页 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(i, focus, updateHash) {
+    tabs.forEach(function (t, j) {
+      var sel = i === j;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false');
+      t.tabIndex = sel ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (focus) tabs[i].focus();
+    if (updateHash !== false) { try { history.replaceState(null, '', '#' + tabs[i].dataset.hash); } catch (e) { /* file:// 下忽略 */ } }
+    renderVisible();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j !== null) { e.preventDefault(); selectTab(j, true); }
+    });
+  });
+  var HASH = { '#reflection': 0, '#dreaming': 1 };
+  window.addEventListener('hashchange', function () { var h = HASH[location.hash]; if (h != null) selectTab(h, false, false); });
+  function renderVisible() {
+    if (!$('panel-rf').hidden) renderReflect();
+    if (!$('panel-dr').hidden) renderDream();
+  }
+  var rzT = null, lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW) return; lastW = window.innerWidth;
+    clearTimeout(rzT); rzT = setTimeout(renderVisible, 120);
+  });
+
+  initReflect(); initDream();
+  var h0 = HASH[location.hash];
+  selectTab(h0 == null ? 0 : h0, false, h0 != null);
+})();
+</script>
+</body>
+</html>

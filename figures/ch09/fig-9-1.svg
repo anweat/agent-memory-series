@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Noto Sans CJK SC, Noto Sans SC, PingFang SC, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="700" fill="#ffffff"/>
+<text x="48" y="86" font-size="36" fill="#1f2328" text-anchor="start" font-weight="700">第二次配路由器，靠的是“怎么做”的记忆</text>
+<text x="48" y="126" font-size="22" fill="#6b7280" text-anchor="start" font-weight="400">三种记忆并列：情景记发生过什么，语义记知道什么，程序记怎么做</text>
+<rect x="48" y="170" width="352" height="420" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<path d="M60,170 H388 A12,12 0 0 1 400,182 V260 H48 V182 A12,12 0 0 1 60,170 Z" fill="#e5e7eb"/>
+<rect x="48" y="170" width="352" height="420" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<text x="224.0" y="210" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700">情景记忆</text>
+<text x="224.0" y="244" font-size="22" fill="#6b7280" text-anchor="middle" font-weight="400">记发生过什么</text>
+<line x1="48" y1="260" x2="400" y2="260" stroke="#9ca3af" stroke-width="2" />
+<text x="72" y="298" font-size="20" fill="#6b7280" text-anchor="start" font-weight="700">例子</text>
+<text x="72" y="336" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">第一次配路由器那天，</text>
+<text x="72" y="370" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">查说明书、试错，</text>
+<text x="72" y="404" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">重启了好几次</text>
+<line x1="72" y1="460" x2="376" y2="460" stroke="#e5e7eb" stroke-width="2" />
+<text x="72" y="496" font-size="20" fill="#6b7280" text-anchor="start" font-weight="700">存成</text>
+<text x="72" y="532" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">带时间的事件、对话日志</text>
+<rect x="424" y="170" width="352" height="420" rx="12" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+<path d="M436,170 H764 A12,12 0 0 1 776,182 V260 H424 V182 A12,12 0 0 1 436,170 Z" fill="#e5e7eb"/>
+<rect x="424" y="170" width="352" height="420" rx="12" fill="none" stroke="#9ca3af" stroke-width="2" />
+<text x="600.0" y="210" font-size="26" fill="#1f2328" text-anchor="middle" font-weight="700">语义记忆</text>
+<text x="600.0" y="244" font-size="22" fill="#6b7280" text-anchor="middle" font-weight="400">记知道什么</text>
+<line x1="424" y1="260" x2="776" y2="260" stroke="#9ca3af" stroke-width="2" />
+<text x="448" y="298" font-size="20" fill="#6b7280" text-anchor="start" font-weight="700">例子</text>
+<text x="448" y="336" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">爸妈家用的是同一款；</text>
+<text x="448" y="370" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">这款路由器升级了固件，</text>
+<text x="448" y="404" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">界面变了</text>
+<line x1="448" y1="460" x2="752" y2="460" stroke="#e5e7eb" stroke-width="2" />
+<text x="448" y="496" font-size="20" fill="#6b7280" text-anchor="start" font-weight="700">存成</text>
+<text x="448" y="532" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">事实、画像</text>
+<rect x="800" y="170" width="352" height="420" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="3" />
+<path d="M812,170 H1140 A12,12 0 0 1 1152,182 V260 H800 V182 A12,12 0 0 1 812,170 Z" fill="#dbeafe"/>
+<rect x="800" y="170" width="352" height="420" rx="12" fill="none" stroke="#2563eb" stroke-width="3" />
+<text x="976.0" y="210" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="700">程序性记忆</text>
+<text x="976.0" y="244" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="400">记怎么做</text>
+<line x1="800" y1="260" x2="1152" y2="260" stroke="#2563eb" stroke-width="3" />
+<text x="824" y="298" font-size="20" fill="#6b7280" text-anchor="start" font-weight="700">例子</text>
+<text x="824" y="336" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">① 先点哪</text>
+<text x="824" y="370" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">② 再填什么</text>
+<text x="824" y="404" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">③ 哪一步容易卡住</text>
+<line x1="824" y1="460" x2="1128" y2="460" stroke="#e5e7eb" stroke-width="2" />
+<text x="824" y="496" font-size="20" fill="#6b7280" text-anchor="start" font-weight="700">存成</text>
+<text x="824" y="532" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">代码技能、工作流模板、</text>
+<text x="824" y="564" font-size="22" fill="#1f2328" text-anchor="start" font-weight="400">失败教训、技能说明书</text>
+<text x="48" y="630" font-size="20" fill="#6b7280" text-anchor="start" font-weight="400">程序性记忆单独存：技能库、教训库不和聊天记忆混在一起检索；它的成败客观可观测，能拿来验证和淘汰技能</text>
+<text x="48" y="664" font-size="18" fill="#6b7280" text-anchor="start" font-weight="400">示意图；例子取自本章开头的路由器故事</text>
+<text x="1152" y="664" font-size="18" fill="#6b7280" text-anchor="end">Agent 记忆原理系列 · 第 9 章</text>
+</svg>
